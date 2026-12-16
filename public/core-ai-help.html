@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Core AI Help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,700;8..60,900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a111a; --surface:#111c2a; --surface2:#182839; --ink:#e6eef5; --muted:#94a8b8; --line:#24394d;
+  --accent:#22d3ee; --accent2:#164e63; --gold:#fbbf24; --green:#15803d; --red:#b91c1c; --amber:#92400e;
+  --code-bg:#08131f; --code-ink:#dbeafe;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--accent)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+.hero{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+.hero h1{font-family:"Source Serif 4",serif;font-size:clamp(2.6rem,7vw,4.4rem);line-height:.95;letter-spacing:-.02em;margin:0 0 14px;font-weight:900}
+.hero h1 span{color:var(--accent)}
+.lede{font-size:1.15rem;max-width:680px;color:var(--muted);margin:0}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600}
+.pill b{color:var(--accent)}
+.searchbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
+.searchbar input{width:100%;padding:14px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem;outline:none}
+.searchbar input:focus{border-color:var(--accent)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 8px}
+.nav a{text-decoration:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:999px;font-size:.88rem;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+section{padding:32px 0 8px}
+h2{font-family:"Source Serif 4",serif;font-size:1.9rem;line-height:1.1;margin:0 0 8px;font-weight:900}
+h3{font-size:1.05rem;margin:0 0 6px;font-weight:800}
+h1,h2,h3,strong,b,th,summary{font-weight:800}
+h1,h2{font-weight:900}
+.sub{color:var(--muted);max-width:700px;margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card code{font-family:"IBM Plex Mono",monospace;background:var(--surface2);padding:2px 6px;border-radius:6px;font-size:.85em;color:var(--ink)}
+.pipeline{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:20px 0}
+.step{flex:1 1 150px;min-width:130px;background:var(--accent2);color:#fff;padding:16px 14px;position:relative}
+.step:first-child{border-radius:14px 0 0 14px}.step:last-child{border-radius:0 14px 14px 0;background:var(--gold)}
+@media(max-width:640px){.step{min-width:100%;border-radius:10px!important;margin-bottom:6px}}
+.step b{display:block;font-size:.95rem}.step span{font-size:.82rem;opacity:.85;line-height:1.4;display:block}
+.step::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:.6;font-size:1.4rem}
+.step:last-child::after{display:none}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:.93rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface2);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800}
+tbody td:nth-child(2){font-weight:700}
+.vault-list li>span:first-child{font-weight:700}
+tr:last-child td{border-bottom:none}
+.port{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--accent);white-space:nowrap}
+.status{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700}
+.ok{background:#14532d;color:#bbf7d0}.warn{background:#451a03;color:#fde68a}.down{background:#450a0a;color:#fecaca}
+.codeblock{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;font-family:"IBM Plex Mono",monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.7;max-width:100%}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  table{border:none;background:transparent}
+  tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;margin-bottom:10px}
+  td{border-bottom:none;padding:6px 12px}
+  td:first-child{padding-top:8px}
+}
+.cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cmd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.cmd:hover{border-color:var(--accent)}
+.cmd b{font-family:"IBM Plex Mono",monospace;color:var(--accent);display:block;font-size:1rem;margin-bottom:4px}
+.cmd span{font-size:.88rem;color:var(--muted);line-height:1.45;display:block}
+.layers{display:grid;gap:10px}
+.layer{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;align-items:flex-start}
+.layer-num{font-family:"IBM Plex Mono",monospace;font-weight:700;background:var(--accent);color:#fff;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.layer p{margin:2px 0 0;color:var(--muted);font-size:.93rem}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details summary{padding:16px 18px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details .body{padding:0 18px 18px;color:var(--muted);font-size:.95rem}
+details .body p{margin:0 0 8px}
+.alert{border-radius:12px;padding:16px 18px;margin:14px 0;font-size:.95rem}
+.alert.red{background:#2a0a0a;border:1px solid #7f1d1d;color:#fecaca}
+.alert.amber{background:#2a1a03;border:1px solid #92400e;color:#fde68a}
+.vault-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.vault-list li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vault-list code{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--accent)}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Core AI <span>Help</span></h1>
+    <p class="lede">How your Core AI system works, what to ask for, and what to do when something stalls. Everything here is from the verified record — architecture, pipeline, services, and the known blockers as they stand, refreshed December 12, 2026. <strong>Uncondensed:</strong> every section is expanded in full below; nothing is collapsed or summarised away.</p>
+    <div class="meta-row">
+      <span class="pill">Runtime <b>Python 3.12.16 · self-contained</b></span>
+      <span class="pill">Local model <b>Qwen2.5-1.5B · CPU only</b></span>
+      <span class="pill">Persistence <b>only /home survives reboot</b></span>
+      <span class="pill">Privacy <b>redact-before-model</b></span>
+      <span class="pill">View <b>Uncondensed — all expanded</b></span>
+    </div>
+  </header>
+
+  <div class="searchbar">
+    <input id="search" type="search" placeholder="Search help — try “seal”, “8081”, “reindex”, “story”, “read aloud”…" aria-label="Search help topics">
+    <nav class="nav" aria-label="Sections">
+      <a href="#start">Start here</a><a href="#pipeline">Pipeline</a><a href="#services">Services &amp; ports</a><a href="#tasks">Common tasks</a><a href="#trouble">Troubleshooting</a><a href="#vault">Where records live</a><a href="#faq">FAQ</a><a href="#full-record">Full record</a>
+    </nav>
+  </div>
+
+  <section id="start" data-search="start commands test enable start learn save seal publish chain order words">
+    <h2>Start here — the words that do things</h2>
+    <p class="sub">Core AI work runs on short, exact commands. Tap any card to copy it. Order matters: nothing is enabled before it is tested, and nothing is published before it is sealed.</p>
+    <div class="cmd-grid" id="cmdGrid">
+      <button class="cmd" data-copy="test"><b>test</b><span>Run the checks. Nothing changes yet — you get a pass/fail report first.</span></button>
+      <button class="cmd" data-copy="enable"><b>enable</b><span>Switch a tested thing on so the watchdog and autorestore will keep it alive.</span></button>
+      <button class="cmd" data-copy="start"><b>start</b><span>Launch it now — a service, a chain, or a render run.</span></button>
+      <button class="cmd" data-copy="save"><b>save</b><span>Export the page or record and record its MD5. The first half of every publish.</span></button>
+      <button class="cmd" data-copy="seal"><b>seal</b><span>Encrypt into the vault and verify the roundtrip — decrypt and compare byte-for-byte.</span></button>
+      <button class="cmd" data-copy="publish"><b>publish</b><span>Re-share so the public link serves the new build. Only after save + seal.</span></button>
+      <button class="cmd" data-copy="use Core AI"><b>use Core AI</b><span>Route the work through the local stack — redaction gateway first, then the local model.</span></button>
+      <button class="cmd" data-copy="report"><b>report</b><span>Ask for the status write-up: what ran, what passed, hashes, and what is still blocked.</span></button>
+    </div>
+    <div class="alert amber"><strong>The full chain, as proven on the Perchance run (Dec 9):</strong> TEST → ENABLE → START → LEARN. Each step was reported before the next began. If a step fails, the chain stops there — it does not skip ahead.</div>
+  </section>
+
+  <section id="architecture" data-search="architecture layers substrate ml runtime inference privacy assets applications l0 l1 l2 l3 l4 l5">
+    <h2>How it is built — six layers</h2>
+    <p class="sub">From <span class="mono">core-ai-os/ARCHITECTURE.md</span>. Every design choice traces back to one fact: the system layer reverts at reboot, so anything that must survive lives under <span class="mono">/home</span>.</p>
+    <div class="layers">
+      <div class="layer"><div class="layer-num">L0</div><div><h3>Substrate</h3><p>Only <span class="mono">/home</span> and the runtime persist. Daemons run detached via <span class="mono">ensure_daemon.sh</span>; a watchdog cron (every 5 minutes) restarts anything that drops. A full reboot proof passed Dec 6 in ~3.5 minutes of downtime.</p></div></div>
+      <div class="layer"><div class="layer-num">L1</div><div><h3>ML runtime</h3><p>Self-contained CPython 3.12.16 venv, 51 pinned packages: numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, scikit-learn 1.10.0, PyTorch 2.15.0+cpu, TensorFlow 2.22.0, JAX 0.12.1 — all smoke-tested, CPU-only (4 CPUs, ~7.9 GB RAM, no GPU).</p></div></div>
+      <div class="layer"><div class="layer-num">L2</div><div><h3>Inference</h3><p>llama.cpp running Qwen2.5-1.5B-Instruct (GGUF Q4_K_M) on <span class="mono">127.0.0.1:8080</span>. Zero retention by construction: logging disabled, no prompt cache. ~35 tok/s fresh, ~8–9 tok/s warm. This is a local model — it is not Muse.</p></div></div>
+      <div class="layer"><div class="layer-num">L3</div><div><h3>Privacy plane</h3><p>The redaction gateway on <span class="mono">127.0.0.1:8081</span> sits in front of the model. See “What gets redacted” below.</p></div></div>
+      <div class="layer"><div class="layer-num">L4</div><div><h3>Assets</h3><p>The vault, the Core AI Cipher, and the keys. Sealed files, checksums, and the registry live here — nothing in L4 is ever printed in chat.</p></div></div>
+      <div class="layer"><div class="layer-num">L5</div><div><h3>Applications</h3><p>Avatar generators, the story work, the gateway family, and the chains — everything you actually ask for day to day.</p></div></div>
+    </div>
+  </section>
+
+  <section id="pipeline" data-search="pipeline work temp seal barcode qr mint save home key verify">
+    <h2>The pipeline — how a thing becomes official</h2>
+    <p class="sub">Every artifact follows the same path. <span class="mono">HOME¹</span> — your key at <span class="mono">~/secure-home</span> — stays put throughout; it never travels with the work.</p>
+    <div class="pipeline">
+      <div class="step"><b>WORK¹</b><span>Editable</span></div>
+      <div class="step"><b>TEMP¹</b><span>Frozen staging gate</span></div>
+      <div class="step"><b>SECURE</b><span>Secure Hash applied</span></div>
+      <div class="step"><b>LOCK</b><span>Promote-lock</span></div>
+      <div class="step"><b>HOME¹</b><span>Key stays put</span></div>
+      <div class="step"><b>MINT</b><span>Registry entry</span></div>
+      <div class="step"><b>BARCODE+QR</b><span>Carries the hash</span></div>
+      <div class="step"><b>SECURE HASH</b><span>Verify</span></div>
+      <div class="step"><b>STANDBY</b><span>Queue / ready</span></div>
+      <div class="step"><b>KEEPALIVE</b><span>Watchdog holds it</span></div>
+      <div class="step"><b>REPORT</b><span>Status write-up</span></div>
+    </div>
+    <div class="codeblock">WORK¹ → TEMP¹ → SECURE → LOCK → HOME¹ → MINT → BARCODE+QR → SECURE HASH → STANDBY → KEEPALIVE → REPORT
+         ↑                ↑
+      editable          frozen
+LOCKED TEMP¹
+LOCKED TEMP¹ - HOME¹
+LOCKED TEMP¹ - WORK¹
+SEALED
+TEMP¹
+localhost@Robert</div>
+    <div class="card">
+      <h3>Verify before trusting any TEMP¹ file</h3>
+      <p>The staging gate runs 9/9 tests: intake hash and provenance are checked on arrival, a file whose MD5 does not match is quarantined — never promoted — and only a verified file gets promote-locked into the vault. If you are handed a hash that does not recompute, the answer is to stop, not to proceed.</p>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Two kinds of hash — do not mix them</h3><p><strong>md5a</strong> is for chain IDs only: artkey, artistkey, mint_id, master_seal. It is an identifier, never a security check. <strong>Secure Hash</strong> (SHA-256 + HMAC-SHA256 + salt) is what verifies a mint, an approval, a payout, or a collect — tampering makes verification <strong>FAIL</strong>, by design.</p></div>
+      <div class="card"><h3>Two md5a dialects</h3><p>Chains are not cross-verifiable between dialects. The filed code seals lists with <span class="mono">str(list)</span>; an external chain proved to seal only under <strong>JSON-compact</strong>. If a seal will not recompute, check which dialect the chain was made in before concluding it is broken.</p></div>
+    </div>
+  </section>
+
+  <section id="services" data-search="services ports 8080 8081 8000 8002 8003 8020 8021 gateway firewall postgres render local model">
+    <h2>Services &amp; ports</h2>
+    <p class="sub">What listens where, and its status on the record. The watchdog covers the local services; autorestore brings the stack back after a restart and verifies each one live.</p>
+    <table>
+      <thead><tr><th>Port</th><th>Service</th><th>What it does</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="port">:8080</td><td>Local LLM</td><td>Qwen2.5-1.5B via llama.cpp. Zero-retention API.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8081</td><td>Redaction gateway</td><td>Redacts before forwarding to :8080. Self-test 11/11.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8000</td><td>gateway_full</td><td>The .md5a gateway — 17 avatars, master intact, STANDBY queue.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8002</td><td>gateway_tokens (local)</td><td>Token-estimating gateway against local Postgres 18.6. The <span class="mono">/tokens</span> route exists only here.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8003</td><td>Firewall / qrbarcode</td><td>Sits in front of the gateway; barcode + QR service.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8020</td><td>Stripe sample</td><td>Sample integration service.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">:8021</td><td>Test renders</td><td>Render test endpoint.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">Render</td><td>core-ai-md5a-gateway</td><td>Deployed Dec 9 from commit <span class="mono">7ac4f657</span> — the fixed <span class="mono">Depends(auth)</span> gateway. Root route verified answering.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">Render</td><td>core-ai-md5a-gateway-free</td><td>Free-tier twin, live Dec 10. SQLite fallback, ephemeral <span class="mono">/tmp</span> data, spins down when idle. Separate from production; never holds production data.</td><td><span class="status ok">Live</span></td></tr>
+        <tr><td class="port">Render DB</td><td>core-ai-db</td><td>Free-tier Postgres. Expires ~30 days after creation + 14-day grace.</td><td><span class="status warn">Expires ~Jan 8, 2027</span></td></tr>
+        <tr><td class="port">—</td><td>bitcoind</td><td>Mainnet node, reindex running after the Dec 10 config fix — see Troubleshooting.</td><td><span class="status warn">Reindexing</span></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px"><a href="https://core-ai-md5a-gateway.onrender.com" target="_blank" rel="noopener">Open the live Render gateway ↗</a></p>
+
+    <h3 style="margin-top:28px">The gateway family</h3>
+    <p class="sub" style="margin-bottom:12px">Five files, one job each. All authenticate with the <span class="mono">x-ai-key</span> header.</p>
+    <div class="codeblock">gateway_infinite.py   non-blocking queue + STANDBY
+gateway_batch.py      /add/batch — max 10, duplicate artist → 422
+gateway_full.py       the full local gateway (:8000)
+gateway_postgres.py   Postgres + disk .md5a sidecars, SQLite fallback
+gateway_tokens.py     token columns + estimator (240 tokens/avatar, default prompt)
+restore_from_disk.py  rebuilds the chain from sidecars after a DB wipe</div>
+    <div class="alert amber" style="margin-top:14px"><strong>Auth note:</strong> on Dec 9 all 30 route signatures across the five files were fixed from <span class="mono">ok: bool = auth()</span> to <span class="mono">ok: bool = Depends(auth)</span>. The deployed Render service runs the fixed code. The API key in the repo is the placeholder <span class="mono">your-ai-key-here</span> only — no real key was ever pushed.</div>
+  </section>
+
+  <section id="redaction" data-search="redaction privacy redact email phone ssn api key bearer card ip gateway 8081">
+    <h2>What gets redacted — and what does not</h2>
+    <p class="sub">Anything sent “through Core AI” passes the :8081 gateway first. It strips these patterns before the local model ever sees the text:</p>
+    <div class="grid3">
+      <div class="card"><h3>Contact &amp; ID</h3><p>Emails, phone numbers, SSNs, IP addresses.</p></div>
+      <div class="card"><h3>Secrets</h3><p>API keys, <span class="mono">key = value</span> pairs, Bearer tokens, AWS keys, 44-character base64 keys.</p></div>
+      <div class="card"><h3>Payment</h3><p>Card numbers — only when they pass the Luhn check, so ordinary long numbers are left alone.</p></div>
+    </div>
+    <div class="alert red"><strong>The honest limit:</strong> names and secrets written in free prose are <em>not</em> guaranteed to be caught. The gateway matches patterns, not meaning. Do not paste a seed phrase or a password into any chat or model prompt — pattern redaction is not a safe for free text. Output-side placeholder restoration is also not built yet: redacted spots are not automatically refilled in replies.</div>
+  </section>
+
+  <section id="tasks" data-search="tasks stories storytelling sheets model sheets render mint cipher encrypt avatar registry read aloud pyttsx3 speech voice wav coreaios">
+    <h2>Common tasks</h2>
+    <p class="sub">The things Core AI actually gets asked to do, and how each one runs.</p>
+    <div class="grid2">
+      <div class="card"><h3>Tell a story</h3><p>Say <em>“use Core AI to tell a story”</em> and name the character. The story is generated on the private path — redaction gateway first — then filed with its MD5. Example on record: “The Quartz Lion's Studio” (526 words), generated for the Avatar Storyteller Studio page and appended to it with a provenance card: who made it, which path, when, and the hash. Story spaces built from this path include story-page (sealed <span class="mono">8bb2b8dc…</span>), story-art (<span class="mono">365fe9f3…</span>), Holidays (<span class="mono">594f5ec7…</span>), main-public-page (<span class="mono">42fb2316…</span>), and Avatars (<span class="mono">9faef275…</span>).</p></div>
+      <div class="card"><h3>Read a story aloud</h3><p>Public stories are read aloud automatically every day around 10:04 PST. The reader is <span class="mono">pyttsx3</span> 2.99 in the Core AI venv, unblocked by eSpeak-NG, at rate 150 and volume 0.8. First recorded run: wav <span class="mono">6dfeea7c…</span>, 173,494 bytes. One catch to remember: eSpeak-NG lives on the system layer, which reverts at reboot — if read-aloud goes silent after a restart, that install is the first thing to check.</p></div>
+      <div class="card"><h3>Run CoreAIOS</h3><p>CoreAIOS was fixed, filed (<span class="mono">57d64b0b…</span>), tested to REPORT, and enabled on Dec 12 — the daemon holds it on KEEPALIVE. QR decode is proven; Code128 renders, but its decode is not yet proven, so treat Code128 output as display-only until that test passes.</p></div>
+      <div class="card"><h3>Render a model sheet</h3><p>The standard is the Fox-Spirit KITSUNE panel: front / side / back views plus callouts, real proportions (165 cm reference). Chibi stand-ins were rejected — sheets are rebuilt from held real art only. Current record: 56 model sheets; creature sheet 13 passes / 121; dragon carriers 161/161.</p></div>
+      <div class="card"><h3>Mint an avatar</h3><p>Follows the pipeline: LOCK → MINT → SECURE HASH → BARCODE + QR. The canonical prompt template is <span class="mono">avatar in studio, {mood}, {outfit}, {background}, soft studio lighting, facing camera, {style}</span>. Registry, as rebuilt Dec 11: 112 held rows (seal <span class="mono">8b5bbd86…</span>) — the 200-row master is not held, so no larger count is claimed here.</p></div>
+      <div class="card"><h3>Encrypt a file</h3><p>The Core AI Cipher (<span class="mono">core-ai-os/cipher/core_ai_cipher.py</span>) — AES-256-CBC + salt + PBKDF2 via openssl. Commands: <span class="mono">status</span>, <span class="mono">key-info</span>, <span class="mono">encrypt</span>, <span class="mono">decrypt</span>, <span class="mono">test</span>. Self-test roundtrip passes byte-identical. Key values are never printed.</p></div>
+      <div class="card"><h3>Add to the gateway</h3><p>POST to <span class="mono">/add</span> (single) or <span class="mono">/add/batch</span> (up to 10, linked in order) with the <span class="mono">x-ai-key</span> header. The queue is non-blocking — you get STANDBY while it works. Verify with <span class="mono">/verify</span> and <span class="mono">/last</span>.</p></div>
+      <div class="card"><h3>Build or rewrite a page</h3><p>Pages are built, then run through the save chain: export (MD5 recorded) → seal into <span class="mono">vault/&lt;name&gt;.html.enc</span> → roundtrip check → manifest entry → re-share if published. A rename is a rewrite: title, hero, and footer all change, then the same chain runs.</p></div>
+    </div>
+  </section>
+
+  <section id="trouble" data-search="troubleshooting problems bitcoind reindex block 343453 wallet avatar busy timeout corrupted upload gzip share size limit render postgres expiry dialect seal recompute">
+    <h2>Troubleshooting — the known issues</h2>
+    <p class="sub">Every open problem on the record, what causes it, and what the fix actually is. Nothing here is guessed.</p>
+
+    <details open>
+      <summary>bitcoind reindex — running, not finished <span class="status warn">In progress</span></summary>
+      <div class="body">
+        <p>The config blocker is fixed: the dead <span class="mono">wallet="avatar"</span> line was removed from <span class="mono">bitcoin.conf</span> on Dec 10 (backup kept). That wallet was shredded on Dec 9 at your order — balance 0 BTC, 0 transactions, so no funds were lost; its receiving addresses are unspendable now.</p>
+        <p>The full <span class="mono">-reindex</span> is running: the earlier reindex had hit a missing pruned block at block <strong>343,453</strong>, and prune mode rules out <span class="mono">-reindex-chainstate</span>, so a fresh full reindex was the only recovery. On the Dec 11 evening check, mainnet stood at block <strong>576,974</strong> with warnings none — still reindexing, and the block count alone does not prove sync. Testnet, signet, and regtest are stopped; only mainnet runs. Wallet <span class="mono">av_atar</span> is healthy (0 transactions, not auto-loaded), but it is <strong>not encrypted</strong> — encryption is pending a passphrase, never to be sent in chat. Heavy jobs stay held while the reindex runs.</p>
+      </div>
+    </details>
+
+    <details open>
+      <summary>A seal will not recompute</summary>
+      <div class="body"><p>Check the dialect first. Filed code uses <span class="mono">str(list)</span>; external chains may use JSON-compact. A seal made in one dialect will never verify in the other — that is expected, not corruption. Also note <span class="mono">/verify</span> checks the <em>stored</em> seal; it does not re-derive the links.</p></div>
+    </details>
+
+    <details open>
+      <summary>Gateway seems stuck or slow</summary>
+      <div class="body"><p>The queue is in-memory and non-blocking by design: a busy gateway answers STANDBY rather than hanging. The known gap is that the pending queue does not survive a restart — work queued but not yet sealed when the process dies is lost and must be re-added. There is also no <span class="mono">--dry-run</span> flag anywhere it is referenced (automation, watchdog, diagrams) — those legs fail until it exists.</p></div>
+    </details>
+
+    <details open>
+      <summary>/tokens returns zeros</summary>
+      <div class="body"><p>Token columns exist in the Postgres DDL only. Against the SQLite fallback path, <span class="mono">/tokens</span> silently returns zeros. Use the :8002 local deployment (real Postgres) for token numbers. Also: the documented <span class="mono">usage</span> request field is dropped by AddRequest and never reaches the run.</p></div>
+    </details>
+
+    <details open>
+      <summary>An uploaded page arrives corrupted</summary>
+      <div class="body"><p>Seen repeatedly with <span class="mono">standby_live.html</span>: a gzip stream mangled by UTF-8 replacement characters in transit — identical corruption (same MD5) four times, so re-sending the same way will not help. Fix: re-export as plain HTML or send it as a zip. The website-updates/briefing upload had the same failure; chain steps 62–63 remain unread until a clean copy crosses.</p></div>
+    </details>
+
+    <details open>
+      <summary>Watchdog backup / restore legs fail</summary>
+      <div class="body"><p>Expected in the current setup: the S3 legs need boto3 and AWS credentials, neither of which is installed locally, and no <span class="mono">RENDER_DEPLOY_HOOK</span> or <span class="mono">WEBHOOK_URL</span> is set. The health leg is proven and the disk check is correct (it excludes the master file). The watchdog itself — <span class="mono">--loop --interval 30 --auto-redeploy</span> — and hourly automation are enabled and running.</p></div>
+    </details>
+
+    <details open>
+      <summary>Render database expiry</summary>
+      <div class="body"><p>core-ai-db is on Render's free Postgres tier, which expires about 30 days after creation plus a 14-day grace — around <strong>January 8, 2027</strong>. The gateway service itself is unaffected, but its database needs a decision before then: upgrade the database, or accept a rebuild from the disk sidecars via <span class="mono">restore_from_disk.py</span> (that recovery path is proven: DB-wipe → restore rebuilt the chain with the master seal byte-identical).</p></div>
+    </details>
+  </section>
+
+  <section id="vault" data-search="vault records files locations where saved manifest seal enc sidecars registry tokens data">
+    <h2>Where records live</h2>
+    <p class="sub">If it matters, it is filed — and sealed copies outlive page deletions. Deleting a page never deletes its vault seal.</p>
+    <ul class="vault-list">
+      <li><span>Sealed pages</span><code>vault/&lt;name&gt;.html.enc</code></li>
+      <li><span>Gateway master chain</span><code>core_ai_master.md5a — 17 avatars (file master)</code></li>
+      <li><span>Avatar sidecars</span><code>.md5a disk sidecars next to the gateway data</code></li>
+      <li><span>Token test data</span><code>core-ai-os/tokens-data/</code></li>
+      <li><span>Cipher</span><code>core-ai-os/cipher/ (cipher.key — value never printed)</code></li>
+      <li><span>Avatar background data</span><code>core-ai-os/avatar-background-data.json — 5 styles, AV-001–113 + gateway 17</code></li>
+      <li><span>Stories</span><code>stories/ — e.g. studio-story-test-quartz-lion.md</code></li>
+      <li><span>Deploy sync record</span><code>core-ai-os/deploy-postgres.muse-github-snapshot-sync.json</code></li>
+      <li><span>Watchdog log</span><code>core-ai-os/watchdog.log</code></li>
+      <li><span>Architecture</span><code>core-ai-os/ARCHITECTURE.md</code></li>
+    </ul>
+    <div class="card" style="margin-top:16px"><h3>The repo</h3><p><span class="mono">cloud-oasis/Avatar-Generator</span> on GitHub, branch <span class="mono">main</span>, head commit <span class="mono">7ac4f657</span> — the deploy-postgres context (23 files) with the fixed gateway. Render deploys from this repo. Local canonical files and the repo copies were verified byte-identical before the push.</p></div>
+  </section>
+
+  <section id="faq" data-search="faq questions difference Muse local model demo registry guest sealed difference dialect queue standby">
+    <h2>Questions that come up</h2>
+    <details open>
+      <summary>Is the local model the same as Muse?</summary>
+      <div class="body"><p>No. The local model is Qwen2.5-1.5B running on this machine via llama.cpp — private, zero-retention, and modest. Muse is separate. “Use Core AI” routes work through the local stack; talking to Muse does not, unless you ask for the local path.</p></div>
+    </details>
+    <details open>
+      <summary>What survives a reboot?</summary>
+      <div class="body"><p>Everything under <span class="mono">/home</span>, plus whatever the watchdog and autorestore bring back: the gateways, Postgres, relays, firewall, and daemons were all verified live after the Dec 9 autorestore. System-layer installs (like the Docker install) do not survive — Docker 29.1.3 exists on the system layer only, daemon never started, and the Ollama / Open WebUI / Qdrant stack stays filed as a compose file to run on your own machine.</p></div>
+    </details>
+    <details open>
+      <summary>What is a demo, and what counts as real?</summary>
+      <div class="body"><p>The CR series (CR-001 Fox Spirit is the sole attested entry) and the eleven demo packages are demo stand-in art only. A demo or CR image is never evidence for a registry render or a mint — including AV-111. The registry as rebuilt Dec 11 holds 112 rows; AV-201 (Onyx-Dragon) and CAI-000201 were wiped Dec 11 at Robert's confirmed order, and CAI-000152 is kept as the original.</p></div>
+    </details>
+    <details open>
+      <summary>How do I get something published?</summary>
+      <div class="body"><p>Ask for the page, review the build, then say the word: the save chain runs (export → seal → roundtrip → manifest) and the page is re-shared so the public link serves the new build. Pages stay unshared until you order a publish.</p></div>
+    </details>
+    <details open>
+      <summary>What should I never paste?</summary>
+      <div class="body"><p>Seed phrases, passwords, and private keys — into any chat, including this one. On Dec 9, three seed phrases of a multisig vault were pasted in a single message; they were not retained or used anywhere, and the advice stands: treat that vault as compromised, do not fund it, and build a fresh vault with seeds kept offline and apart. Pattern redaction cannot make free-text secrets safe.</p></div>
+    </details>
+  </section>
+
+
+  <section id="full-record" data-search="uncondensed full record lifecycle registry gateway free render bitcoin correction december 12 read aloud coreaios google spaces inventory private public">
+    <h2>Full record — uncondensed</h2>
+    <p class="sub">The complete standing record, expanded. Private material is excluded; no key values, seed phrases, or credentials appear here.</p>
+    <div class="grid2">
+      <div class="card"><h3>Avatar lifecycle</h3><p>Draft → Minted → Verified → Active → Sealed. Sealed → Active only by Authorized Unseal; Sealed → Archived; Archived → Sealed only by Authorized Restore; Archived → Retired (terminal). A minted identity/artifact is immutable, Verified means integrity checks passed, and Sealed means read-only. Transitions are enforced in code (<span class="mono">ALLOWED_TRANSITIONS</span>).</p></div>
+      <div class="card"><h3>Registry, as rebuilt</h3><p>Rebuilt Dec 11 from 112 held rows (seal <span class="mono">8b5bbd86…</span>; test / enable / start PASS). The 200-row master and names 113–200 are not held, so no 200-row claim is made here. AV-201 Onyx-Dragon and CAI-000201 were wiped Dec 11 at Robert's confirmed order; CAI-000152 is kept as the original. CR-001 Fox Spirit is the sole attested creature entry.</p></div>
+      <div class="card"><h3>Gateways on Render</h3><p>Production: <span class="mono">core-ai-md5a-gateway</span> (Starter, Docker) with Postgres <span class="mono">core-ai-db</span>, live since Dec 9. Free tier: <span class="mono">core-ai-md5a-gateway-free</span> (Free, $0, SQLite fallback, ephemeral /tmp data, spins down when idle), live since Dec 10. They are separate services; the free one never holds production data.</p></div>
+      <div class="card"><h3>Bitcoin, corrected Dec 11</h3><p>Mainnet at block 576,974 on the Dec 11 evening check, warnings none, still reindexing — the block count alone does not prove sync. The dead <span class="mono">wallet="avatar"</span> line was removed from <span class="mono">bitcoin.conf</span> on Dec 10 (backup kept; <span class="mono">av_atar</span> untouched and not auto-loaded). Testnet, signet, and regtest are stopped; only mainnet is running. Wallet encryption for <span class="mono">av_atar</span> is pending a passphrase, never to be sent in chat.</p></div>
+      <div class="card"><h3>Automation</h3><p>Watchdog (<span class="mono">--loop --interval 30 --auto-redeploy</span>) and hourly automation are enabled. <span class="mono">--dry-run</span> was fixed Dec 10 (no-op; <span class="mono">--apply</span> writes). PR #1 (automation.py) is merged; PR #2's health-check workflow sits at the repo root instead of <span class="mono">.github/workflows/</span>, so Actions never runs it until it is moved.</p></div>
+      <div class="card"><h3>Node automation</h3><p>The node-ops package is complete but not installed — no crontab or systemd activation. It waits for an explicit “install it”. Virtual Miner is definition only; socket delivery is design only, with no code crossed.</p></div>
+      <div class="card"><h3>Read-aloud, new Dec 12</h3><p><span class="mono">pyttsx3</span> 2.99 runs in the Core AI venv; eSpeak-NG unblocked it (rate 150, volume 0.8). Public stories are read aloud automatically daily around 10:04 PST; the first recorded wav is <span class="mono">6dfeea7c…</span> (173,494 B). eSpeak-NG sits on the system layer, so it does not survive a reboot on its own.</p></div>
+      <div class="card"><h3>CoreAIOS, enabled Dec 12</h3><p>Fixed, filed <span class="mono">57d64b0b…</span>, test PASS through to REPORT, and enabled — the daemon holds it on KEEPALIVE. QR decode is proven; Code128 renders only, decode unproven. Nine barcode sheets are sealed locally and not pushed.</p></div>
+      <div class="card"><h3>Google, Dec 11–12</h3><p>Slides and Calendar are connected, with holidays loaded; Gmail is not connected. An encrypted backup (<span class="mono">b12e43cc…</span>) went to Drive late Dec 11 and its test passed; KEY² is present, mode 600.</p></div>
+      <div class="card"><h3>Spaces inventory, Dec 12</h3><p>58 spaces on the table: 31 public, 27 private. The PRIVATE space had its public link revoked and was verified unshared on Dec 12; S10 was renamed “Private Muse AI intergration to S10” and stays private. This page is public. Story spaces from the Dec 12 run — story-page, story-art, Holidays, main-public-page — are private and unshared; Avatars was re-shared after sealing.</p></div>
+      <div class="card"><h3>Record date</h3><p>This page was refreshed December 12, 2026. Statuses reflect the last checks on record; a service marked live was verified answering at that check. The daemon heartbeat and the gateway auth check were both healthy at the latest full status report.</p></div>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast">Copied</div>
+<script>
+(function(){
+  var toast=document.getElementById('toast'),t;
+  function show(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(t);t=setTimeout(function(){toast.classList.remove('show')},1600);}
+  document.querySelectorAll('.cmd').forEach(function(b){
+    b.addEventListener('click',function(){
+      var txt=b.getAttribute('data-copy');
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){show('Copied: '+txt)},function(){show(txt)});}else{show(txt);}
+    });
+  });
+  var input=document.getElementById('search');
+  var sections=document.querySelectorAll('section[data-search]');
+  input.addEventListener('input',function(){
+    var q=input.value.trim().toLowerCase();
+    sections.forEach(function(s){
+      if(!q){s.classList.remove('hidden');return;}
+      var hay=(s.getAttribute('data-search')+' '+s.textContent).toLowerCase();
+      s.classList.toggle('hidden',hay.indexOf(q)===-1);
+    });
+  });
+})();
+</script>
+</body>
+</html>

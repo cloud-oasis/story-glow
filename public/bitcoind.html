@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>bitcoind — Core AI Node Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c0f;
+    --bg-2:#0f1318;
+    --panel:#12161d;
+    --panel-2:#161c25;
+    --line:#232c38;
+    --line-soft:#1a212c;
+    --text:#dde5ee;
+    --text-2:#a9b6c5;
+    --muted:#7e8da0;
+    --orange:#f7931a;
+    --orange-soft:rgba(247,147,26,.12);
+    --amber:#eab308;
+    --amber-bg:rgba(234,179,8,.10);
+    --green:#3fb68b;
+    --red:#e5534b;
+    --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:"IBM Plex Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--orange); text-decoration:none}
+  a:hover{text-decoration:underline}
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+
+  .wrap{max-width:880px; margin:0 auto; padding:0 20px 64px}
+
+  /* Header */
+  header{border-bottom:1px solid var(--line); background:var(--bg-2)}
+  .header-inner{max-width:880px; margin:0 auto; padding:36px 20px 28px}
+  .topline{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:.04em; color:var(--muted); text-transform:uppercase;
+  }
+  .topline strong{color:var(--text-2); font-weight:700}
+  .status-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 12px; border:1px solid rgba(234,179,8,.35); background:var(--amber-bg);
+    border-radius:999px; color:#facc15; font-family:var(--mono); font-size:12px; letter-spacing:.03em; text-transform:none;
+    min-height:36px;
+  }
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--amber); flex:none; animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){ .dot{animation:none} html{scroll-behavior:auto} }
+
+  h1{
+    margin:22px 0 0; font-size:56px; line-height:.95; letter-spacing:-.03em; font-weight:700;
+  }
+  h1 span{color:var(--orange)}
+  .lede{margin:14px 0 0; font-size:18px; line-height:1.55; color:var(--text-2); max-width:640px}
+  .lede strong{color:var(--text); font-weight:600}
+
+  .header-stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line-soft);
+    border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:26px;
+  }
+  .hstat{background:var(--panel); padding:16px 16px 14px}
+  .hstat dt{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0}
+  .hstat dd{margin:6px 0 0; font-family:var(--mono); font-size:19px; font-weight:600; line-height:1.1; color:var(--text)}
+  .hstat dd small{display:block; margin-top:4px; font-size:12px; font-weight:400; color:var(--muted); line-height:1.4}
+
+  /* Sections */
+  section{padding:36px 0 0}
+  .sec-head{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:20px}
+  .sec-num{font-family:var(--mono); font-size:13px; color:var(--orange); font-weight:600}
+  h2{margin:0; font-size:22px; letter-spacing:-.01em; font-weight:700}
+  .sec-head p{margin:0 0 0 auto; font-size:13.5px; color:var(--muted); text-align:right}
+  p{color:var(--text-2)}
+  p strong, li strong{color:var(--text)}
+  code{font-family:var(--mono); font-size:.88em; background:var(--panel-2); border:1px solid var(--line-soft); padding:.1em .38em; border-radius:5px; color:#f3c27a; word-break:break-all}
+
+  /* What it does — definition rows */
+  .duties{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .duties li{display:grid; grid-template-columns:52px 1fr; gap:0; background:var(--panel); border-bottom:1px solid var(--line-soft)}
+  .duties li:last-child{border-bottom:none}
+  .duties .n{font-family:var(--mono); font-size:13px; color:var(--muted); padding:18px 0 18px 18px}
+  .duties .body{padding:16px 18px 16px 4px}
+  .duties h3{margin:0; font-size:16px; font-weight:700}
+  .duties p{margin:4px 0 0; font-size:14.5px; line-height:1.55}
+
+  /* Config table */
+  .config{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel)}
+  .config dl{margin:0}
+  .row{display:grid; grid-template-columns:210px 1fr; border-bottom:1px solid var(--line-soft)}
+  .row:last-child{border-bottom:none}
+  .row dt{padding:14px 18px; font-family:var(--mono); font-size:13px; color:var(--muted); border-right:1px solid var(--line-soft)}
+  .row dd{margin:0; padding:14px 18px; font-size:14.5px; color:var(--text-2)}
+  .row dd b{color:var(--text); font-weight:600}
+  .row dd .mono{font-family:var(--mono); font-size:13.5px; color:var(--text); word-break:break-all}
+  .tag{display:inline-block; font-family:var(--mono); font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--text-2); margin-left:8px; vertical-align:1px; white-space:nowrap}
+  .tag.warn{border-color:rgba(234,179,8,.4); color:#facc15; background:var(--amber-bg)}
+
+  .note{
+    margin-top:16px; border:1px solid var(--line); border-left:3px solid var(--orange);
+    background:var(--panel); border-radius:0 12px 12px 0; padding:16px 18px;
+  }
+  .note h3{margin:0 0 6px; font-size:14px; font-family:var(--mono); font-weight:700; letter-spacing:.02em; color:var(--text)}
+  .note p{margin:0; font-size:14.5px}
+
+  /* Failure */
+  .failure-hero{
+    display:grid; grid-template-columns:1fr auto; gap:20px; align-items:end;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:22px;
+  }
+  .failure-hero .label{font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+  .big-block{font-family:var(--mono); font-size:52px; line-height:1; font-weight:600; letter-spacing:-.02em; margin-top:8px}
+  .big-block span{color:var(--red)}
+  .failure-hero p{margin:10px 0 0; font-size:14.5px; max-width:480px}
+  .failure-side{font-family:var(--mono); font-size:12.5px; color:var(--muted); text-align:right; line-height:1.9; white-space:nowrap}
+  .failure-side b{color:var(--text-2); font-weight:500}
+
+  .progress-wrap{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px}
+  .progress-top{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+  .progress-top b{color:var(--text); font-weight:600}
+  .bar{height:10px; background:#0a0e13; border:1px solid var(--line-soft); border-radius:999px; overflow:hidden; margin-top:12px; position:relative}
+  .bar-fill{height:100%; width:62%; background:var(--orange); border-radius:999px}
+  .bar-marker{position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--red); left:35.07%}
+  .progress-legend{display:flex; flex-wrap:wrap; gap:16px; margin-top:10px; font-size:12.5px; color:var(--muted); font-family:var(--mono)}
+  .sw{display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:6px}
+
+  .timeline{list-style:none; margin:20px 0 0; padding:0}
+  .timeline li{position:relative; padding:0 0 20px 28px; border-left:1px solid var(--line)}
+  .timeline li:last-child{padding-bottom:2px}
+  .timeline li::before{content:""; position:absolute; left:-5px; top:6px; width:9px; height:9px; border-radius:50%; background:var(--bg); border:2px solid var(--muted)}
+  .timeline li.hot::before{border-color:var(--red); background:var(--red)}
+  .timeline li.good::before{border-color:var(--green); background:var(--green)}
+  .timeline time{font-family:var(--mono); font-size:12.5px; color:var(--orange); display:block}
+  .timeline h3{margin:2px 0 4px; font-size:15.5px; font-weight:700}
+  .timeline p{margin:0; font-size:14.5px}
+
+  /* Fix steps */
+  .steps{list-style:none; counter-reset:step; margin:0; padding:0; display:grid; gap:12px}
+  .steps li{
+    counter-increment:step; display:grid; grid-template-columns:40px 1fr; gap:14px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px 16px 14px; align-items:start;
+  }
+  .steps li::before{
+    content:counter(step,decimal-leading-zero); font-family:var(--mono); font-size:13px; font-weight:600; color:var(--orange);
+    background:var(--orange-soft); border:1px solid rgba(247,147,26,.25); width:36px; height:36px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .steps h3{margin:2px 0 4px; font-size:15.5px; font-weight:700}
+  .steps p{margin:0; font-size:14.5px}
+  .in-progress{
+    margin-top:14px; display:flex; gap:12px; align-items:flex-start;
+    background:var(--amber-bg); border:1px solid rgba(234,179,8,.3); border-radius:12px; padding:16px 18px;
+  }
+  .in-progress p{margin:0; font-size:14.5px; color:#fde68a}
+  .in-progress p strong{color:#fef3c7}
+
+  /* Supervision + reading */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px}
+  .card h3{margin:0 0 8px; font-size:15.5px; font-weight:700}
+  .card p, .card li{font-size:14.5px; color:var(--text-2)}
+  .card p{margin:0}
+  .card ul{margin:8px 0 0; padding-left:18px}
+  .card li{margin:5px 0}
+  .interval{font-family:var(--mono); font-size:42px; line-height:1; font-weight:600; margin:6px 0 4px}
+  .interval small{font-size:14px; color:var(--muted); font-weight:400}
+
+  pre{
+    margin:14px 0 0; background:#07090c; border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; overflow:hidden;
+  }
+  pre code{
+    display:block; background:none; border:none; padding:0; color:#c9d6e3; font-size:13px; line-height:1.75;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  pre .c{color:#5f7186}
+  pre .k{color:#f3c27a}
+  .verify{display:flex; flex-wrap:wrap; gap:12px; margin-top:16px}
+  .verify a{
+    display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:10px 16px;
+    border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text);
+    font-family:var(--mono); font-size:13.5px;
+  }
+  .verify a:hover{border-color:var(--orange); text-decoration:none; color:var(--orange)}
+  .verify a span{color:var(--muted); font-size:12px}
+
+  /* Uncondensed additions */
+  .snapshot{margin:14px 0 0; font-family:var(--mono); font-size:12.5px; color:var(--muted)}
+  .snapshot b{color:var(--text-2)}
+  .full{margin:0; padding-left:20px}
+  .full li{margin:8px 0; font-size:14.5px; color:var(--text-2)}
+  .full li::marker{color:var(--orange)}
+  .ledger{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); margin-top:16px}
+  .ledger table{width:100%; border-collapse:collapse; font-size:14px}
+  .ledger th{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel-2)}
+  .ledger td{padding:12px 16px; border-bottom:1px solid var(--line-soft); color:var(--text-2); vertical-align:top}
+  .ledger tr:last-child td{border-bottom:none}
+  .ledger td:first-child{font-family:var(--mono); font-size:13px; color:var(--text); white-space:nowrap}
+  .pill{display:inline-block; font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap}
+  .pill.on{border-color:rgba(63,182,139,.45); color:#6ee7b7}
+  .pill.off{border-color:rgba(229,83,75,.4); color:#fca5a5}
+  .pill.wait{border-color:rgba(234,179,8,.4); color:#facc15}
+  @media (max-width:640px){
+    .ledger table, .ledger tbody, .ledger tr, .ledger td{display:block; width:100%}
+    .ledger thead{display:none}
+    .ledger td{border-bottom:none; padding:6px 16px}
+    .ledger tr{border-bottom:1px solid var(--line-soft); padding:10px 0}
+    .ledger tr:last-child{border-bottom:none}
+    .ledger td:first-child{white-space:normal}
+  }
+
+  /* All titles bold */
+  h1, h2, h3, .topline strong, .hstat dt, .hstat dd, .sec-num, .big-block, .interval, .failure-hero .label, .row dt{font-weight:700}
+
+  @media (max-width:640px){
+    h1{font-size:44px}
+    .lede{font-size:16.5px}
+    .header-inner{padding-top:26px}
+    .header-stats{grid-template-columns:1fr 1fr}
+    .sec-head{flex-wrap:wrap}
+    .sec-head p{margin-left:66px; text-align:left}
+    .row{grid-template-columns:1fr}
+    .row dt{border-right:none; padding-bottom:2px}
+    .row dd{padding-top:2px}
+    .failure-hero{grid-template-columns:1fr}
+    .failure-side{text-align:left}
+    .big-block{font-size:42px}
+    .two-col{grid-template-columns:1fr}
+    .duties li{grid-template-columns:40px 1fr}
+    section{padding-top:30px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="topline">
+      <span>Core AI &nbsp;·&nbsp; <strong>Node Reference</strong></span>
+      <span class="status-pill"><span class="dot" aria-hidden="true"></span> Reindex in progress · mainnet only</span>
+    </div>
+    <h1>bitcoin<span>d</span></h1>
+    <p class="lede">The <strong>Bitcoin Core full-node daemon</strong> as run in Robert's Core AI VM — the full, uncondensed record: what it does, how this node is configured, how it broke at block 343,453, the full reindex rebuilding it, every wallet and network on the box, the watch rules around it, and how to read its state without guessing.</p>
+
+    <dl class="header-stats">
+      <div class="hstat"><dt>Version running</dt><dd>28.1<small>Bitcoin Core · 32.2 tracked, not installed</small></dd></div>
+      <div class="hstat"><dt>Reindex height</dt><dd>576,974<small>2026-12-11 evening · warnings: none</small></dd></div>
+      <div class="hstat"><dt>Headers seen</dt><dd>979,455<small>at last healthy check, 2026-12-09</small></dd></div>
+      <div class="hstat"><dt>Mode</dt><dd>Pruned<small>prune=2000 · ~2 GB target</small></dd></div>
+    </dl>
+    <p class="snapshot">Snapshot of record — <b>refreshed 2026-12-12</b>; latest node reading <b>2026-12-11 evening PST</b>. Heights below are as recorded at that check, not a live feed. The reindex height (576,974) sits below the last healthy height (607,333) because a full reindex replays from the beginning; it climbs back through ground the node had already verified once.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 -->
+  <section aria-labelledby="what">
+    <div class="sec-head"><span class="sec-num">01</span><h2 id="what">What bitcoind does</h2><p>Four jobs, one daemon</p></div>
+    <ol class="duties">
+      <li>
+        <span class="n">/ 01</span>
+        <div class="body">
+          <h3>Validates everything itself</h3>
+          <p>Checks every block and transaction against the consensus rules — signatures, scripts, supply, double-spends. It trusts no peer's word; a block is accepted only when it verifies locally.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">/ 02</span>
+        <div class="body">
+          <h3>Maintains the chainstate</h3>
+          <p>Keeps the UTXO set — the database of all currently spendable coins — plus block indexes. The chainstate is what validation reads and writes; when it corrupts, the node cannot proceed.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">/ 03</span>
+        <div class="body">
+          <h3>Relays to peers</h3>
+          <p>Exchanges blocks and transactions with other nodes over the peer-to-peer network, staying in sync with the chain tip and propagating what it has verified.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">/ 04</span>
+        <div class="body">
+          <h3>Serves JSON-RPC on loopback</h3>
+          <p>Answers local queries — <code>getblockchaininfo</code>, <code>getblockcount</code>, wallet and network calls — over RPC bound to this machine only. Nothing about the RPC interface faces the network.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 02 -->
+  <section aria-labelledby="node">
+    <div class="sec-head"><span class="sec-num">02</span><h2 id="node">This node</h2><p>Configuration as filed</p></div>
+    <div class="config">
+      <dl>
+        <div class="row"><dt>daemon</dt><dd><b>bitcoind</b> — Bitcoin Core <span class="mono">28.1</span></dd></div>
+        <div class="row"><dt>datadir</dt><dd><span class="mono">/home/hatch/bitcoin</span></dd></div>
+        <div class="row"><dt>prune</dt><dd><span class="mono">prune=2000</span> — pruned node, <b>~2 GB</b> block-storage target. Old block files are discarded once their data is folded into the chainstate.</dd></div>
+        <div class="row"><dt>rpc</dt><dd><span class="mono">127.0.0.1:8332</span> only <span class="tag">loopback</span></dd></div>
+        <div class="row"><dt>peer relays</dt><dd><span class="mono">127.0.0.1:18401–18408</span> — local relay ports that bridge the VM's egress to the Bitcoin peer network.</dd></div>
+        <div class="row"><dt>supervision</dt><dd>Core AI <b>autorestore</b> — checked every <b>5 minutes</b>, relaunched if down.</dd></div>
+        <div class="row"><dt>state at last health</dt><dd>Initial block download, pruned — block <b>607,333</b> of <b>979,455</b> headers on 2026-12-09 at 10:33 PST.</dd></div>
+        <div class="row"><dt>latest recorded</dt><dd>Full <code>-reindex</code> running, mainnet only — height <b>576,974</b>, warnings none, evening of 2026-12-11. Testnet, signet, regtest stopped.</dd></div>
+        <div class="row"><dt>version watch</dt><dd>Running <b>28.1</b>. Bitcoin Core <b>32.2</b> tracked weekly — <b>not</b> to be installed while the reindex runs.</dd></div>
+      </dl>
+    </div>
+
+    <div class="note">
+      <h3>WALLET NOTE — READ PLAINLY</h3>
+      <p>The remaining wallet <code>av_atar</code> exists on disk, is <strong>not auto-loaded</strong>, and holds <strong>0 transactions</strong>. No balances are claimed anywhere on this page, and no funds were ever verified on this node.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section aria-labelledby="failure">
+    <div class="sec-head"><span class="sec-num">03</span><h2 id="failure">The failure</h2><p>Chainstate corruption · Dec 9</p></div>
+
+    <div class="failure-hero">
+      <div>
+        <div class="label">Died replaying block</div>
+        <div class="big-block">343,<span>453</span></div>
+        <p>An interrupted reindex left the daemon dying at this height: the block file it needed to replay had already been pruned away.</p>
+      </div>
+      <div class="failure-side">
+        <div>missing — <b>pruned block file</b></div>
+        <div>diagnosed — <b>2026-12-09</b></div>
+        <div>chainstate — <b>corrupt</b></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap" aria-label="Sync position at last healthy check">
+      <div class="progress-top"><span>Last healthy: <b>607,333</b> blocks</span><span><b>979,455</b> headers · <b>62.0%</b> of IBD</span></div>
+      <div class="bar"><div class="bar-fill"></div><div class="bar-marker" title="Block 343,453"></div></div>
+      <div class="progress-legend">
+        <span><span class="sw" style="background:var(--orange)"></span>verified to 607,333</span>
+        <span><span class="sw" style="background:var(--red)"></span>replay died at 343,453</span>
+      </div>
+    </div>
+
+    <ol class="timeline">
+      <li class="good">
+        <time>2026-12-09 · 10:33 PST</time>
+        <h3>Last healthy</h3>
+        <p>Node answering normally in initial block download — block 607,333 against 979,455 headers, pruned mode, syncing toward the tip.</p>
+      </li>
+      <li>
+        <time>2026-12-09 · later</time>
+        <h3>Chainstate corruption diagnosed</h3>
+        <p>The UTXO database no longer read back cleanly. A reindex was the prescribed repair — replay the blocks on disk and rebuild the chainstate from them.</p>
+      </li>
+      <li class="hot">
+        <time>2026-12-09 · stack collapse</time>
+        <h3>Reindex interrupted at block 343,453</h3>
+        <p>The rebuild was cut short mid-replay. On every restart since, bitcoind died at the same height asking for a block file that prune mode had already deleted. And because the node runs pruned, <code>-reindex-chainstate</code> is ruled out — it rebuilds from block files this node no longer keeps.</p>
+      </li>
+      <li>
+        <time>2026-12-09 · evening</time>
+        <h3>A second fault on top: the stale wallet entry</h3>
+        <p><code>bitcoin.conf</code> still carried <code>wallet="avatar"</code> — pointing at a wallet whose files had been shredded that day at Robert's order (balance 0 BTC). The node now failed on startup for this reason too, before it even reached the chainstate problem.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 04 -->
+  <section aria-labelledby="fix">
+    <div class="sec-head"><span class="sec-num">04</span><h2 id="fix">The fix</h2><p>Ordered 2026-12-10 · ~02:15 PST</p></div>
+    <ol class="steps">
+      <li>
+        <div>
+          <h3>Remove the stale wallet entry</h3>
+          <p><code>wallet="avatar"</code> taken out of <code>bitcoin.conf</code>, backup kept. The <code>av_atar</code> wallet was not touched and remains unloaded.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Start a full <code>-reindex</code></h3>
+          <p>Not the chainstate-only variant — a complete rebuild. bitcoind re-downloads and re-verifies from the network as needed, reconstructing the chainstate from scratch.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Wait, then resume sync</h3>
+          <p>The rebuild takes <strong>hours</strong>. When it completes, the node resumes ordinary sync from the rebuilt chainstate toward the tip.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="in-progress">
+      <span class="dot" aria-hidden="true" style="margin-top:7px"></span>
+      <p><strong>Status: running.</strong> The process is alive, peers are connecting, and RPC came back answering as the rebuild progressed. Latest recorded height: <strong>576,974</strong> on the evening of 2026-12-11, warnings none, mainnet the only network running. As of the 2026-12-12 refresh, no newer reading has superseded that one. Robert's call at the last check: <strong>wait</strong> — let the reindex finish rather than intervene.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section aria-labelledby="supervision">
+    <div class="sec-head"><span class="sec-num">05</span><h2 id="supervision">Supervision</h2><p>Core AI autorestore</p></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Check interval</h3>
+        <div class="interval">5 <small>minutes</small></div>
+        <p>Autorestore polls the stack on a five-minute cycle. If bitcoind is down, it relaunches it. Every other Core AI service passed its check at the last report; bitcoind was the sole failure.</p>
+      </div>
+      <div class="card">
+        <h3>Why it reports FAILED right now</h3>
+        <p>During a reindex, bitcoind spends a long warmup replaying and rebuilding before its RPC interface answers. Autorestore probes RPC — so it reports:</p>
+        <ul>
+          <li><strong>FAILED</strong> — while RPC is warming up. <strong>Expected, not a new fault.</strong></li>
+          <li>The process itself is alive; peers connect during the rebuild.</li>
+          <li>The failure clears on its own once RPC starts answering — which it did as the reindex advanced; by 2026-12-11 <code>getmininginfo</code> was answering with the rebuild still in progress.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section aria-labelledby="reading">
+    <div class="sec-head"><span class="sec-num">06</span><h2 id="reading">Reading its state</h2><p>Two sources of truth</p></div>
+    <div class="two-col">
+      <div class="card">
+        <h3><code style="font-size:14px">debug.log</code></h3>
+        <p>In the datadir — <code>/home/hatch/bitcoin/debug.log</code>. The daemon's own running account: startup, peer connections, replay progress during the reindex, and the exact error when it stops.</p>
+      </div>
+      <div class="card">
+        <h3><code style="font-size:14px">getblockchaininfo</code></h3>
+        <p>The RPC summary once RPC is up. Read <strong>blocks vs. headers</strong> for sync position and <strong>verificationprogress</strong> for how close verification is to the tip.</p>
+      </div>
+    </div>
+
+    <pre><code><span class="c"># once RPC answers again:</span>
+bitcoin-cli <span class="k">-datadir</span>=/home/hatch/bitcoin getblockchaininfo
+
+<span class="c"># fields that matter:</span>
+<span class="k">"blocks"</span>               <span class="c"># verified height</span>
+<span class="k">"headers"</span>              <span class="c"># best header height seen</span>
+<span class="k">"verificationprogress"</span> <span class="c"># 0 → 1 toward the tip</span>
+<span class="k">"pruned"</span>               <span class="c"># true on this node</span></code></pre>
+
+    <p style="margin-top:18px; font-size:14.5px">Cross-check any height or transaction against a public explorer — the two approved references for this node:</p>
+    <div class="verify">
+      <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space <span>↗ explorer</span></a>
+      <a href="https://blockstream.info" target="_blank" rel="noopener">blockstream.info <span>↗ explorer</span></a>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section aria-labelledby="chronology">
+    <div class="sec-head"><span class="sec-num">07</span><h2 id="chronology">Full chronology</h2><p>Nothing condensed out</p></div>
+    <ol class="timeline">
+      <li class="good">
+        <time>2026-12-09 · 10:33 PST</time>
+        <h3>Last healthy reading</h3>
+        <p>Initial block download, pruned mode: block <strong>607,333</strong> verified against <strong>979,455</strong> headers — 62.0% of the way through IBD by height. RPC answering, peers relaying through the local relay ports.</p>
+      </li>
+      <li>
+        <time>2026-12-09 · same day</time>
+        <h3>Anomaly detection enabled</h3>
+        <p><code>bitcoin_anomaly.py</code> switched on for the node (sealed <code>aacfbca3…</code>). It watches the node's behaviour for anomalies; it does not touch validation, wallets, or funds.</p>
+      </li>
+      <li class="hot">
+        <time>2026-12-09 · later</time>
+        <h3>Chainstate corruption, then the interrupted reindex</h3>
+        <p>The UTXO database stopped reading back cleanly. The prescribed repair — a reindex replaying blocks on disk — was itself interrupted when the stack collapsed, and every restart after that died replaying block <strong>343,453</strong>, asking for a block file prune mode had already deleted. <code>-reindex-chainstate</code> is not an option on a pruned node: it rebuilds from block files this node no longer keeps.</p>
+      </li>
+      <li>
+        <time>2026-12-09 · 19:55 PST</time>
+        <h3>Wallet <code>avatar</code> shredded at Robert's order</h3>
+        <p>The wallet was unencrypted, held <strong>0 BTC</strong> across <strong>0 transactions</strong>, and its keys are gone. Any address ever recorded from it is unspendable, and the six UNPAID collect invoices tied to it are moot — there is nothing to collect into. Full wallet record in section 08.</p>
+      </li>
+      <li>
+        <time>2026-12-09 · evening</time>
+        <h3>The stale config entry surfaces</h3>
+        <p><code>bitcoin.conf</code> still carried <code>wallet="avatar"</code>, pointing at files that no longer existed. The node now failed at startup on the missing wallet before it ever reached the chainstate problem — two faults stacked, each masking the other.</p>
+      </li>
+      <li class="good">
+        <time>2026-12-10 · ~02:15 PST</time>
+        <h3>The fix is ordered and started</h3>
+        <p>Dead <code>wallet="avatar"</code> entry removed from <code>bitcoin.conf</code> with a backup kept; <code>av_atar</code> untouched and not auto-loaded. Full <code>-reindex</code> started, old pruned files discarded, RPC answering again as the rebuild warmed up. Heavy jobs on the VM held for the reindex until Robert says otherwise.</p>
+      </li>
+      <li>
+        <time>2026-12-11 · later in the day</time>
+        <h3>Reindex measured at 576,821</h3>
+        <p><code>getmininginfo</code> reported <strong>576,821</strong> blocks, warnings none, <code>pooledtx</code> 0, and <code>estimatesmartfee</code> returning insufficient data — normal while the node is still rebuilding and has no fee history of its own. A block count alone does not prove sync; it has to be read against headers and verification progress. Testnet, signet, and regtest were configured by then, with only regtest passing and starting. Robert chose to wait.</p>
+      </li>
+      <li class="good">
+        <time>2026-12-11 · evening</time>
+        <h3>Correction: mainnet only, 576,974</h3>
+        <p>Latest recorded state: mainnet at <strong>576,974</strong>, warnings none. Testnet, signet, and regtest stopped — <strong>only mainnet running</strong>, so the reindex gets the machine to itself. This is the snapshot the header of this page carries.</p>
+      </li>
+      <li>
+        <time>2026-12-12</time>
+        <h3>Record refreshed; state stands</h3>
+        <p>This reference was reviewed and refreshed on 2026-12-12. No new node reading has been recorded since the evening of 2026-12-11, so the latest state on record stands: mainnet <strong>576,974</strong>, warnings none, reindex running under the milestone watch.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 08 -->
+  <section aria-labelledby="wallets">
+    <div class="sec-head"><span class="sec-num">08</span><h2 id="wallets">Wallets — the full record</h2><p>No balances claimed</p></div>
+    <p>Two wallets have existed on this node. Neither has ever held verified funds. No addresses and no key material appear on this page — that is deliberate, not an omission.</p>
+    <div class="ledger">
+      <table>
+        <thead><tr><th>Wallet</th><th>State</th><th>Record</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>avatar</td>
+            <td><span class="pill off">shredded</span></td>
+            <td>Unencrypted. Shredded 2026-12-09 at 19:55 PST at Robert's order. 0 BTC, 0 transactions at the time. Keys gone; recorded addresses unspendable; six UNPAID collect invoices tied to it are moot. Its stale <code>wallet="avatar"</code> line in <code>bitcoin.conf</code> caused the second startup fault and was removed 2026-12-10, backup kept.</td>
+          </tr>
+          <tr>
+            <td>av_atar</td>
+            <td><span class="pill wait">on disk · unloaded</span></td>
+            <td>Exists on disk, healthy, 24,576 bytes. Unencrypted. 0 transactions, empty address book. <strong>Not auto-loaded</strong> — the daemon runs without it. Encryption was requested on 2026-12-11 and is pending a passphrase, which is never to be sent in chat.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <h3>WHAT THIS MEANS IN PRACTICE</h3>
+      <p>The node validates and relays; it does not currently spend, receive, or hold anything. Loading <code>av_atar</code> would change none of the sync or reindex behaviour — wallets sit on top of the chainstate, they are not part of rebuilding it.</p>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section aria-labelledby="networks">
+    <div class="sec-head"><span class="sec-num">09</span><h2 id="networks">Networks</h2><p>Four configured, one running</p></div>
+    <div class="ledger">
+      <table>
+        <thead><tr><th>Network</th><th>State</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>mainnet</td><td><span class="pill on">running</span></td><td>The real Bitcoin chain. The reindex, the 576,974 height, the prune target, and the relay ports all belong to this network.</td></tr>
+          <tr><td>testnet</td><td><span class="pill off">stopped</span></td><td>Public test chain with worthless coins. Configured, then stopped on 2026-12-11 so mainnet's reindex has the machine to itself.</td></tr>
+          <tr><td>signet</td><td><span class="pill off">stopped</span></td><td>Signed test chain — blocks produced by a known signer set, steadier than testnet. Configured, stopped with the others.</td></tr>
+          <tr><td>regtest</td><td><span class="pill off">stopped</span></td><td>Private regression-test chain, blocks on demand. The only one of the three test networks that passed and started before the stop.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:16px; font-size:14.5px">Each network keeps its own datadir subtree and chainstate; stopping the test networks costs mainnet nothing and frees CPU and disk for the rebuild. Restarting any of them is a config decision, not a repair step.</p>
+  </section>
+
+  <!-- 10 -->
+  <section aria-labelledby="watch">
+    <div class="sec-head"><span class="sec-num">10</span><h2 id="watch">Watch rules &amp; operating orders</h2><p>How the rebuild is minded</p></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Milestone-only hourly watch</h3>
+        <p>The reindex is checked hourly, but reported only at milestones:</p>
+        <ul>
+          <li><strong>25% · 50% · 75% · 90%</strong> — progress reports</li>
+          <li><strong>Complete</strong> — rebuild done, ordinary sync resumed</li>
+          <li><strong>Stalled</strong> — height not advancing</li>
+          <li>Anything else: silence. No hourly noise.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Standing orders around the node</h3>
+        <ul>
+          <li><strong>Hold heavy jobs</strong> on the VM until the reindex finishes or Robert says otherwise (ordered 2026-12-10).</li>
+          <li><strong>Bitcoin Core 32.2 is tracked, not installed</strong> — it was at release-candidate stage when the order was given; weekly check, and no upgrade while a reindex is running.</li>
+          <li><strong>Anomaly detection stays on</strong> (<code>bitcoin_anomaly.py</code>, since 2026-12-09).</li>
+          <li><strong>Wallet passphrase never in chat</strong> — <code>av_atar</code> encryption waits for a safe channel.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section aria-labelledby="commands">
+    <div class="sec-head"><span class="sec-num">11</span><h2 id="commands">Command reference</h2><p>Reading state without guessing</p></div>
+    <pre><code><span class="c"># sync position — blocks vs headers vs verificationprogress:</span>
+bitcoin-cli <span class="k">-datadir</span>=/home/hatch/bitcoin getblockchaininfo
+
+<span class="c"># height, difficulty, pooledtx, warnings:</span>
+bitcoin-cli <span class="k">-datadir</span>=/home/hatch/bitcoin getmininginfo
+
+<span class="c"># peers, relay state, network activity:</span>
+bitcoin-cli <span class="k">-datadir</span>=/home/hatch/bitcoin getnetworkinfo
+
+<span class="c"># the daemon's own running account:</span>
+tail -f /home/hatch/bitcoin/debug.log</code></pre>
+    <ul class="full" style="margin-top:18px">
+      <li><strong><code>blocks</code> alone proves nothing.</strong> 576,821 (2026-12-11) and 576,974 (that evening) are replay heights, not sync claims. Sync is <code>blocks</code> read against <code>headers</code> and <code>verificationprogress</code> approaching 1.</li>
+      <li><strong><code>warnings: none</code></strong> is the field that says the rebuild is healthy even while it is unfinished.</li>
+      <li><strong><code>pooledtx: 0</code></strong> and <strong><code>estimatesmartfee</code> insufficient data</strong> are expected mid-reindex — the mempool and fee estimator need a synced node behind them.</li>
+      <li><strong>RPC silent ≠ daemon dead.</strong> During warmup the process replays long before RPC answers; <code>debug.log</code> and the process itself are the witnesses then, which is why autorestore's FAILED in that window is expected.</li>
+      <li><strong>Cross-check heights</strong> against <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a> or <a href="https://blockstream.info" target="_blank" rel="noopener">blockstream.info</a> — the two approved explorers for this node.</li>
+    </ul>
+  </section>
+
+  <!-- 12 -->
+  <section aria-labelledby="glossary">
+    <div class="sec-head"><span class="sec-num">12</span><h2 id="glossary">Glossary</h2><p>The distinctions that mattered here</p></div>
+    <div class="config">
+      <dl>
+        <div class="row"><dt>chainstate</dt><dd>The UTXO database — every currently spendable coin. Validation reads and writes it on every block. Its corruption is what started this incident.</dd></div>
+        <div class="row"><dt>UTXO</dt><dd>Unspent transaction output: a discrete, spendable coin fragment. A balance is the sum of UTXOs a wallet can sign for; the node tracks all of them for everyone.</dd></div>
+        <div class="row"><dt>IBD</dt><dd>Initial block download — a fresh node's first pass verifying the chain from genesis to tip. This node was at 62.0% of IBD by height when it last read healthy.</dd></div>
+        <div class="row"><dt>headers vs blocks</dt><dd>Headers are the 80-byte block summaries the node learns first; blocks are fully downloaded and verified. Headers ahead of blocks is normal — the gap is the work remaining.</dd></div>
+        <div class="row"><dt>prune=2000</dt><dd>Pruned mode with a ~2 GB block-storage target: old block files are deleted once folded into the chainstate. Saves disk; removes the ability to rebuild from local block files.</dd></div>
+        <div class="row"><dt>-reindex</dt><dd>Full rebuild: re-download and re-verify as needed, reconstructing chainstate from scratch. The repair running now. Takes hours.</dd></div>
+        <div class="row"><dt>-reindex-chainstate</dt><dd>The lighter variant: rebuild chainstate only, replaying block files already on disk. <b>Ruled out here</b> — pruning deleted exactly those files, which is why replay died at 343,453.</dd></div>
+        <div class="row"><dt>verificationprogress</dt><dd>0 → 1 estimate of how close verification is to the chain tip, weighted by work rather than raw height. The honest sync gauge.</dd></div>
+        <div class="row"><dt>mempool / pooledtx</dt><dd>Unconfirmed transactions waiting for a block. <code>pooledtx: 0</code> mid-reindex simply means the node is not yet taking part in relay of new transactions.</dd></div>
+      </dl>
+    </div>
+    <p class="snapshot" style="margin-top:20px">Record refreshed <b>2026-12-12</b> · latest node reading 2026-12-11 evening PST · mainnet 576,974 · warnings none · reindex running under milestone watch. The next entries in this chronology are the 25/50/75/90% milestones, completion, or a stall — whichever the watch reports first.</p>
+  </section>
+
+</main>
+</body>
+</html>

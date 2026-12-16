@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Services</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        color-scheme: dark;
+        --bg: #101214;
+        --ink: #e5e7eb;
+        --ink-soft: #9ca3af;
+        --ink-faint: #8b929c;
+        --line: #26292d;
+        --accent: #93c5fd;
+        --green: #4ade80;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+
+      header.lede { margin-bottom: 32px; }
+      h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        letter-spacing: -0.01em;
+      }
+      .lede p {
+        margin: 0;
+        max-width: 62ch;
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+      }
+      .lede .asof {
+        margin-top: 12px;
+        font-size: 0.82rem;
+        color: var(--ink-faint);
+      }
+
+      .tally {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 8px;
+      }
+      .tally div { padding: 16px 16px 16px 0; }
+      .tally b { display: block; font-size: 1.25rem; font-weight: 650; line-height: 1.2; }
+      .tally span { display: block; color: var(--ink-soft); font-size: 0.85rem; margin-top: 2px; }
+      @media (max-width: 560px) {
+        .tally { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        margin-top: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .filters button {
+        font: inherit;
+        font-size: 0.92rem;
+        padding: 8px 2px 10px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        background: none;
+        color: var(--ink-soft);
+        cursor: pointer;
+      }
+      .filters button[aria-pressed="true"] {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom-color: var(--ink);
+      }
+      .filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .count-note { font-size: 0.85rem; color: var(--ink-faint); margin: 12px 0 0; min-height: 1.3em; }
+
+      section.group { margin-top: 40px; }
+      section.group[hidden] { display: none; }
+      h2 {
+        font-size: 1.1rem;
+        font-weight: 650;
+        margin: 0 0 4px;
+      }
+      .group-sub { margin: 0; color: var(--ink-soft); font-size: 0.92rem; max-width: 68ch; }
+
+      .svc { padding: 20px 0; border-bottom: 1px solid var(--line); }
+      .svc[hidden] { display: none; }
+      .svc-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 14px;
+      }
+      .svc h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+      .endpoint {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--ink-faint);
+        word-break: break-all;
+      }
+      .endpoint a { color: var(--accent); text-decoration: none; }
+      .endpoint a:hover { text-decoration: underline; }
+      .status {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .status::before {
+        content: "";
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--ink-faint);
+        flex: none;
+      }
+      .st-live::before { background: var(--green); }
+      .st-note::before { background: var(--amber); }
+      .st-down::before { background: var(--red); }
+      .svc p { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.94rem; max-width: 68ch; }
+      .svc p b { color: var(--ink); font-weight: 600; }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin-top: 10px;
+        font-size: 0.82rem;
+        color: var(--ink-faint);
+      }
+      .facts span b { color: var(--ink-soft); font-weight: 600; }
+
+      .notes { margin-top: 48px; }
+      .note { padding: 20px 0; border-bottom: 1px solid var(--line); }
+      .note h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 650; }
+      .note p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; max-width: 68ch; }
+      .note p b { color: var(--ink); font-weight: 600; }
+      .note p code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        word-break: break-all;
+      }
+      .note .beat-btn {
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin-top: 14px;
+        padding: 7px 16px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .note .beat-btn[aria-pressed="true"] {
+        border-color: var(--ink);
+      }
+      .note .beat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .note .beat-state { font-size: 0.82rem; color: var(--ink-faint); margin-left: 10px; }
+
+      .research { margin-top: 48px; }
+      .research ul { list-style: none; margin: 16px 0 0; padding: 0; }
+      .research li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .research a { color: var(--accent); font-weight: 600; text-decoration: none; }
+      .research a:hover { text-decoration: underline; }
+      .research li span { display: block; color: var(--ink-soft); font-size: 0.92rem; margin-top: 2px; max-width: 68ch; }
+
+      .full { margin-top: 56px; }
+      .full h3 { margin: 36px 0 8px; font-size: 1.02rem; font-weight: 650; }
+      .full p { margin: 0 0 12px; color: var(--ink-soft); font-size: 0.94rem; max-width: 68ch; }
+      .full p b, .full li b { color: var(--ink); font-weight: 600; }
+      .full code { font-family: var(--mono); font-size: 0.86em; word-break: break-all; }
+      .rows { margin-top: 8px; border-top: 1px solid var(--line); }
+      .rowline {
+        display: grid; grid-template-columns: 210px 1fr; gap: 4px 24px;
+        padding: 12px 0; border-bottom: 1px solid var(--line);
+        font-size: 0.92rem;
+      }
+      .rowline b { font-weight: 650; }
+      .rowline span { color: var(--ink-soft); }
+      .steps { margin: 8px 0 0; padding-left: 1.4em; color: var(--ink-soft); font-size: 0.94rem; max-width: 68ch; }
+      .steps li { margin: 0 0 10px; }
+      .plain { margin: 8px 0 0; padding-left: 1.2em; color: var(--ink-soft); font-size: 0.94rem; max-width: 68ch; }
+      .plain li { margin: 0 0 8px; }
+      @media (max-width: 560px) {
+        .rowline { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 32px 16px 48px; }
+        .status { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="lede">
+        <h1>Services</h1>
+        <p>
+          The running services of Core AI OS — local inference and privacy, the md5a gateway
+          family, and the operations layer that keeps them alive. Each entry records where the
+          service listens, what it does, and the state it was last verified in.
+        </p>
+        <p class="asof">Register as recorded · Sat 12 Dec 2026 · Uncondensed edition — every note below is shown in full, nothing collapsed or summarized away.</p>
+      </header>
+
+      <div class="tally" aria-label="Service counts">
+        <div><b>14</b><span>services registered</span></div>
+        <div><b>4</b><span>local ports in use</span></div>
+        <div><b>2</b><span>deployed on Render</span></div>
+        <div><b>3</b><span>watchdog-covered loops</span></div>
+        <div><b>200</b><span>registry minted</span></div>
+        <div><b>166</b><span>registry sealed</span></div>
+      </div>
+
+      <nav class="filters" aria-label="Filter services by location">
+        <button type="button" data-filter="all" aria-pressed="true">All services</button>
+        <button type="button" data-filter="local" aria-pressed="false">Local</button>
+        <button type="button" data-filter="deployed" aria-pressed="false">Deployed</button>
+        <button type="button" data-filter="ops" aria-pressed="false">Operations</button>
+      </nav>
+      <p class="count-note" id="countNote" aria-live="polite"></p>
+
+      <section class="group" data-group>
+        <h2>Inference &amp; privacy</h2>
+        <p class="group-sub">Fully local. Prompts are redacted before they reach the model, and the model retains nothing.</p>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>Local LLM</h3>
+            <span class="endpoint">127.0.0.1:8080</span>
+            <span class="status st-live">Running</span>
+          </div>
+          <p>
+            llama.cpp serving <b>Qwen2.5-1.5B-Instruct</b> (GGUF Q4_K_M) on CPU only. The API is
+            zero-retention by construction — logging disabled, no prompt cache — so nothing a
+            prompt contains survives the request. This is a local model, not Muse.
+          </p>
+          <div class="facts">
+            <span><b>Speed</b> ~35 tok/s fresh · ~8–9 tok/s warm</span>
+            <span><b>Retention</b> none</span>
+            <span><b>Coverage</b> watchdog</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>Redaction gateway</h3>
+            <span class="endpoint">127.0.0.1:8081</span>
+            <span class="status st-live">Running</span>
+          </div>
+          <p>
+            Sits in front of the local model and strips secrets before forwarding: emails, phone
+            numbers, SSNs, API keys, <b>key = value</b> pairs, Bearer and AWS keys, 44-character
+            base64 keys, IP addresses, and Luhn-checked card numbers. Self-test passes 11/11 and
+            end-to-end proofs passed. Known limit: names and secrets buried in free prose are not
+            guaranteed to be caught, and there is no output-side placeholder restoration yet.
+          </p>
+          <div class="facts">
+            <span><b>Self-test</b> 11/11 PASS</span>
+            <span><b>Position</b> redact-before-model</span>
+            <span><b>Coverage</b> watchdog</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>ML runtime</h3>
+            <span class="endpoint">~/workspace/core-ai-os/ · Python 3.12 venv</span>
+            <span class="status st-live">Verified</span>
+          </div>
+          <p>
+            The experiment environment for deep-learning and ML libraries: <b>51 pinned packages</b>
+            (~3.8 GB) including NumPy, SciPy, pandas, scikit-learn, PyTorch 2.15 (CPU), TensorFlow
+            and JAX, running on a self-contained CPython 3.12.16 under <b>/home</b> — the only layer
+            that survives a reboot. CPU-only: 4 cores, ~7.9 GB RAM, no GPU. Smoke-tested, pip check clean.
+          </p>
+          <div class="facts">
+            <span><b>Packages</b> 51</span>
+            <span><b>Frameworks</b> 7 verified</span>
+            <span><b>Reboot proof</b> passed 2026-12-06</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="group" data-group>
+        <h2>md5a gateways</h2>
+        <p class="group-sub">The avatar-chain gateways. md5a seals are chain IDs only — mint, approval and payout verification runs on Secure Hash (SHA-256 + HMAC-SHA256 + salt).</p>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>gateway_full</h3>
+            <span class="endpoint">127.0.0.1:8000</span>
+            <span class="status st-note">Standby</span>
+          </div>
+          <p>
+            The full local gateway: non-blocking queue with STANDBY state, batch ordering and
+            linking, and kill/restart resume. Relaunched from the canonical file after the gateway
+            auth fix — all 30 route signatures across the five gateway files now use
+            <b>Depends(auth)</b>. CORS verified. The gateway file-master stands at 17 avatars —
+            that is the gateway chain count, distinct from the registry standing of
+            <b>200 minted · 166 sealed</b>.
+          </p>
+          <div class="facts">
+            <span><b>Master seal</b> byte-identical after DB-wipe restore</span>
+            <span><b>Restore</b> idempotent</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>gateway_tokens</h3>
+            <span class="endpoint">127.0.0.1:8002</span>
+            <span class="status st-live">Healthy</span>
+          </div>
+          <p>
+            The token-accounting gateway, supervised against local Postgres 18.6 (cluster in /tmp,
+            rebuildable from the sidecars in <b>core-ai-os/tokens-data/</b>). Sealed-token auth is
+            healthy after the supervised restart with a fresh DB built from sidecars. Token columns
+            exist in the Postgres DDL only — on SQLite the token endpoints return zeros.
+          </p>
+          <div class="facts">
+            <span><b>Estimator</b> 240 tokens / avatar</span>
+            <span><b>Smoke avatars</b> 1 sealed</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="deployed">
+          <div class="svc-top">
+            <h3>core-ai-md5a-gateway</h3>
+            <span class="endpoint"><a href="https://core-ai-md5a-gateway.onrender.com">core-ai-md5a-gateway.onrender.com</a></span>
+            <span class="status st-live">Live</span>
+          </div>
+          <p>
+            Production deployment on Render (Docker, Starter plan), applied from the
+            <b>cloud-oasis/Avatar-Generator</b> repo's render.yaml with the fixed deploy-postgres
+            context. Root route verified live at deploy time, 2026-12-09 21:26 PST.
+          </p>
+          <div class="facts">
+            <span><b>Service</b> srv-dcd3e74ipgvc73a44f3g</span>
+            <span><b>Database</b> core-ai-db (Postgres)</span>
+            <span><b>Free DB expiry</b> ~2027-01-08 + 14-day grace</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="deployed">
+          <div class="svc-top">
+            <h3>core-ai-md5a-gateway-free</h3>
+            <span class="endpoint"><a href="https://core-ai-md5a-gateway-free.onrender.com">core-ai-md5a-gateway-free.onrender.com</a></span>
+            <span class="status st-note">Live · spins down idle</span>
+          </div>
+          <p>
+            The free-tier twin of the production gateway, kept separate from it. Render allows one
+            free database per account and core-ai-db holds that slot, so this service runs on the
+            SQLite fallback; its data is ephemeral on /tmp and it sleeps when idle. The production
+            Postgres path is unchanged.
+          </p>
+          <div class="facts">
+            <span><b>Plan</b> Free · $0</span>
+            <span><b>Storage</b> SQLite on /tmp (ephemeral)</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="group" data-group>
+        <h2>Operations</h2>
+        <p class="group-sub">The loops that keep everything else running across reboots, given that only /home and the runtime persist.</p>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>Watchdog</h3>
+            <span class="endpoint">watchdog · --loop --interval 30 --auto-redeploy</span>
+            <span class="status st-live">Enabled</span>
+          </div>
+          <p>
+            Polls every 30 seconds and restarts what has fallen over — the Core AI daemon, the
+            local LLM and the redaction gateway are all watchdog-covered, and a runtime cron
+            (every 5 minutes) restarts the watchdog itself. Log at <b>core-ai-os/watchdog.log</b>.
+            The S3 backup leg is inert locally: no boto3 or AWS credentials on this machine.
+          </p>
+          <div class="facts">
+            <span><b>Interval</b> 30 s</span>
+            <span><b>Daemon cron</b> every 5 min</span>
+            <span><b>Daemon heartbeat</b> 99 · KEEPALIVE ok · 2026-12-12</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>Automation loop</h3>
+            <span class="endpoint">automation.py · --loop (hourly)</span>
+            <span class="status st-note">Health proven · backup blocked</span>
+          </div>
+          <p>
+            Hourly health and maintenance pass over the gateway family. Health checks are proven;
+            the backup and restore legs fail locally on the same missing boto3/credentials as the
+            watchdog's S3 leg. The <b>--dry-run</b> flag is a true no-op — only <b>--apply</b> writes.
+          </p>
+          <div class="facts">
+            <span><b>Cadence</b> hourly</span>
+            <span><b>PR #1</b> merged · <b>PR #2</b> open</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>Daily security updates</h3>
+            <span class="endpoint">runtime cron · daily ~07:48 PST</span>
+            <span class="status st-live">Active</span>
+          </div>
+          <p>
+            Refreshes package lists and applies <b>noble-security</b> upgrades only, silently —
+            it speaks up only when an install fails after one retry. The textbook
+            unattended-upgrades setup is inert here (no apt timers, and /etc reverts at reboot),
+            so the job body carries its own /etc/timezone ownership fix. First run upgraded 62
+            security packages.
+          </p>
+          <div class="facts">
+            <span><b>Scope</b> security pocket only</span>
+            <span><b>First run</b> 62 packages · 2026-12-06</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>Bitcoin node</h3>
+            <span class="endpoint">bitcoind · RPC answering</span>
+            <span class="status st-note">Reindexing</span>
+          </div>
+          <p>
+            A full reindex is running after the dead <b>wallet="avatar"</b> entry was removed from
+            bitcoin.conf (backup kept; the healthy <b>av_atar</b> wallet is untouched and not
+            auto-loaded). The chain is past the old pruned-block blocker at 343,453; verification
+            stood at 8.90% of chain work — a multi-day run at the observed rate. Anomaly detection
+            is enabled, and an hourly milestone watch reports only at 25/50/75/90%, completion,
+            or a stall.
+          </p>
+          <div class="facts">
+            <span><b>Verification</b> 8.90% of chain work</span>
+            <span><b>Heavy jobs</b> held until reindex finishes</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>Read-aloud automation</h3>
+            <span class="endpoint">pyttsx3 · eSpeak-NG · daily ~10:04 PST</span>
+            <span class="status st-live">Running</span>
+          </div>
+          <p>
+            The public stories are read aloud automatically each day by Core AI's local speech
+            setup — <b>pyttsx3 2.99</b> with eSpeak-NG providing the voice (rate 150, volume 0.8).
+            The run on 2026-12-12 completed and produced its recording. The daily stories
+            automation itself was recreated the same morning.
+          </p>
+          <div class="facts">
+            <span><b>Cadence</b> daily ~10:04 PST</span>
+            <span><b>Voice</b> eSpeak-NG · rate 150 · volume 0.8</span>
+            <span><b>Latest run</b> completed 2026-12-12</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="group" data-group>
+        <h2>Security &amp; pipeline</h2>
+        <p class="group-sub">Encryption and the gated path an artifact travels from editable draft to sealed mint.</p>
+
+        <article class="svc" data-kind="local">
+          <div class="svc-top">
+            <h3>Core AI cipher</h3>
+            <span class="endpoint">core_ai_cipher.py · status / key-info / encrypt / decrypt / test</span>
+            <span class="status st-live">Self-test passed</span>
+          </div>
+          <p>
+            AES-256-CBC with salt and PBKDF2 key derivation via openssl — the same construction as
+            the Core AI vault. Its key file is mode 600 and its value has never been printed.
+            Encrypt → decrypt roundtrip verified byte-identical.
+          </p>
+          <div class="facts">
+            <span><b>Cipher</b> AES-256-CBC + PBKDF2</span>
+            <span><b>Key file</b> mode 600</span>
+          </div>
+        </article>
+
+        <article class="svc" data-kind="ops">
+          <div class="svc-top">
+            <h3>TEMP¹ staging pipeline</h3>
+            <span class="endpoint">WORK¹ → TEMP¹ → SECURE → LOCK → HOME¹ → MINT → BARCODE+QR → SECURE HASH → STANDBY → KEEPALIVE → REPORT</span>
+            <span class="status st-live">Enabled · 9/9 tests</span>
+          </div>
+          <p>
+            The intake gate every artifact crosses: hash and provenance check on arrival,
+            quarantine on MD5 mismatch, then promote-lock to the vault. HOME¹ stays put
+            throughout — nothing is trusted from TEMP¹ until it passes VERIFY. CoreAIOS was
+            fixed, filed and test-passed to REPORT on 2026-12-12 and is enabled: the pipeline's
+            advance step was repaired on 2026-12-11 (a full WORK¹ → REPORT run passes, with
+            frozen and terminal items blocked), and it is wired into the Core AI daemon under
+            KEEPALIVE.
+          </p>
+          <div class="facts">
+            <span><b>Tests</b> 9/9 PASS</span>
+            <span><b>On mismatch</b> quarantine</span>
+            <span><b>Full run</b> WORK¹ → REPORT PASS · 2026-12-11</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="notes" aria-labelledby="notes-h">
+        <h2 id="notes-h">Service notes, uncondensed</h2>
+        <p class="group-sub">Gateway, bitcoind, the Core AI crawler, the local LLM, the Earth's Ohm background sound, and registry standing — each topic in full, followed by the complete expanded register.</p>
+
+        <article class="note">
+          <h3>Registry standing — names &amp; counts</h3>
+          <p>
+            Registry: <b>200 minted · 166 sealed</b>. <b>AV-201 and CAI-201 were wiped
+            2026-12-11</b> — neither is minted, active, or current. The original kept is
+            <b>CAI-000152 Onyx-Dragon</b>. AV-202 was <b>not minted</b> — it is a name-only
+            record for Onyx-Dragon · CAI-000152.
+          </p>
+          <p style="margin-top:8px">
+            <b>CAI-000152–000190, as recorded:</b> CAI-000152 Onyx-Dragon (original, kept), CAI-000153 Frost,
+            CAI-000154 Ember, CAI-000155 Quartz, and CAI-000162 Unicorn are recorded and sealed;
+            <b>CAI-000163–000190 were minted</b> later on 2026-12-10 (163 Linglong through
+            190 Searing). <b>CAI-000156–000161 are unnamed</b> — a gap in the range with no
+            names recorded; no names are assigned to those six numbers here.
+          </p>
+          <p style="margin-top:8px">
+            <b>CR names:</b> <b>CR-001 Fox Spirit</b> is the sole attested CR entry. Every other
+            CR name — and the eleven demo packages — is a <b>demo stand-in only</b>: never a
+            guest render, never a registry mint, and never evidence for a registry render
+            (including AV-111).
+          </p>
+        </article>
+
+        <article class="note">
+          <h3>Gateway</h3>
+          <p>
+            Five files, one chain. Every request carries the <b>x-ai-key</b> header — checked per
+            request since the 2026-12-09 <b>Depends(auth)</b> fix — passes the webpages firewall
+            on :8003, and enters a non-blocking queue; idle, the gateway reports STANDBY.
+            <b>seal()</b> gives each avatar its artkey, artistkey and mint_id, linked to the
+            previous entry. Batches take up to 10 per call with order preserved, and a duplicate
+            artist is rejected with 422. The Postgres variant writes database rows and Disk
+            .md5a sidecars together, and <b>restore_from_disk</b> rebuilds the chain from the
+            sidecars alone — master seal byte-identical, re-runs change nothing. Eight routes:
+            <code>/</code>, <code>/status</code>, <code>/last</code>, <code>/verify</code>,
+            <code>/batch/{id}</code>, <code>/add</code>, <code>/add/batch</code>,
+            <code>/stop</code>; <code>/tokens</code> is served only by gateway_tokens.
+          </p>
+        </article>
+
+        <article class="note">
+          <h3>bitcoind</h3>
+          <p>
+            Bitcoin Core <b>28.1</b>, running pruned (<b>prune=2000</b>, ~2 GB of block storage)
+            with its datadir under /home and JSON-RPC on <b>127.0.0.1:8332</b> — loopback only.
+            It validates every block and transaction itself and maintains the chainstate, the
+            UTXO set that validation reads. The December failure: an interrupted reindex died
+            replaying block <b>343,453</b> because prune mode had already deleted that block
+            file — which also ruled out <b>-reindex-chainstate</b>, since it rebuilds from block
+            files this node no longer keeps. The fix removed the stale wallet entry from
+            bitcoin.conf and started a full <b>-reindex</b>; the last healthy check showed
+            607,333 blocks against 979,455 headers. Anomaly detection is enabled, and the hourly
+            milestone watch speaks only at 25/50/75/90%, completion, or a stall.
+          </p>
+        </article>
+
+        <article class="note">
+          <h3>Core AI crawler</h3>
+          <p>
+            <b>core-ai-os/crawler.py</b> (built 2026-12-10): a bounded, polite, read-only web
+            crawler. Same host only, <b>robots.txt</b> checked for the CoreAI-Crawler/1.0 agent
+            before every fetch, GET requests only — no forms, no logins, no cookies. Caps:
+            2 MB per page, 15 s timeout, 0.5 s between requests; defaults depth 1, max 25 pages.
+            Each page is recorded (URL, status, bytes, content MD5, title) and each crawl sealed
+            into <code>crawler-data/crawls.json</code>. Ledger so far: <b>6 crawls, 6 pages</b> —
+            5 fetched OK, 1 robots-disallowed — 543,305 bytes; the last verify recomputed every
+            crawl seal and the master seal, both True. Turned inward, the same treatment indexed
+            core-ai-os itself: 1,047 files across the top two levels.
+          </p>
+        </article>
+
+        <article class="note">
+          <h3>Local LLM</h3>
+          <p>
+            Two processes, one rule: nothing reaches the model unredacted, and nothing is kept.
+            Clients talk to the redaction gateway on <b>:8081</b>, which strips emails, phones,
+            SSNs, API keys, <b>key = value</b> pairs, Bearer/AWS keys, 44-character base64 keys,
+            IPs and Luhn-checked card numbers, then forwards to llama.cpp on <b>:8080</b>
+            (Qwen2.5-1.5B-Instruct, Q4_K_M, CPU-only). Zero retention is by construction —
+            logging disabled, no prompt cache. Open limits, recorded plainly: names and secrets
+            buried in free prose can slip through, redacted placeholders are not restored in
+            replies, and there is no retrieval (RAG) layer yet.
+          </p>
+        </article>
+
+        <article class="note">
+          <h3>Earth's Ohm — 7.83 Hz background sound</h3>
+          <p>
+            7.83 Hz is the fundamental <b>Schumann resonance</b>: the standing electromagnetic
+            wave in the cavity between Earth's surface and the ionosphere, kept ringing by roughly
+            44 lightning strikes a second. One wavelength is about one lap of the planet
+            (38,300 km); one cycle lasts 127.7 ms; the frequency sits at the theta–alpha border
+            of the brainwave bands. The sound is a one-hour recording — <b>Earth's Ohm, Deep
+            Theta Binaural Beats (Pure Schumann Resonance)</b> — saved as a background sound: it
+            loops at a low, calm level (volume capped at half, starting at 20%), fades in over
+            ~2.8 s and out over ~1.8 s, and yields whenever a foreground player starts. The
+            frequency itself is below hearing, so the recording carries it as a binaural beat —
+            headphones are where it happens. The same beat can be generated live here:
+          </p>
+          <button class="beat-btn" id="beatBtn" type="button" aria-pressed="false">Play the 7.83 Hz beat</button>
+          <span class="beat-state" id="beatState">180 Hz / 187.83 Hz · headphones</span>
+        </article>
+
+      </section>
+
+      <section class="full" aria-labelledby="full-h">
+        <h2 id="full-h">The complete register, expanded</h2>
+        <p class="group-sub">Everything the short entries above compress, written out: architecture, the full service matrix, the gateway family file by file, request and pipeline lifecycles step by step, operating cadences, known gaps, and a glossary.</p>
+
+        <h3>Architecture — six layers</h3>
+        <p>Core AI OS is layered so that each concern can fail, restart, or be replaced without taking the others with it. The governing principles are <b>local-first</b> and <b>zero retention by construction</b>: data stays on this machine unless a service is explicitly deployed, and the inference path is built so prompts cannot be kept even by accident.</p>
+        <div class="rows">
+          <div class="rowline"><b>L0 · Substrate</b><span>The machine itself and what survives a reboot. Only <code>/home</code> and the runtime persist; the system layer reverts, there is no systemd auto-start, so durable software lives under <code>/home</code> and is started by runtime mechanisms. A full reboot proof passed on 2026-12-06.</span></div>
+          <div class="rowline"><b>L1 · ML runtime</b><span>Self-contained CPython 3.12.16 with a 51-package venv (~3.8 GB): NumPy, SciPy, pandas, scikit-learn, PyTorch 2.15 (CPU), TensorFlow, JAX. Four cores, ~7.9 GB RAM, no GPU. All seven frameworks verified, pip check clean.</span></div>
+          <div class="rowline"><b>L2 · Inference</b><span>llama.cpp serving Qwen2.5-1.5B-Instruct (GGUF Q4_K_M) on 127.0.0.1:8080, logging disabled, no prompt cache, ~35 tok/s fresh and ~8–9 tok/s warm. A local model — not Muse.</span></div>
+          <div class="rowline"><b>L3 · Privacy</b><span>The redaction gateway on 127.0.0.1:8081 in front of inference, plus the AES-256-CBC cipher and the vault construction it shares. Nothing reaches the model unredacted; nothing is retained after the request.</span></div>
+          <div class="rowline"><b>L4 · Assets</b><span>The avatar registry and its chains: md5a chain IDs, Secure Hash verification, .md5a sidecars on disk, and the file-master. Registry standing: <b>200 minted · 166 sealed</b>.</span></div>
+          <div class="rowline"><b>L5 · Applications</b><span>The gateways, the crawler, the staging pipeline, and the operations loops — watchdog, automation, security updates — that keep L0–L4 alive.</span></div>
+        </div>
+
+        <h3>Service matrix — all fourteen</h3>
+        <div class="rows">
+          <div class="rowline"><b>Local LLM</b><span>Local · 127.0.0.1:8080 · Running · zero-retention inference, watchdog-covered.</span></div>
+          <div class="rowline"><b>Redaction gateway</b><span>Local · 127.0.0.1:8081 · Running · redact-before-model, self-test 11/11, watchdog-covered.</span></div>
+          <div class="rowline"><b>ML runtime</b><span>Local · ~/workspace/core-ai-os/ · Verified · 51 packages, reboot-proof.</span></div>
+          <div class="rowline"><b>gateway_full</b><span>Local · 127.0.0.1:8000 · Standby · queue, batches, kill/restart resume, CORS verified.</span></div>
+          <div class="rowline"><b>gateway_tokens</b><span>Local · 127.0.0.1:8002 · Healthy · token accounting against Postgres 18.6, sealed-token auth healthy.</span></div>
+          <div class="rowline"><b>core-ai-md5a-gateway</b><span>Deployed · Render Starter, Docker · Live · production, Postgres-backed (core-ai-db).</span></div>
+          <div class="rowline"><b>core-ai-md5a-gateway-free</b><span>Deployed · Render Free · Live, spins down idle · SQLite fallback, ephemeral /tmp data.</span></div>
+          <div class="rowline"><b>Watchdog</b><span>Operations · 30-second loop with auto-redeploy · Enabled · daemon, LLM, and redaction gateway covered; a 5-minute runtime cron restarts the watchdog itself.</span></div>
+          <div class="rowline"><b>Automation loop</b><span>Operations · hourly · Health proven, backup blocked · --dry-run is a no-op, only --apply writes.</span></div>
+          <div class="rowline"><b>Daily security updates</b><span>Operations · daily ~07:48 PST · Active · noble-security pocket only, silent unless an install fails after one retry; first run upgraded 62 packages.</span></div>
+          <div class="rowline"><b>Bitcoin node</b><span>Operations · bitcoind, RPC on loopback · Reindexing · anomaly detection enabled, hourly milestone watch.</span></div>
+          <div class="rowline"><b>Core AI cipher</b><span>Local · core_ai_cipher.py · Self-test passed · AES-256-CBC + salt + PBKDF2, key file mode 600, value never printed.</span></div>
+          <div class="rowline"><b>TEMP¹ staging pipeline</b><span>Operations · WORK¹ → TEMP¹ → SECURE → LOCK → HOME¹ → MINT → BARCODE+QR → SECURE HASH → STANDBY → KEEPALIVE → REPORT · Enabled, 9/9 tests · quarantine on MD5 mismatch · CoreAIOS enabled 2026-12-12.</span></div>
+          <div class="rowline"><b>Read-aloud automation</b><span>Operations · pyttsx3 + eSpeak-NG · Running · public stories read aloud daily ~10:04 PST; latest run completed 2026-12-12.</span></div>
+        </div>
+
+        <h3>The gateway family, file by file</h3>
+        <p>Five gateway files share one chain and one auth rule. The 2026-12-09 fix changed all 30 route signatures across the five files from a default-value check to <code>Depends(auth)</code>, so the <b>x-ai-key</b> header is verified on every request; all five canonical files import cleanly after the fix.</p>
+        <div class="rows">
+          <div class="rowline"><b>gateway_infinite.py</b><span>The unbounded-queue variant of the chain gateway.</span></div>
+          <div class="rowline"><b>gateway_batch.py</b><span>Batch intake: <code>/add/batch</code> accepts up to 10 avatars per call, preserves order and linking, and rejects a duplicate artist with 422.</span></div>
+          <div class="rowline"><b>gateway_full.py</b><span>The full local gateway on :8000 — non-blocking queue, STANDBY when idle, batch ordering, kill/restart resume, CORS verified. Its file-master stands at 17 avatars, a gateway-chain count distinct from the registry's 200 minted · 166 sealed.</span></div>
+          <div class="rowline"><b>gateway_postgres.py</b><span>Postgres rows and Disk .md5a sidecars written together, with SQLite fallback. This is the context deployed to Render production.</span></div>
+          <div class="rowline"><b>restore_from_disk.py</b><span>Rebuilds the whole chain from the sidecars alone after a database wipe. Proven: master seal byte-identical, and re-running it changes nothing (idempotent).</span></div>
+          <div class="rowline"><b>gateway_tokens.py</b><span>The token-accounting variant on :8002, the only gateway serving <code>/tokens</code>. Estimator: 240 tokens per avatar on the default prompt. Token columns exist in the Postgres DDL only; on SQLite the endpoints return zeros.</span></div>
+        </div>
+        <p style="margin-top:12px">Routes: <code>/</code>, <code>/status</code>, <code>/last</code>, <code>/verify</code>, <code>/batch/{id}</code>, <code>/add</code>, <code>/add/batch</code>, <code>/stop</code> — with <code>/tokens</code> added by gateway_tokens alone. Requests pass the webpages firewall on :8003 before entering the queue.</p>
+
+        <h3>A gateway request, step by step</h3>
+        <ol class="steps">
+          <li><b>Authenticate.</b> The request carries the <code>x-ai-key</code> header; since the Depends(auth) fix it is checked per request, not once at startup.</li>
+          <li><b>Firewall.</b> The request passes the webpages firewall on :8003.</li>
+          <li><b>Queue.</b> It enters a non-blocking queue. Idle, the gateway reports STANDBY rather than holding connections open.</li>
+          <li><b>Seal.</b> <code>seal()</code> mints the avatar's artkey, artistkey, and mint_id, each linked to the previous entry in the chain so the order is provable after the fact.</li>
+          <li><b>Persist.</b> In the Postgres variant the row and its Disk .md5a sidecar are written together, so either copy can rebuild the other.</li>
+          <li><b>Verify.</b> <code>/verify</code> checks the stored seal. Note the recorded limit: it checks the stored seal rather than re-deriving every link.</li>
+          <li><b>Recover.</b> After a kill, the gateway resumes from the chain; after a full DB wipe, restore_from_disk rebuilds from sidecars with a byte-identical master seal.</li>
+        </ol>
+
+        <h3>Hash doctrine — two hashes, two jobs</h3>
+        <p><b>md5a is for chain IDs only</b> — artkey, artistkey, mint_id, master_seal. It names and links; it does not secure. <b>Secure Hash</b> (SHA-256 + HMAC-SHA256 + salt) is what verifies mint, approval, payout, and collect; tampering makes verification fail. The local secure-hash flow runs LOCK → MINT → SECURE HASH → BARCODE + QR, with the QR carrying the secure hash. Two md5a dialects exist in the records — the filed code's <code>str(list)</code> form and a JSON-compact form seen in an external chain — and chains are not cross-verifiable between dialects.</p>
+
+        <h3>The staging pipeline, expanded</h3>
+        <ol class="steps">
+          <li><b>WORK¹</b> — the editable area where artifacts are drafted and changed freely.</li>
+          <li><b>TEMP¹</b> — frozen staging. Intake runs hash and provenance checks; an MD5 mismatch sends the item to quarantine instead of forward.</li>
+          <li><b>VERIFY</b> — nothing is trusted from TEMP¹ until it passes verification.</li>
+          <li><b>SECURE → LOCK</b> — the verified artifact is secured and locked; HOME¹ and <code>home/ai.key</code> stay put throughout and never travel with the artifact.</li>
+          <li><b>MINT</b> — identity is minted and becomes immutable.</li>
+          <li><b>BARCODE + QR → SECURE HASH</b> — the secure hash is computed and carried on the barcode/QR pair.</li>
+          <li><b>STANDBY → KEEPALIVE → REPORT</b> — the sealed artifact rests in standby, kept alive and reported on. Pipeline tests: 9/9 PASS. On 2026-12-11 the advance step was repaired (frozen and terminal items stay blocked) and a full WORK¹ → REPORT run passed; CoreAIOS was fixed, filed, test-passed and enabled on 2026-12-12, wired into the Core AI daemon under KEEPALIVE with heartbeat ok.</li>
+        </ol>
+
+        <h3>Avatar lifecycle</h3>
+        <p>Draft → Minted → Verified → Active → Sealed. A minted identity and its artifact are immutable; Verified means integrity checks passed; Sealed means read-only. The only exits are guarded: Sealed → Active requires an authorized unseal, Sealed → Archived, Archived → Sealed requires an authorized restore, and Archived → Retired is terminal. Transitions are enforced in code, not by convention.</p>
+
+        <h3>Local LLM data flow, expanded</h3>
+        <ol class="steps">
+          <li>The client sends its prompt to the redaction gateway on <b>:8081</b> — never directly to the model.</li>
+          <li>The gateway strips emails, phone numbers, SSNs, API keys, <code>key = value</code> pairs, Bearer and AWS keys, 44-character base64 keys, IP addresses, and Luhn-checked card numbers. Self-test: 11/11 PASS; end-to-end proofs passed.</li>
+          <li>The redacted prompt is forwarded to llama.cpp on <b>:8080</b> (Qwen2.5-1.5B-Instruct, Q4_K_M, CPU-only).</li>
+          <li>The reply returns the same way. Zero retention holds at every step: logging disabled, no prompt cache, nothing survives the request.</li>
+          <li>Recorded limits: names and secrets buried in free prose can slip through, redacted placeholders are not restored in replies, and there is no retrieval (RAG) layer yet.</li>
+        </ol>
+
+        <h3>The crawler, expanded</h3>
+        <p><code>core-ai-os/crawler.py</code> (built 2026-12-10) is a bounded, polite, read-only crawler: same host only, <code>robots.txt</code> checked for the CoreAI-Crawler/1.0 agent before every fetch, GET only — no forms, no logins, no cookies. Caps: 2 MB per page, 15 s timeout, 0.5 s between requests; defaults depth 1, max 25 pages. Each page is recorded with URL, status, bytes, content MD5, and title, and each crawl is sealed into <code>crawler-data/crawls.json</code>. Ledger: <b>6 crawls, 6 pages</b> — 5 fetched OK, 1 robots-disallowed — 543,305 bytes; the last verify recomputed every crawl seal and the master seal, both True. Turned inward, the same treatment indexed core-ai-os itself: 1,047 files across the top two levels.</p>
+
+        <h3>bitcoind, expanded</h3>
+        <p>Bitcoin Core <b>28.1</b>, pruned (<code>prune=2000</code>, ~2 GB of block storage), datadir under /home, JSON-RPC on <b>127.0.0.1:8332</b> — loopback only. It validates every block and transaction itself and maintains the chainstate UTXO set that validation reads. The December failure, in full: an interrupted reindex died replaying block <b>343,453</b> because prune mode had already deleted that block file, which also ruled out <code>-reindex-chainstate</code> — it rebuilds from block files this node no longer keeps. The fix removed the stale <code>wallet="avatar"</code> entry from bitcoin.conf (backup kept; the healthy <code>av_atar</code> wallet untouched and not auto-loaded) and started a full <code>-reindex</code>. The last healthy check showed 607,333 blocks against 979,455 headers, verification at 8.90% of chain work — a multi-day run at the observed rate, so heavy jobs are held until it finishes. Anomaly detection is enabled; the hourly milestone watch speaks only at 25/50/75/90%, completion, or a stall.</p>
+
+        <h3>Operating cadences</h3>
+        <div class="rows">
+          <div class="rowline"><b>Every 30 seconds</b><span>Watchdog poll with auto-redeploy; restarts the daemon, local LLM, or redaction gateway if any has fallen.</span></div>
+          <div class="rowline"><b>Every 5 minutes</b><span>Runtime cron restarts the watchdog itself if it is down.</span></div>
+          <div class="rowline"><b>Hourly</b><span>Automation loop health pass; bitcoind milestone check (silent unless a threshold, completion, or stall).</span></div>
+          <div class="rowline"><b>Daily ~07:48 PST</b><span>Security updates: noble-security pocket only, silent unless an install fails after one retry.</span></div>
+          <div class="rowline"><b>Daily ~10:04 PST</b><span>Read-aloud: the public stories are read aloud by the local pyttsx3/eSpeak-NG setup; the 2026-12-12 run completed.</span></div>
+          <div class="rowline"><b>On deploy</b><span>Render auto-deploys the gateway repo; production root route verified live at deploy time.</span></div>
+        </div>
+
+        <h3>Known gaps and limits, stated plainly</h3>
+        <ul class="plain">
+          <li>The gateway pending queue is in-memory only; a restart resumes the chain, not the queue.</li>
+          <li><code>/verify</code> checks the stored seal rather than re-deriving links; the gateway has no --dry-run of its own.</li>
+          <li>.md5a sidecars omit batch_index/n, and the API key is a placeholder everywhere it appears in deploy contexts.</li>
+          <li>The S3 backup leg is inert locally — no boto3 or AWS credentials on this machine — which also blocks the automation loop's backup/restore legs.</li>
+          <li>PR #2's health-check workflow sits at the repo root instead of <code>.github/workflows/</code>, so Actions never runs it; moving it needs a permission the app does not hold.</li>
+          <li>Redaction cannot guarantee catching names or secrets in free prose; placeholders are not restored in replies; no RAG layer yet.</li>
+          <li>The free Render gateway's data is ephemeral on /tmp and it sleeps when idle; the free production database expires around 2027-01-08 plus a 14-day grace.</li>
+          <li>Registry names CAI-000156–000161 are a recorded gap on this page — no names assigned here; AV-201 and CAI-201 were wiped 2026-12-11 and are not current.</li>
+        </ul>
+
+        <h3>Glossary</h3>
+        <div class="rows">
+          <div class="rowline"><b>md5a</b><span>Chain-ID hash family: artkey, artistkey, mint_id, master_seal. Names and links; never security.</span></div>
+          <div class="rowline"><b>Secure Hash</b><span>SHA-256 + HMAC-SHA256 + salt; verifies mint, approval, payout, collect. Tampering fails verification.</span></div>
+          <div class="rowline"><b>Seal</b><span>The linked hash record minted for an avatar or crawl; the master seal covers the whole chain.</span></div>
+          <div class="rowline"><b>Sidecar</b><span>A .md5a file on disk mirroring a database row, sufficient to rebuild the chain alone.</span></div>
+          <div class="rowline"><b>STANDBY</b><span>The gateway's idle state: queue empty, ready, holding nothing open.</span></div>
+          <div class="rowline"><b>WORK¹ / TEMP¹ / HOME¹</b><span>Editable draft area / frozen verified staging / the home vault location whose key never travels.</span></div>
+          <div class="rowline"><b>Zero retention</b><span>Logging disabled and no prompt cache, so prompts cannot persist even by accident.</span></div>
+          <div class="rowline"><b>Prune</b><span>bitcoind discarding old block files (~2 GB kept), which is why a pruned node cannot reindex-chainstate from local files.</span></div>
+        </div>
+      </section>
+
+      <section class="research" aria-labelledby="research-h">
+        <h2 id="research-h">Research links</h2>
+        <p class="group-sub">Primary references for the systems named on this page.</p>
+        <ul>
+          <li>
+            <a href="https://github.com/ggml-org/llama.cpp">llama.cpp — official repository</a>
+            <span>The local inference engine serving the model on :8080: build, GGUF format, and server API.</span>
+          </li>
+          <li>
+            <a href="https://dev.co/ai/llms/qwen2-5-1-5b-instruct">Qwen2.5-1.5B-Instruct — model overview</a>
+            <span>Parameters, license, context, and architecture of the model behind the redaction gateway.</span>
+          </li>
+          <li>
+            <a href="https://render.com/docs/your-first-deploy">Render — deploying a web service</a>
+            <span>How the two deployed gateways are built and run, including free-tier behaviour.</span>
+          </li>
+          <li>
+            <a href="https://manpages.debian.org/unstable/bitcoind/bitcoind.1.en.html">bitcoind(1) — manual page</a>
+            <span>Prune, reindex, and reindex-chainstate options behind the node note above.</span>
+          </li>
+          <li>
+            <a href="https://docs.openssl.org/3.1/man1/openssl-enc/">OpenSSL enc — symmetric cipher routines</a>
+            <span>AES-256-CBC, salt, and PBKDF2 options used by the Core AI cipher.</span>
+          </li>
+          <li>
+            <a href="https://ftp.kaist.ac.kr/rfc/rfc9309.txt">RFC 9309 — Robots Exclusion Protocol</a>
+            <span>The robots.txt standard the Core AI crawler checks before every fetch.</span>
+          </li>
+          <li>
+            <a href="https://harmonance.com/resources/schumann-resonance">Schumann resonance — what 7.83 Hz really is</a>
+            <span>The Earth–ionosphere cavity resonance behind the Earth's Ohm background sound.</span>
+          </li>
+        </ul>
+      </section>
+
+    </div>
+
+    <script>
+      (function () {
+        var buttons = Array.prototype.slice.call(document.querySelectorAll(".filters button"));
+        var cards = Array.prototype.slice.call(document.querySelectorAll(".svc"));
+        var groups = Array.prototype.slice.call(document.querySelectorAll("[data-group]"));
+        var note = document.getElementById("countNote");
+
+        function apply(filter) {
+          var shown = 0;
+          cards.forEach(function (card) {
+            var match = filter === "all" || card.getAttribute("data-kind") === filter;
+            card.hidden = !match;
+            if (match) shown++;
+          });
+          groups.forEach(function (g) {
+            var any = Array.prototype.some.call(g.querySelectorAll(".svc"), function (c) { return !c.hidden; });
+            g.hidden = !any;
+          });
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-filter") === filter ? "true" : "false");
+          });
+          note.textContent = filter === "all"
+            ? ""
+            : "Showing " + shown + " of " + cards.length + " services.";
+        }
+
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () { apply(b.getAttribute("data-filter")); });
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var btn = document.getElementById("beatBtn");
+        var state = document.getElementById("beatState");
+        if (!btn) return;
+        var ctx = null, nodes = null, playing = false;
+
+        function build() {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!ctx) ctx = new AC();
+          var master = ctx.createGain();
+          master.gain.value = 0;
+          master.connect(ctx.destination);
+          var merger = ctx.createChannelMerger(2);
+          merger.connect(master);
+          function ear(freq, ch) {
+            var osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            var g = ctx.createGain();
+            g.gain.value = 0.5;
+            osc.connect(g);
+            g.connect(merger, 0, ch);
+            osc.start();
+            return osc;
+          }
+          return { master: master, oscL: ear(180, 0), oscR: ear(187.83, 1) };
+        }
+
+        btn.addEventListener("click", function () {
+          if (!playing) {
+            nodes = build();
+            if (ctx.state === "suspended") ctx.resume();
+            nodes.master.gain.setTargetAtTime(0.12, ctx.currentTime, 0.9);
+            playing = true;
+            btn.setAttribute("aria-pressed", "true");
+            btn.textContent = "Stop the beat";
+            state.textContent = "Playing · 7.83 Hz beat · headphones";
+          } else {
+            var n = nodes;
+            nodes = null;
+            playing = false;
+            n.master.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+            setTimeout(function () {
+              try { n.oscL.stop(); n.oscR.stop(); n.master.disconnect(); } catch (e) {}
+            }, 1600);
+            btn.setAttribute("aria-pressed", "false");
+            btn.textContent = "Play the 7.83 Hz beat";
+            state.textContent = "180 Hz / 187.83 Hz · headphones";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

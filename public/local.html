@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>local</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        color-scheme: dark;
+        --bg: #0c1210;
+        --surface: #141d19;
+        --surface-2: #1b2621;
+        --ink: #e3ede8;
+        --ink-soft: #9db3a8;
+        --line: #2a3831;
+        --accent: #3ecf9a;
+        --accent-ink: #06231a;
+        --accent-soft: #17382c;
+        --warn: #e0a83e;
+        --warn-soft: #33270e;
+        --code-bg: #070c0a;
+        --code-ink: #d7e8de;
+        --code-dim: #6d8a7b;
+        --redact: #ff8a80;
+        --redact-soft: #3a1a17;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+      code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92em; }
+      a { color: var(--accent); }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- header ---------- */
+      header { padding: 44px 0 8px; }
+      .addr {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px;
+        color: var(--accent); background: var(--accent-soft);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 5px 12px; margin-bottom: 18px;
+      }
+      .addr .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+      h1 { font-size: clamp(40px, 8vw, 64px); line-height: 1.02; margin: 0 0 14px; letter-spacing: -0.02em; font-weight: 700; }
+      .lede { font-size: 19px; color: var(--ink-soft); max-width: 640px; margin: 0 0 26px; }
+      .lede strong { color: var(--ink); font-weight: 600; }
+
+      .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 8px; }
+      .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; box-shadow: var(--shadow); }
+      .stat b { display: block; font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; color: var(--ink); }
+      .stat span { font-size: 12.5px; color: var(--ink-soft); line-height: 1.35; display: block; margin-top: 2px; }
+      @media (max-width: 640px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+
+      nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 4px; }
+      nav.toc a {
+        font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 8px 14px; min-height: 36px;
+        display: inline-flex; align-items: center;
+      }
+      nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- sections ---------- */
+      section { padding: 40px 0 6px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+      .sec-num { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--accent); font-weight: 700; }
+      h2 { font-size: 27px; margin: 0; letter-spacing: -0.01em; font-weight: 700; }
+      .sec-sub { color: var(--ink-soft); margin: 4px 0 20px; max-width: 660px; }
+      h3 { font-size: 18px; margin: 26px 0 8px; font-weight: 700; }
+
+      /* ---------- flow ---------- */
+      .flow-track { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; gap: 0; margin: 6px 0 16px; }
+      .flow-node {
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 14px 12px; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+        transition: border-color .15s, background .15s; min-height: 44px;
+      }
+      .flow-node .fn-tag { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--accent); display: block; margin-bottom: 4px; }
+      .flow-node .fn-name { font-weight: 700; font-size: 15px; display: block; line-height: 1.3; }
+      .flow-node.active { border-color: var(--accent); background: var(--accent-soft); }
+      .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 18px; padding: 0 4px; pointer-events: none; }
+      @media (max-width: 700px) {
+        .flow-track { grid-template-columns: 1fr; gap: 8px; }
+        .flow-arrow { transform: rotate(90deg); padding: 0; height: 20px; }
+      }
+      .flow-detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+      .flow-detail h3 { margin: 0 0 6px; font-size: 17px; }
+      .flow-detail p { margin: 0; color: var(--ink-soft); }
+      .flow-detail p + p { margin-top: 8px; }
+      .flow-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+      .btn {
+        font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+        border-radius: 10px; padding: 9px 18px; min-height: 40px;
+        border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      }
+      .btn.ghost { background: transparent; color: var(--accent); }
+      .btn:active { transform: translateY(1px); }
+
+      /* ---------- components ---------- */
+      .comp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 700px) { .comp-list { grid-template-columns: 1fr; } }
+      .comp { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+      .comp .port { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--accent); font-weight: 700; }
+      .comp h3 { margin: 6px 0 6px; font-size: 18px; }
+      .comp p { margin: 0 0 10px; color: var(--ink-soft); font-size: 15px; }
+      .comp ul { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--ink-soft); }
+      .comp ul li { margin: 3px 0; }
+      .comp ul li b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- demo ---------- */
+      .demo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+      .demo label { font-weight: 700; font-size: 14.5px; display: block; margin-bottom: 8px; }
+      textarea {
+        width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 15px;
+        padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line);
+        background: var(--bg); color: var(--ink);
+      }
+      textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .demo-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+      .demo-out { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 16px; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 64px; }
+      .demo-out .tok { background: var(--redact); color: #1c0a08; border-radius: 4px; padding: 0 5px; font-weight: 600; }
+      .demo-out .placeholder { color: var(--code-dim); }
+      .hit-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .hit { font-size: 12.5px; font-family: "IBM Plex Mono", monospace; background: var(--redact-soft); color: var(--redact); border-radius: 999px; padding: 4px 10px; }
+      .hit.none { background: var(--surface-2); color: var(--ink-soft); }
+      .demo-note { font-size: 13.5px; color: var(--ink-soft); margin: 12px 0 0; }
+
+      /* ---------- tables ---------- */
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+      table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 520px; }
+      th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); background: var(--surface-2); }
+      table td:first-child { font-weight: 700; }
+      tr:last-child td { border-bottom: none; }
+      td.mono, th.mono { font-family: "IBM Plex Mono", monospace; font-size: 13px; }
+      .hash { word-break: break-all; }
+
+      .codeblock { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 16px 18px; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; line-height: 1.7; overflow-x: auto; white-space: pre; }
+      .codeblock .c { color: var(--code-dim); }
+
+      /* ---------- principles & gaps ---------- */
+      .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 700px) { .principles { grid-template-columns: 1fr; } }
+      .principle { border-top: 3px solid var(--accent); background: var(--surface); border-radius: 0 0 12px 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+      .principle h3 { margin: 0 0 5px; font-size: 16.5px; }
+      .principle p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+
+      .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .gap-list li { background: var(--warn-soft); border: 1px solid var(--line); border-radius: 12px; padding: 15px 18px; display: flex; gap: 14px; align-items: flex-start; }
+      .gap-list .gnum { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--warn); font-size: 15px; padding-top: 1px; }
+      .gap-list b { display: block; font-size: 15.5px; font-weight: 700; }
+      .gap-list p { margin: 2px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+
+      .check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .check-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 12px 44px; position: relative; font-size: 15px; }
+      .check-list li::before { content: "✓"; position: absolute; left: 16px; top: 12px; color: var(--accent); font-weight: 700; }
+      .check-list li span { color: var(--ink-soft); display: block; font-size: 14px; }
+
+      .prose { color: var(--ink-soft); max-width: 720px; }
+      .prose p { margin: 0 0 12px; }
+      .prose strong { color: var(--ink); }
+      .note-box { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+      .note-box p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+      .note-box b { color: var(--ink); }
+
+      main { padding-bottom: 48px; }
+
+      @media (max-width: 640px) {
+        .codeblock { white-space: pre-wrap; word-break: break-word; }
+        .table-scroll { overflow-x: visible; }
+        table { min-width: 0; }
+        table thead { display: none; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+        tr:last-child { border-bottom: none; }
+        td { border-bottom: none; padding: 5px 14px; }
+        td::before { content: attr(data-label); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 2px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <span class="addr"><span class="dot"></span>127.0.0.1 — loopback only</span>
+        <h1>local</h1>
+        <p class="lede">Core AI's local stack, in full: a language model, a redaction gateway, a vault cipher, and the records they protect — <strong>all running on this one machine</strong>, bound to loopback addresses, built so that prompts and secrets never leave it. This is the complete reference: every component, pattern, principle, and named gap, with nothing condensed. <strong>Refreshed 2026-12-12.</strong></p>
+        <div class="stat-row">
+          <div class="stat"><b>:8080</b><span>Local model API — Qwen2.5-1.5B via llama.cpp</span></div>
+          <div class="stat"><b>:8081</b><span>Redaction gateway — every prompt passes through it first</span></div>
+          <div class="stat"><b>0</b><span>Prompts logged or cached — zero retention by construction</span></div>
+          <div class="stat"><b>11/11</b><span>Redactor self-test patterns passing, end-to-end proofs passed</span></div>
+        </div>
+        <nav class="toc">
+          <a href="#flow">The loopback flow</a>
+          <a href="#components">Components</a>
+          <a href="#demo">Redaction demo</a>
+          <a href="#cipher">Vault cipher</a>
+          <a href="#held">Records held locally</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#principles">Principles</a>
+          <a href="#operations">Operations</a>
+          <a href="#gaps">Named gaps</a>
+          <a href="#verification">Verification record</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+
+      <section id="flow">
+        <div class="sec-head"><span class="sec-num">01</span><h2>The loopback flow</h2></div>
+        <p class="sec-sub">A prompt never goes straight to the model. It passes through the redaction gateway first, which strips secrets out before the model sees a word — and the answer comes back the same way, with nothing written to disk in between. Tap each stage to see what happens there.</p>
+
+        <div class="flow-track" role="group" aria-label="Loopback flow stages">
+          <button class="flow-node active" data-step="0" type="button"><span class="fn-tag">YOU</span><span class="fn-name">Prompt</span></button>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <button class="flow-node" data-step="1" type="button"><span class="fn-tag">127.0.0.1:8081</span><span class="fn-name">Redaction gateway</span></button>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <button class="flow-node" data-step="2" type="button"><span class="fn-tag">127.0.0.1:8080</span><span class="fn-name">Local model</span></button>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <button class="flow-node" data-step="3" type="button"><span class="fn-tag">BACK TO YOU</span><span class="fn-name">Answer</span></button>
+        </div>
+
+        <div class="flow-detail" aria-live="polite">
+          <h3 id="flow-title">1 — The prompt starts with you</h3>
+          <p id="flow-body">You write a prompt on this machine. It may contain things you'd never paste into a cloud chatbot — an email address, an account number, a key you need help debugging. That's exactly the case the local stack is built for: the sensitive text is handled here, not shipped anywhere.</p>
+        </div>
+        <div class="flow-actions">
+          <button class="btn" id="flow-run" type="button">Run the flow</button>
+          <button class="btn ghost" id="flow-reset" type="button">Back to start</button>
+        </div>
+      </section>
+
+      <section id="components">
+        <div class="sec-head"><span class="sec-num">02</span><h2>The local components</h2></div>
+        <p class="sec-sub">Everything under <code>core-ai-os/</code> that makes up the local layer — the model, the gateway, the cipher, the protected records, and the runtime and watchdog that keep them alive on a machine whose system layer reverts at every reboot. Built 2026-12-06; refreshed 2026-12-12.</p>
+
+        <div class="comp-list">
+          <article class="comp">
+            <span class="port">127.0.0.1:8080</span>
+            <h3>Local model</h3>
+            <p>Qwen2.5-1.5B-Instruct (GGUF, Q4_K_M quantization) served by llama.cpp, CPU-only — this machine has no GPU. It is a small local model, not Muse.</p>
+            <ul>
+              <li><b>Zero retention:</b> logging disabled, no prompt cache — nothing is kept after the answer</li>
+              <li><b>Speed:</b> ~35 tokens/sec fresh, ~8–9 tokens/sec warm</li>
+              <li><b>Reach:</b> bound to loopback; nothing off-machine can connect</li>
+            </ul>
+          </article>
+
+          <article class="comp">
+            <span class="port">127.0.0.1:8081</span>
+            <h3>Redaction gateway</h3>
+            <p>The privacy plane. Every prompt is scanned and scrubbed here before it is forwarded to the model — redact-before-model, enforced by the wiring, not by remembering to be careful.</p>
+            <ul>
+              <li><b>Catches:</b> emails, phone numbers, SSNs, IP addresses</li>
+              <li><b>Catches:</b> API keys, <code>key = value</code> pairs, Bearer tokens, AWS keys, 44-character base64 keys</li>
+              <li><b>Catches:</b> card numbers — only when they pass a Luhn check, so ordinary long numbers survive</li>
+              <li><b>Tested:</b> self-test 11/11 PASS; end-to-end proofs passed</li>
+            </ul>
+          </article>
+
+          <article class="comp">
+            <span class="port">core-ai-os/cipher/</span>
+            <h3>Vault cipher</h3>
+            <p>The tool that seals Core AI's records into the vault. AES-256-CBC with a salt and PBKDF2 key derivation, run through openssl — the same construction as the vault itself. Detailed in <a href="#cipher">section 04</a>.</p>
+            <ul>
+              <li><b>Commands:</b> status · key-info · encrypt · decrypt · test</li>
+              <li><b>Self-test:</b> encrypt → decrypt roundtrip byte-identical, PASS</li>
+            </ul>
+          </article>
+
+          <article class="comp">
+            <span class="port">core-ai-os/ · vault/</span>
+            <h3>Records</h3>
+            <p>The material the stack protects: the sealed record exports (<code>.md5a</code> chains and <code>.enc</code> vault files), kept under locked-down, owner-only permissions, and described here in general terms only. See <a href="#held">section 05</a>.</p>
+            <ul>
+              <li><b>Permissions:</b> owner-only on the protected files</li>
+              <li><b>Records:</b> sealed exports entered in the vault manifest</li>
+            </ul>
+          </article>
+
+          <article class="comp">
+            <span class="port">core-ai-os/python-standalone/</span>
+            <h3>ML runtime (L1)</h3>
+            <p>The substrate the local layer stands on: a self-contained CPython 3.12.16 with the Core AI venv rebuilt on top of it, entirely under <code>/home</code> so it survives the system layer reverting at reboot. CPU-only — 4 CPUs, ~7.9 GB RAM, no GPU.</p>
+            <ul>
+              <li><b>51 packages, 3.8 GB:</b> numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, scikit-learn 1.10.0</li>
+              <li><b>Frameworks:</b> PyTorch 2.15.0+cpu, TensorFlow 2.22.0, JAX 0.12.1 — all seven verified, <code>pip check</code> clean</li>
+              <li><b>Quirk:</b> large pip wheels need <code>TMPDIR</code> on the home filesystem — <code>/tmp</code> is a 512 MB tmpfs</li>
+            </ul>
+          </article>
+
+          <article class="comp">
+            <span class="port">ensure_daemon.sh · watchdog cron</span>
+            <h3>Daemon &amp; watchdog</h3>
+            <p>Both services run detached, started by <code>ensure_daemon.sh</code> rather than any system service manager — there is no systemd auto-start on this machine, and anything installed at system level is wiped at reboot.</p>
+            <ul>
+              <li><b>Watchdog:</b> a runtime cron (<code>core-ai-daemon-watchdog</code>) checks every 5 minutes and restarts the daemon if it is down</li>
+              <li><b>Proven:</b> full end-to-end reboot test passed 2026-12-06, 10:23–10:25 PST — the stack came back on its own</li>
+              <li><b>Superseded:</b> the old system venv and systemd unit are retired; durable software lives under <code>/home</code> only</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="demo">
+        <div class="sec-head"><span class="sec-num">03</span><h2>Redaction demo</h2></div>
+        <p class="sec-sub">A working miniature of the gateway's pattern set, running entirely in this page. Type or paste text with secrets in it and watch what the model would actually receive. Nothing you type leaves the page — try the sample, then write your own.</p>
+
+        <div class="demo">
+          <label for="demo-input">Your prompt, before redaction</label>
+          <textarea id="demo-input">Hi, I'm following up on invoice help — reach me at robert@example.com or (619) 555-0142. My test key is api_key = sk-live-9f27QZ, the server is 192.168.1.40, and the card on file ends 4242 4242 4242 4242 if you need it.</textarea>
+          <div class="demo-actions">
+            <button class="btn" id="demo-run" type="button">Redact it</button>
+            <button class="btn ghost" id="demo-sample" type="button">Restore the sample</button>
+            <button class="btn ghost" id="demo-clear" type="button">Clear</button>
+          </div>
+          <label>What the model sees</label>
+          <div class="demo-out" id="demo-out"><span class="placeholder">Press “Redact it” — the scrubbed prompt appears here.</span></div>
+          <div class="hit-row" id="demo-hits"></div>
+          <p class="demo-note">The real gateway applies the same idea server-side on :8081. Its known limit stands here too: patterns catch structured secrets — names and secrets buried in free prose are <em>not</em> guaranteed to be caught. That limit is named again in <a href="#gaps">section 09</a>.</p>
+        </div>
+
+        <h3>The full pattern set</h3>
+        <p class="sec-sub">Every category the gateway scans for, in the order the demo applies them. Each hit is replaced with a placeholder before the prompt is forwarded; the original value is not logged, cached, or restored on the way out.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Pattern</th><th>What it matches</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Pattern">AWS keys</td><td data-label="What it matches">Access key IDs in the <code>AKIA…</code> form</td><td data-label="Notes">Matched before generic key patterns so the whole key is taken</td></tr>
+              <tr><td data-label="Pattern">Bearer tokens</td><td data-label="What it matches"><code>Bearer</code> followed by a token</td><td data-label="Notes">The scheme word goes with the token — neither reaches the model</td></tr>
+              <tr><td data-label="Pattern">key = value pairs</td><td data-label="What it matches"><code>api_key</code>, <code>secret</code>, <code>access_token</code>, <code>password</code> and kin, with their assigned values</td><td data-label="Notes">Catches the commonest way a secret ends up in a prompt: pasted config</td></tr>
+              <tr><td data-label="Pattern">44-char base64 keys</td><td data-label="What it matches">Base64 of 32 random bytes — the exact form of Core AI's own key files</td><td data-label="Notes">The stack's own keys are in the pattern set by design</td></tr>
+              <tr><td data-label="Pattern">Email addresses</td><td data-label="What it matches">Standard <code>name@host.domain</code> addresses</td><td data-label="Notes">—</td></tr>
+              <tr><td data-label="Pattern">SSNs</td><td data-label="What it matches">Social Security numbers in <code>ddd-dd-dddd</code> form</td><td data-label="Notes">Dashed form; a bare 9-digit run is not taken, to spare ordinary numbers</td></tr>
+              <tr><td data-label="Pattern">Card numbers</td><td data-label="What it matches">13–19 digit runs, spaced or dashed</td><td data-label="Notes">Only when the number passes a Luhn check — order numbers and IDs survive</td></tr>
+              <tr><td data-label="Pattern">IP addresses</td><td data-label="What it matches">IPv4 addresses</td><td data-label="Notes">Including loopback and LAN addresses like this stack's own</td></tr>
+              <tr><td data-label="Pattern">Phone numbers</td><td data-label="What it matches">US numbers, with or without country code and parentheses</td><td data-label="Notes">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <p><b>Self-test:</b> the gateway's pattern set passes 11/11 in its own test suite, and the end-to-end proofs — prompt in through :8081, redacted text to :8080, answer back — passed on 2026-12-06. What the tests cannot promise is coverage of unstructured secrets: a name, or a password described in a sentence, has no pattern to match. That is gap 2 in <a href="#gaps">section 09</a>.</p>
+        </div>
+      </section>
+
+      <section id="cipher">
+        <div class="sec-head"><span class="sec-num">04</span><h2>The vault cipher</h2></div>
+        <p class="sec-sub"><code>core_ai_cipher.py</code> — created 2026-12-06 for Robert's records only. It seals pages, chain records, and source files into the vault as <code>.enc</code> exports, each one verified by decrypting it back and comparing bytes before the seal is trusted.</p>
+
+        <div class="codeblock"><span class="c"># construction</span>
+AES-256-CBC  +  random salt  +  PBKDF2 key derivation  (via openssl)
+
+<span class="c"># commands</span>
+core_ai_cipher.py status      <span class="c"># cipher + key state</span>
+core_ai_cipher.py key-info    <span class="c"># key metadata — never the value</span>
+core_ai_cipher.py encrypt     <span class="c"># seal a file into the vault</span>
+core_ai_cipher.py decrypt     <span class="c"># open a sealed file</span>
+core_ai_cipher.py test        <span class="c"># roundtrip self-test — PASS</span></div>
+
+        <h3>How a save is proven</h3>
+        <ul class="check-list">
+          <li>Export the plaintext and take its MD5.<span>The fingerprint the manifest will carry.</span></li>
+          <li>Encrypt to <code>vault/&lt;name&gt;.enc</code> and take the sealed file's MD5.<span>Recorded alongside the plaintext fingerprint.</span></li>
+          <li>Decrypt the sealed file and compare byte-for-byte.<span>Roundtrip must be identical before the save counts — every recorded save passed.</span></li>
+        </ul>
+
+        <h3>What the cipher is — and is not</h3>
+        <div class="prose">
+          <p>The cipher is a <strong>sealing tool for records at rest</strong>: pages, chain records, and source files are exported, encrypted into the vault as <code>.enc</code> files, and entered in the manifest with both the plaintext and sealed MD5s. The manifest is the index; the roundtrip proof is what makes an entry trustworthy. A save that cannot be decrypted back to identical bytes does not count as saved.</p>
+          <p>It is <strong>not</strong> the hash layer. Core AI's doctrine, recorded 2026-12-07, separates the two jobs: <strong>md5a carries chain IDs only</strong> (artkey, artistkey, mint_id, master_seal) and is never security; <strong>Secure Hash — SHA-256 + HMAC-SHA256 + salt</strong> — is what verifies mint, approval, payout, and collect, and tampering makes that verification fail. The cipher's job is confidentiality of the stored record; Secure Hash's job is integrity of the claim.</p>
+          <p>The cipher's key was created for Robert alone on 2026-12-06 and is held owner-only on the machine. Its value has never been printed in any record. The <code>key-info</code> command reports metadata on the machine itself and nothing more.</p>
+        </div>
+      </section>
+
+      <section id="held">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Records held locally</h2></div>
+        <p class="sec-sub">The record types that live on this machine, described by name and form only — never by value or fingerprint.</p>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>What it is</th><th>Form</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Item" class="mono">vault/*.enc</td>
+                <td data-label="What it is">Sealed exports of pages, chain records, and source files — each with a manifest entry and a byte-identical roundtrip proof</td>
+                <td data-label="Form">AES-256-CBC sealed files</td>
+              </tr>
+              <tr>
+                <td data-label="Item" class="mono">*.md5a</td>
+                <td data-label="What it is">Chain records and seals (master seals, enablement records, run states) — md5a carries chain IDs only, never security; Secure Hash (SHA-256 + HMAC-SHA256 + salt) is what verifies</td>
+                <td data-label="Form">Plaintext records under <code>core-ai-os/</code></td>
+              </tr>
+              <tr>
+                <td data-label="Item" class="mono">local-llm/</td>
+                <td data-label="What it is">The model weights and serving setup — Qwen2.5-1.5B-Instruct GGUF (Q4_K_M) under llama.cpp, zero-retention API on :8080, redaction gateway on :8081</td>
+                <td data-label="Form">Weights + service files under <code>core-ai-os/</code></td>
+              </tr>
+              <tr>
+                <td data-label="Item" class="mono">ARCHITECTURE.md</td>
+                <td data-label="What it is">The six-layer architecture record (L0–L5) and the seven principles — the document this page's sections 06 and 07 draw from</td>
+                <td data-label="Form">Plaintext record under <code>core-ai-os/</code>, recorded 2026-12-06 at Robert's order</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Why nothing more is shown</h3>
+        <div class="prose">
+          <p>On the machine, protected files are identified by name, form, size, permissions, and fingerprint — enough to prove a file is the same file tomorrow, to catch a swap or a corruption, and to refer to it unambiguously in a manifest.</p>
+          <p>The shape of the system is what this section records: what is sealed, how a save is proven, and which layer holds what. Everything that could identify or reproduce a key stays on the machine.</p>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <div class="sec-head"><span class="sec-num">06</span><h2>Where local sits: the six layers</h2></div>
+        <p class="sec-sub">Core AI's architecture record (<code>ARCHITECTURE.md</code>, 2026-12-06) divides the system into six layers. The local stack is L2 through L4, standing on L0 and L1; L5 is what gets built on top of it.</p>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Layer</th><th>What it is</th><th>On this machine</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Layer" class="mono">L0 — Substrate</td><td data-label="What it is">The ground rule: the system layer reverts at reboot; only <code>/home</code> and the runtime persist</td><td data-label="On this machine">Everything durable lives under <code>/home</code>; no systemd, no system installs</td></tr>
+              <tr><td data-label="Layer" class="mono">L1 — ML runtime</td><td data-label="What it is">The deep-learning environment Core AI exists to test</td><td data-label="On this machine">Self-contained CPython 3.12.16, 51-package venv — PyTorch, TensorFlow, JAX, scikit-learn, CPU-only</td></tr>
+              <tr><td data-label="Layer" class="mono">L2 — Inference</td><td data-label="What it is">Running a model locally</td><td data-label="On this machine">Qwen2.5-1.5B-Instruct via llama.cpp on 127.0.0.1:8080, zero retention</td></tr>
+              <tr><td data-label="Layer" class="mono">L3 — Privacy plane</td><td data-label="What it is">Redact-before-model, enforced by wiring</td><td data-label="On this machine">Redaction gateway on 127.0.0.1:8081, the only path to L2</td></tr>
+              <tr><td data-label="Layer" class="mono">L4 — Assets</td><td data-label="What it is">Vault and sealed records</td><td data-label="On this machine">Vault cipher, <code>vault/*.enc</code>, <code>*.md5a</code> chain records</td></tr>
+              <tr><td data-label="Layer" class="mono">L5 — Applications</td><td data-label="What it is">What is built on the layers below</td><td data-label="On this machine">Pages and tools that read the records and call the local model</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <p><b>Why the layering matters:</b> each layer only depends on the ones below it. The privacy plane (L3) can be audited without touching inference (L2); the assets (L4) stay sealed whether or not the model is running; and because L0 is stated as a rule rather than discovered as a surprise, nothing in L1–L4 was ever installed where a reboot would erase it.</p>
+        </div>
+      </section>
+
+      <section id="principles">
+        <div class="sec-head"><span class="sec-num">07</span><h2>Design principles</h2></div>
+        <p class="sec-sub">The architecture record states seven principles. These are the ones that govern the local layer directly, in the order they bite.</p>
+
+        <div class="principles">
+          <div class="principle">
+            <h3>Only /home persists</h3>
+            <p>The system layer of this machine reverts at reboot; only <code>/home</code> and the runtime survive. So everything durable — the model, the services, the vault — lives under <code>/home</code> and is restarted by the watchdog, a design proven by a full end-to-end reboot test.</p>
+          </div>
+          <div class="principle">
+            <h3>Local-first</h3>
+            <p>Inference runs on this machine, on CPU, behind loopback addresses. A question that can be answered locally never needs to leave — and the stack is arranged so it can't by accident.</p>
+          </div>
+          <div class="principle">
+            <h3>Zero retention by construction</h3>
+            <p>Not a policy toggle: the model server runs with logging disabled and no prompt cache. There is nothing to subpoena, leak, or clean up, because nothing was written down.</p>
+          </div>
+          <div class="principle">
+            <h3>Redact before model</h3>
+            <p>The gateway sits in the only path to the model. Secrets are stripped by the wiring before inference, so safety doesn't depend on the person prompting remembering to scrub.</p>
+          </div>
+        </div>
+
+        <div class="prose" style="margin-top:20px">
+          <p>Together the four rules describe a single posture: <strong>the machine is the boundary</strong>. Compute happens here (local-first), memory of the exchange does not survive it (zero retention), secrets are removed before they can be reasoned over (redact-before-model), and the whole arrangement is built to outlast the machine's own habit of forgetting its system layer (only /home persists). None of the four is a setting that can be toggled off by accident — each is a property of how the parts are wired.</p>
+        </div>
+      </section>
+
+      <section id="operations">
+        <div class="sec-head"><span class="sec-num">08</span><h2>Operations &amp; recovery</h2></div>
+        <p class="sec-sub">How the stack stays up on a machine with no service manager and a self-reverting system layer — and the proof that it does.</p>
+
+        <ul class="check-list">
+          <li>Detached daemon, started by <code>ensure_daemon.sh</code>.<span>No systemd unit, no system install — both were tried by the environment's nature and superseded; the daemon is a plain detached process under <code>/home</code>.</span></li>
+          <li>Watchdog cron every 5 minutes.<span><code>core-ai-daemon-watchdog</code> checks the daemon and restarts it if it is down, so a crash or a reboot is a few minutes of downtime at most, with no one needing to notice.</span></li>
+          <li>Self-contained Python.<span>CPython 3.12.16 standalone with the venv rebuilt on it — the runtime does not depend on anything the system layer provides, so a revert cannot strand it.</span></li>
+          <li>Full reboot proof passed.<span>2026-12-06, 10:23–10:25 PST: the machine rebooted end to end and the Core AI stack — runtime, daemon, services — came back on its own. This is the test the whole L0 design exists to pass.</span></li>
+          <li>Heavy work is scheduled around the machine.<span>4 CPUs and ~7.9 GB RAM, shared with everything else Robert runs here; large installs need <code>TMPDIR</code> on the home filesystem because <code>/tmp</code> is a 512 MB tmpfs.</span></li>
+        </ul>
+
+        <div class="note-box">
+          <p><b>What recovery does not cover:</b> the watchdog restarts processes; it does not restore data. Data safety is the vault's job — sealed <code>.enc</code> exports with manifest entries and byte-identical roundtrip proofs (section 04) — kept separate from the protected files themselves (section 05). Process recovery and record recovery are separate mechanisms, deliberately.</p>
+        </div>
+      </section>
+
+      <section id="gaps">
+        <div class="sec-head"><span class="sec-num">09</span><h2>Named gaps</h2></div>
+        <p class="sec-sub">The architecture record names the local stack's gaps plainly, in value order. They are limits of the current build, stated so they can be closed deliberately rather than discovered.</p>
+
+        <ol class="gap-list">
+          <li>
+            <span class="gnum">1</span>
+            <div>
+              <b>No output-side placeholder restoration</b>
+              <p>When the gateway redacts a secret, the model's answer comes back with the placeholder still in it — the original value is not restored on the way out. Restoring it safely, without logging the secret, is the first gap to close.</p>
+            </div>
+          </li>
+          <li>
+            <span class="gnum">2</span>
+            <div>
+              <b>The redactor can't catch names or free prose</b>
+              <p>Patterns are reliable for structured secrets — emails, keys, card numbers. A name, or a secret described in ordinary sentences, can pass straight through. Prompts still need a human glance for anything unstructured.</p>
+            </div>
+          </li>
+          <li>
+            <span class="gnum">3</span>
+            <div>
+              <b>No retrieval layer yet</b>
+              <p>The local model answers from its own weights alone; there is no RAG layer feeding it Core AI's records. It cannot look things up — it can only reason over what a prompt hands it (after redaction). Until retrieval exists, the vault and the model are neighbours, not collaborators.</p>
+            </div>
+          </li>
+          <li>
+            <span class="gnum">4</span>
+            <div>
+              <b>A 1.5B model is a small model</b>
+              <p>Qwen2.5-1.5B at Q4_K_M is what this CPU-only machine can serve at usable speed (~35 tokens/sec fresh). It is suited to private drafting, summarizing, and reasoning over text handed to it — it is not Muse, and answers that matter should be checked the way any small model's answers should.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="verification">
+        <div class="sec-head"><span class="sec-num">10</span><h2>Verification record</h2></div>
+        <p class="sec-sub">What was actually tested, and when — the dated record behind every claim on this page.</p>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Date</th><th>What was proven</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">ML runtime: 51 packages on self-contained CPython 3.12.16; all seven frameworks (numpy, scipy, pandas, scikit-learn, PyTorch, TensorFlow, JAX) smoke-tested CPU-only</td><td data-label="Result">PASS — <code>pip check</code> clean</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">Full reboot proof: machine rebooted end to end; daemon and services restored by the watchdog design</td><td data-label="Result">PASS — 10:23–10:25 PST</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">Vault cipher: encrypt → decrypt roundtrip of the self-test file</td><td data-label="Result">PASS — byte-identical</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">Local LLM + redaction gateway: zero-retention API on :8080 (<code>--log-disable</code>, no prompt cache), redact-before-model on :8081</td><td data-label="Result">Built and serving</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">Redactor self-test across the full pattern set, plus end-to-end proofs through both ports</td><td data-label="Result">11/11 PASS</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-06</td><td data-label="What was proven">Full Core AI component test — every component exercised</td><td data-label="Result">Every component PASS</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-07</td><td data-label="What was proven">Hash doctrine recorded: md5a for chain IDs only; Secure Hash (SHA-256 + HMAC-SHA256 + salt) verifies mint, approval, payout, collect</td><td data-label="Result">Recorded</td></tr>
+              <tr><td data-label="Date" class="mono">2026-12-12</td><td data-label="What was proven">This page refreshed in place: content re-read and rewritten against the 2026-12-06 – 2026-12-07 record above, dark theme made permanent, footer removed, and all key listings removed for public view</td><td data-label="Result">Updated — no new components, rows, or facts added</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose" style="margin-top:16px">
+          <p>Anything not in this table is not claimed. Speeds are as measured at build time (~35 tokens/sec fresh, ~8–9 warm); the gaps in section 09 are the known unknowns, stated in the architecture record itself rather than left to be discovered.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <script>
+      /* ---------- Loopback flow stepper ---------- */
+      var steps = [
+        {
+          title: "1 — The prompt starts with you",
+          body: "You write a prompt on this machine. It may contain things you'd never paste into a cloud chatbot — an email address, an account number, a key you need help debugging. That's exactly the case the local stack is built for: the sensitive text is handled here, not shipped anywhere."
+        },
+        {
+          title: "2 — The gateway redacts it (127.0.0.1:8081)",
+          body: "Before anything reaches the model, the redaction gateway scans the prompt against its full pattern set — AWS keys, Bearer tokens, key = value pairs, 44-character base64 keys, emails, SSNs, Luhn-checked card numbers, IP addresses, and phone numbers (section 03 lists them all) — and replaces each hit with a placeholder. The original values are not logged or cached anywhere. The model will only ever see the scrubbed text; the one thing patterns cannot promise is catching a name or a secret described in free prose."
+        },
+        {
+          title: "3 — The local model answers (127.0.0.1:8080)",
+          body: "Qwen2.5-1.5B-Instruct (GGUF, Q4_K_M), served by llama.cpp on CPU — this machine has no GPU — reads the redacted prompt and generates the answer at about 35 tokens/sec fresh, 8–9 warm. It answers from its own weights alone; there is no retrieval layer yet. Logging is disabled and there is no prompt cache: when the answer is done, nothing of the exchange remains on disk. It is a small local model, not Muse."
+        },
+        {
+          title: "4 — The answer comes back — and that's all",
+          body: "The reply returns over loopback to you. No copy was sent to a cloud, none was logged, and the placeholders stay placeholders — output-side restoration is a named gap, not a hidden behavior. The whole exchange began and ended on this machine."
+        }
+      ];
+      var nodes = Array.prototype.slice.call(document.querySelectorAll(".flow-node"));
+      var fTitle = document.getElementById("flow-title");
+      var fBody = document.getElementById("flow-body");
+      var current = 0;
+      var timer = null;
+
+      function showStep(i) {
+        current = i;
+        nodes.forEach(function (n, j) { n.classList.toggle("active", j === i); });
+        fTitle.textContent = steps[i].title;
+        fBody.textContent = steps[i].body;
+      }
+      nodes.forEach(function (n, i) {
+        n.addEventListener("click", function () { stopRun(); showStep(i); });
+      });
+      function stopRun() {
+        if (timer) { clearInterval(timer); timer = null; document.getElementById("flow-run").textContent = "Run the flow"; }
+      }
+      document.getElementById("flow-run").addEventListener("click", function () {
+        if (timer) { stopRun(); return; }
+        this.textContent = "Stop";
+        showStep(0);
+        var btn = this;
+        timer = setInterval(function () {
+          if (current >= steps.length - 1) { stopRun(); return; }
+          showStep(current + 1);
+        }, 1600);
+      });
+      document.getElementById("flow-reset").addEventListener("click", function () { stopRun(); showStep(0); });
+
+      /* ---------- Redaction demo ---------- */
+      function luhnOk(digits) {
+        var sum = 0, alt = false;
+        for (var i = digits.length - 1; i >= 0; i--) {
+          var d = digits.charCodeAt(i) - 48;
+          if (d < 0 || d > 9) return false;
+          if (alt) { d *= 2; if (d > 9) d -= 9; }
+          sum += d; alt = !alt;
+        }
+        return digits.length >= 13 && sum % 10 === 0;
+      }
+
+      var patterns = [
+        { name: "AWS key",        re: /\bAKIA[0-9A-Z]{16}\b/g },
+        { name: "Bearer token",   re: /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi },
+        { name: "key = value",    re: /\b(?:api[_-]?key|secret|access[_-]?token|auth[_-]?token|password|passwd)\s*[:=]\s*[^\s,;]+/gi },
+        { name: "base64 key",     re: /\b[A-Za-z0-9+/]{43}=\b/g },
+        { name: "email",          re: /\b[\w.+-]+@[\w-]+\.[\w.]+\b/g },
+        { name: "SSN",            re: /\b\d{3}-\d{2}-\d{4}\b/g },
+        { name: "card (Luhn-checked)", re: /\b(?:\d[ -]?){12,18}\d\b/g, check: function (m) { return luhnOk(m.replace(/[ -]/g, "")); } },
+        { name: "IP address",     re: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g },
+        { name: "phone",          re: /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g }
+      ];
+
+      var input = document.getElementById("demo-input");
+      var out = document.getElementById("demo-out");
+      var hits = document.getElementById("demo-hits");
+      var SAMPLE = input.value;
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function redact() {
+        var text = input.value;
+        var counts = {};
+        /* Work on the raw string, marking replacements with a sentinel so
+           later patterns never re-match inside a placeholder. */
+        patterns.forEach(function (p) {
+          text = text.replace(p.re, function (m) {
+            if (p.check && !p.check(m)) return m;
+            counts[p.name] = (counts[p.name] || 0) + 1;
+            return "\u0001" + p.name.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") + "\u0002";
+          });
+        });
+        var html = escapeHtml(text)
+          .split("\u0001").join('<span class="tok">[REDACTED:')
+          .split("\u0002").join("]</span>");
+        out.innerHTML = text.trim() ? html : '<span class="placeholder">Nothing to redact — the input is empty.</span>';
+
+        hits.innerHTML = "";
+        var names = Object.keys(counts);
+        if (!names.length && text.trim()) {
+          var none = document.createElement("span");
+          none.className = "hit none";
+          none.textContent = "no pattern matched — remember, names and free-prose secrets can still slip through";
+          hits.appendChild(none);
+        }
+        names.forEach(function (n) {
+          var chip = document.createElement("span");
+          chip.className = "hit";
+          chip.textContent = n + " × " + counts[n];
+          hits.appendChild(chip);
+        });
+      }
+
+      document.getElementById("demo-run").addEventListener("click", redact);
+      document.getElementById("demo-sample").addEventListener("click", function () { input.value = SAMPLE; redact(); });
+      document.getElementById("demo-clear").addEventListener("click", function () {
+        input.value = ""; out.innerHTML = '<span class="placeholder">Press “Redact it” — the scrubbed prompt appears here.</span>'; hits.innerHTML = "";
+      });
+      redact();
+    </script>
+  </body>
+</html>

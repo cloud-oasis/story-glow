@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Storys — The Complete Core AI Collection, Uncondensed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    color-scheme: dark;
+    --bg:#12141a; --surface:#1b1e27; --surface2:#232633; --ink:#ece9e0; --muted:#a6abb8; --line:#333748;
+    --accent:#e08a6d; --accent2:#7fc4bb; --gold:#d9b45c; --done:#7fd69a; --done-bg:#1e3325;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Spectral",Georgia,serif;line-height:1.65}
+  .sans{font-family:"Manrope",system-ui,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  /* Hero */
+  .hero{padding:44px 0 8px}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+  .hero .lede{font-size:1.18rem;color:var(--muted);max-width:720px;margin:0 0 22px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+  @media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat b{display:block;font-family:"Manrope",sans-serif;font-size:1.9rem;line-height:1}
+  .stat span{font-family:"Manrope",sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .stat p{margin:6px 0 0;font-size:.92rem;color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .toc a{font-family:"Manrope",sans-serif;font-weight:700;font-size:.88rem;text-decoration:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+  .toc a:hover{border-color:var(--accent);color:var(--accent)}
+  section{padding:34px 0 6px}
+  h1,h2,h3{font-weight:700}
+  h2{font-size:1.85rem;margin:0 0 6px;line-height:1.2;font-weight:700}
+  .sec-intro{color:var(--muted);max-width:760px;margin:0 0 20px}
+  /* Story cards / readers */
+  .grid{display:grid;gap:16px}
+  .grid.two{grid-template-columns:1fr}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:2px 0 6px;font-size:1.3rem;line-height:1.3;font-weight:700}
+  .meta{overflow-wrap:anywhere;font-family:"Manrope",sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0}
+  .meta .who{color:var(--accent)}
+  .excerpt{color:var(--muted);font-style:italic;margin:8px 0 0}
+  .story-body{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;max-width:74ch;font-size:1.06rem}
+  .mainstory .story-body{border-top:none;margin-top:6px;padding-top:0}
+  .story-body p{margin:0 0 12px}
+  .story-body p:last-child{margin-bottom:2px}
+  .ground{font-size:.9rem;background:var(--surface2);border-radius:10px;padding:12px 14px;color:var(--muted)}
+  /* Main story feature */
+  .mainstory{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .mainstory h3{font-size:1.7rem;margin:4px 0 8px;font-weight:700}
+  .hexad{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .hexad span{font-family:"Manrope",sans-serif;font-size:.8rem;font-weight:700;background:var(--surface2);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+  /* Registry */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+  .toolbar input[type="search"]{flex:1 1 240px;font-family:"Manrope",sans-serif;font-size:1rem;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
+  .toolbar .count{font-family:"Manrope",sans-serif;font-weight:700;font-size:.9rem;color:var(--muted)}
+  .tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th{font-family:"Manrope",sans-serif;font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface2)}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.id{font-family:"Manrope",sans-serif;font-weight:800;white-space:nowrap}
+  td.name{font-family:"Manrope",sans-serif;font-weight:700;white-space:nowrap}
+  td.title{font-weight:700}
+  td.md5{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--muted);word-break:break-all}
+  .badge{display:inline-block;font-family:"Manrope",sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.04em;background:var(--done-bg);color:var(--done);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  @media(max-width:640px){
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{padding:12px 0;border-bottom:1px solid var(--line)}
+    tr:last-child{border-bottom:none}
+    td{border-bottom:none;padding:2px 14px}
+    td.name{white-space:normal}
+    td.md5{display:block}
+    td.md5::before{content:"File MD5: ";font-family:"Manrope",sans-serif;font-weight:800;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+  }
+  .spotlights{display:grid;gap:16px}
+  .spotlights{grid-template-columns:1fr}
+  .note{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="meta sans">Core AI stories workflow · Completed 9 December 2026 · Refreshed 12 December 2026 · Full set published · Uncondensed — every story open in full, nothing folded</p>
+    <h1>Storys</h1>
+    <p class="lede">The complete Core AI story collection in one place: all <strong>114 avatar stories — AV-001 through AV-113 plus AV-10000, every one DONE</strong> — together with the five feature stories, the main story <em>The Silence of the Lanterns</em>, the six research-grounded Surreal Creature stories, and the four Best &amp; Favorite stories.</p>
+    <div class="stats">
+      <div class="stat"><b>114</b><span>AV stories · DONE</span><p>AV-001–AV-113 + AV-10000. 0 failed. The last one written was AV-078, “The Watcher’s Code.”</p></div>
+      <div class="stat"><b>5</b><span>Feature stories</span><p>Three tellings around Onyx the dragon, plus Frost and the Fox Spirit.</p></div>
+      <div class="stat"><b>6 + 1</b><span>Surreal + main</span><p>Six creature stories from the research, and the main story that gathers all six.</p></div>
+      <div class="stat"><b>4</b><span>Best &amp; Favorite</span><p>Dragon and Unicorn (surreal); Tiger and Dog (real).</p></div>
+    </div>
+    <nav class="toc" aria-label="Contents">
+      <a href="#features">Feature stories</a>
+      <a href="#main">The main story</a>
+      <a href="#surreal">Surreal Creatures</a>
+      <a href="#best">Best &amp; Favorite</a>
+      <a href="#registry">Full registry — all 114</a>
+      <a href="#spotlights">Three to start with</a>
+    </nav>
+    <p class="note">Uncondensed edition, refreshed 12 December 2026: all eighteen full texts below are shown open in a single reading column — no “Read the story” folds — and the registry shows every full file MD5 at phone width too. How they were made: the AV run and the feature stories were written by the Core AI local LLM (Qwen2.5-1.5B-Instruct) through the redaction gateway — redact-before-model, zero retention. The main story was written with the Perchance AI Story Generator and passed its research test. The Surreal and Best &amp; Favorite stories are fiction built on sourced research standings, stated at the head of each story. All titles, MD5s, word counts, and standings on this page are taken from the held story files and their indexes.</p>
+  </header>
+
+  <section id="features">
+    <h2>Feature stories</h2>
+    <p class="sec-intro">Five stories that came before the full registry run. Onyx — the black-scaled dragon with red eyes, coiled over his gold hoard — won Robert’s dragon vote on 9 December 2026; Frost was the other dragon in that poll. The Fox Spirit is the nine-tailed kitsune of the model-sheet standard panel.</p>
+    <div class="grid two">
+
+      <article class="card">
+        <p class="meta"><span class="who">Onyx · CAI-000152</span> · Local LLM · MD5 6cda550277bb4f7e61bd2439deb0d3ba</p>
+        <h3>The Fox and the Dragon</h3>
+        <p class="excerpt">Onyx guards his hoard beneath the mountain — until a small, lost fox slips in, not to steal, but to ask for help.</p>
+        <div class="story-body">
+            <p>Onyx, a great black-scaled dragon with glowing red eyes, guarded the hoard of gold deep beneath a mountain. The gold was a treasure trove, its value unknown but its worth immense. Each morning, Onyx would wake to the sight of the hoard, its gleaming beauty a reminder of his power and wealth. The dragon had no need of the gold, yet he never left it unguarded. He saw it as his home and his fortress.</p>
+            <p>One night, a small fox slipped into the hoard chamber. The fox’s eyes were wide with curiosity and fear. It was not to steal, but to ask for help. Onyx, who was always observant, noticed the fox’s presence and turned his gaze towards the fox’s small frame.</p>
+            <p>“Fox,” Onyx said, his voice a low growl, “what is your name?”</p>
+            <p>The fox timidly replied, “My name is Fox. I am here to ask for your help. I am lost and have no idea how to get back to my village.”</p>
+            <p>Onyx nodded, understanding the urgency in the fox’s plea. “Come, fox, let me show you the way.”</p>
+            <p>With Onyx’s guidance, the fox navigated the treacherous terrain beneath the mountain. The fox was grateful for Onyx’s help, and they parted ways. Fox was overjoyed to return home, but Onyx remained, his hoard and his power untouched. He was content, knowing that he had been a small part in the fox’s journey, and that the fox had been a small part in his.</p>
+            <p>Onyx watched as the fox disappeared into the distance, his eyes reflecting the moonlight. The hoard remained, untouched and unguarded, a symbol of his power and his choice. Onyx knew that he would always be a dragon, and that he would always be a guardian.</p>
+          </div>
+        
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Onyx · CAI-000152</span> · Perchance telling · MD5 172f4145237fe0f895c219cd8952b662</p>
+        <h3>The Fox and the Dragon — Perchance telling</h3>
+        <p class="excerpt">The same meeting, told by the Perchance generator: an open-ended opening in which the fox stands trembling at the edge of the hoard — and does not look at the gold.</p>
+        <div class="story-body">
+            <p>The old clock in the hallway had a habit of skipping a second every few minutes. It was a small, rhythmic glitch that most people had stopped noticing after a week.</p>
+            <p>Deep beneath the roots of the mountain, Onyx shifted his weight. The movement caused a cascade of gold coins to slide off his flank, sounding like a thousand tiny bells ringing at once. He didn’t open his eyes; he didn’t need to. The air in the chamber was stagnant and warm, smelling of dry metal and ancient stone. He had spent the last few centuries perfecting the art of the nap, weaving his long, obsidian-scaled body into a tight coil that mirrored the spiral of the cavern.</p>
+            <p>A sudden, sharp scent sliced through the metallic stillness — the smell of wet pine needles and frantic, small-animal musk. Onyx didn’t move, but his golden pupils slid open, two vertical slits of crimson light cutting through the gloom. At the edge of his hoard, where the gold thinned into a carpet of dust and shale, stood a fox. The creature was small, his russet fur matted with mud, and he was shivering with a violence that made his thin legs tremble.</p>
+            <p>The fox didn’t look at the gold. He didn’t even glance at the glittering gems embedded in the cavern walls. Instead, he looked directly up at the mountain of black scales, his amber eyes wide and brimming with a desperation that felt strangely heavy for such a small being. He didn’t cower; he simply stood there, his chest heaving, waiting for the dragon to acknowledge him.</p>
+            <p class="note">Note from the file: paragraph 1 is an unrelated opener the tool invented; paragraphs 2–4 follow the prompt. The Perchance telling is open-ended.</p>
+          </div>
+        
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Onyx · CAI-000152</span> · Local LLM · Part 2 · MD5 2dff4d337af796180b1ccf1309066e10</p>
+        <h3>The Fox and the Dragon, Part 2: The Next Night</h3>
+        <p class="excerpt">The fox returns as a messenger: wolves have taken the village, and the dragon who guided one lost fox now defends a whole village.</p>
+        <div class="story-body">
+            <p>The next night, the fox, now known as a messenger, returned to the mountain to share the story of the dragon Onyx, who had saved the village from many dangers and helped them find their way back to the village. The animals were grateful for Onyx’s kindness and thanked him for his help.</p>
+            <p>However, the trouble that had come to the village was not yet over. A group of grumpy old wolves had taken over the village and were making life miserable for everyone. They had stolen all the food and supplies and were causing trouble by destroying property and harassing the villagers.</p>
+            <p>Onyx, who had heard of the wolves, knew that he had to help. He traveled to the village, where the fox had told the animals about him. When he arrived, the wolves were busy destroying a farmer’s house, but Onyx was able to stop them quickly.</p>
+            <p>He used his great strength and speed to defeat the wolves and protect the village. The farmers and villagers were grateful for Onyx’s bravery and thanked him for his help. They also promised to help Onyx protect the village from any future threats.</p>
+            <p>From that day on, Onyx became a hero in the village. He continued to guide people and help them with their problems, and the village became a peaceful place once again.</p>
+          </div>
+        
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Frost · CAI-000153</span> · Local LLM · MD5 d02409f668a1cc905a36b969d157bdce</p>
+        <h3>The Frozen Mountain</h3>
+        <p class="excerpt">Frost, the white-scaled dragon of the far north, guards a lake of ice that never melts — and shelters a snow owl lost in the blizzard.</p>
+        <div class="story-body">
+            <p>In the far north, where the cold winds whispered secrets through the cracks in the snow, lived a great white-scaled dragon with pale blue eyes. His name was Frost, and he was known for his breath that froze the air and snow. He roamed the frozen mountains, guarding a lake of ice that never melted, a place where the wind seemed to touch the very bones of the mountains themselves.</p>
+            <p>One winter night, as the world was buried in a deep, blinding white, the wind was howling louder than ever. It was as if the very mountains were breathing, their bones trembling with the cold. In this blinding white, a young snow owl found itself lost in the storm. The owl was tired, cold, and unsure of where it was going. It was a poor creature, lost in the endless blizzard.</p>
+            <p>The owl had heard the tales of the dragon Frost, and it was drawn to him, drawn by the power and the coldness that came from the dragon. The owl knew it was foolish, but it could not help itself. It landed at the edge of the frozen lake, unable to fly anymore.</p>
+            <p>As the owl stared at the dragon, it felt the breath of Frost on its face, and it was suddenly pulled into the dragon’s embrace. The dragon’s eyes were bright, filled with a fierce love for the young owl. Frost took the creature in his wings, and it felt the warmth of the dragon’s breath, the frost that was his. The owl was carried away, feeling the gentle currents of air around it, and it knew that it would be safe now.</p>
+            <p>The owl saw the dragon’s icy breath and knew that it was not to be feared. It was simply a part of Frost’s nature, a powerful force that protected and warmed. Frost had a purpose, to guard the lake and the creatures that lived there. It was Frost’s duty to protect, and the owl was grateful to be under his care.</p>
+            <p>As the owl settled into Frost’s embrace, it felt a warmth that it had never known before. It was a warmth that came from the ice of the lake and the cold of the mountain. And as it looked up at the dragon, it knew that it was safe, and that Frost had always been there to protect it.</p>
+            <p>The owl flew higher, now free from the cold that had once haunted it. It flew to the mountains, now warmer and safer, and it knew that it — <em>[the main run stopped here at the 500-token cap]</em></p>
+            <p><em>Closing paragraph, written by the same model in a second call:</em> The owl soared high, its feathers glistening in the morning light. “Thank you, Frost,” it called softly. “You gave me shelter in the storm. Now, I’ll return to my forest, safe and warm.” As the owl landed gently on a frozen branch, Frost settled back beside his lake. He watched as the sun rose, its first rays dancing on the icy surface. “I’ll keep this place safe,” Frost murmured, his eyes meeting the sun’s golden glow.</p>
+          </div>
+        
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Fox Spirit · Nine-tailed kitsune</span> · Local LLM</p>
+        <h3>The Fox Shrine: A Guardian of Wisdom</h3>
+        <p class="excerpt">Each of the Fox Spirit’s nine tails holds a memory of someone she helped. A lost traveler climbs to her mountain shrine carrying a stolen treasure — and leaves knowing where to find it.</p>
+        <div class="story-body">
+            <p>In the heart of the mountains, nestled amidst the ancient trees, stood a sacred shrine, home to a fox spirit with nine tails. This guardian of wisdom had a rare beauty — her fur was a shimmering blend of white and gold, a sight to behold. Each tail held a memory of someone she had once helped, weaving a tapestry of kindness and compassion.</p>
+            <p>One autumn evening, as the leaves danced in the breeze, a young traveler decided to climb the mountain to this sacred shrine. The air was crisp, and the scent of autumn mixed with the earthy aroma of the mountains. The traveler was lost, carrying a precious object that had been stolen in the depths of the forest.</p>
+            <p>As he approached the shrine, the fox spirit appeared, her eyes reflecting the wisdom of ages. “A traveler seeking guidance,” she greeted warmly. “Your heart is pure, and your journey will be filled with courage and kindness.”</p>
+            <p>The young traveler recounted his tale, his heart heavy with the loss he felt. The fox spirit listened with understanding, her ears perking at every detail. “Rest assured,” she said, “that your heart’s light will find its way back.”</p>
+            <p>With that, she transformed into a luminous glow that enveloped the traveler. A gentle, soothing wind rustled through the trees, carrying the scent of the sacred incense. The traveler felt a sense of calm wash over him, and before long, he knew exactly where to find his precious object.</p>
+            <p>In the end, the traveler returned with the stolen treasure, grateful for the fox spirit’s wisdom and the warmth of her friendship. The shrine’s ancient beauty remained, but its guardian’s light shone brighter than ever. For in the mountains, where the winds of change blew, there was always a kind heart that guided those in need.</p>
+          </div>
+        
+      </article>
+
+      <article class="card">
+        <p class="meta">The feature set at a glance</p>
+        <h3>Four records, five tellings</h3>
+        <p>The AV stories table records four sealed feature files: <em>The Fox and the Dragon</em> (local LLM, MD5 6cda550277bb4f7e61bd2439deb0d3ba), its Perchance telling (MD5 172f4145237fe0f895c219cd8952b662), <em>Part 2: The Next Night</em> (MD5 2dff4d337af796180b1ccf1309066e10), and <em>The Frozen Mountain</em> (MD5 d02409f668a1cc905a36b969d157bdce). The Fox Spirit story completes the set of five presented here.</p>
+        <p class="note">Writers: Core AI local LLM — Qwen2.5-1.5B-Instruct via redaction gateway 127.0.0.1:8081 — except the Perchance telling, generated 9 Dec 2026.</p>
+      </article>
+    </div>
+  </section>
+  <section id="main">
+    <h2>The main story</h2>
+    <p class="sec-intro">One story gathers all six great creatures. It was written by the Perchance AI Story Generator (anchored rewrite, 9 December 2026), grounded in the six-creature research — and it passed its test: every creature appears with its research standing honored. Seal 3df9f5da827bf209901f3982f0911c6f · Enabled in main-story-run.</p>
+    <article class="mainstory">
+      <p class="meta"><span class="who">Main story</span> · Perchance · Test: PASS</p>
+      <h3>The Silence of the Lanterns</h3>
+      <div class="hexad"><span>Dragon — mightiest, decides</span><span>Unicorn — beloved, hopeful</span><span>Nine-Tailed Fox — already there, calculating</span><span>Mermaid — a polite gap in the circle</span><span>Phoenix — radiant, late, seldom seen</span><span>Kraken — deep, silent, feared</span></div>
+      <div class="story-body">
+        <p>On the night of the Choosing, the six great creatures came to the standing stones above the sea. The Dragon landed first, vast and black-gold, and folded his wings. The Unicorn stepped from the treeline into a scatter of lanterns, some lit, some dark. The Nine-Tailed Fox was already there, though no one had seen her arrive.</p>
+        <p>“Do you think they’ve noticed the tide is coming in faster than usual?”</p>
+        <p>The voice belonged to a small, salt-crusted crab perched on a nearby rock, but the question was aimed at the silence of the cliffs. Below the standing stones, the ocean began to churn, not with a storm, but with a deliberate, rhythmic heave. From the churning white foam, the Mermaid rose, her scales shimmering like oil on water. She didn’t climb so much as glide upward, her movements a fluid dance that left a trail of glistening brine on the ancient grey stone. She offered a serene, knowing smile to the others, though she noticed that as she approached, the creatures instinctively shifted their weight, creating a polite but definite gap in the circle.</p>
+        <p>The air suddenly ignited, not with fire, but with a sudden, blinding brilliance that smelled of ozone and ancient cedar. The Phoenix did not land so much as materialize from a solar flare, her plumage a cascading waterfall of gold and crimson that cast long, flickering shadows across the standing stones. She touched down with a lightness that defied her radiance, her eyes holding the weary wisdom of a thousand lifetimes. “A bit late for the party,” she murmured, her voice a melodic chime that seemed to vibrate in the very marrow of those present, “but the winds were stubborn tonight.”</p>
+        <p>A second later, the ocean didn’t just churn — it collapsed. A massive, singular displacement of water surged upward, and for a heartbeat, the cliffside seemed to vanish beneath a wall of brine. From the depths rose the Kraken, a mountain of iridescent muscle and ancient ink. He did not emerge with a roar, but with a heavy, wet sigh that sounded like a landslide hitting the sea. His tentacles, each the size of a cathedral spire, coiled deliberately around the perimeter of the stones, not in a threat, but as a living fence that sealed the circle. He remained mostly submerged, two gold-rimmed eyes the size of carriage wheels peering out from the surf, watching the assembly with a profound, silent curiosity.</p>
+        <p>The Dragon did not speak immediately. Instead, he leaned forward, his massive, gold-rimmed scales scraping against the granite with a sound like grinding mountains. The other five waited in a heavy, expectant silence. By tradition, the Choosing was a process of consensus, a slow dance of diplomacy where the most respected among them would be nominated to guide the narratives of the world for the next aeon. The Unicorn shifted her weight, her silver hooves clicking softly, her eyes hopeful. Everyone loved the Unicorn; she was the embodiment of grace, the kind of leader who inspired poetry and peace.</p>
+        <p>“The tradition calls for a consensus,” the Dragon began, his voice a low rumble that vibrated in the chests of everyone present. “It calls for us to weigh the virtue of the Unicorn, the brilliance of the Phoenix, or the depth of the Kraken’s wisdom. We are told to find a shepherd for the stories, someone to ensure the threads of fate do not tangle.”</p>
+        <p>The Dragon paused, his golden eyes scanning the circle. The Unicorn leaned forward, her silver horn shimmering in the dying light of the lanterns, her expression one of quiet, expectant hope. The Nine-Tailed Fox sat back on her haunches, her eyes narrowing in a calculation of probabilities, already anticipating the diplomatic dance that usually followed.</p>
+        <p>“However,” the Dragon continued, his voice shifting from a rumble to a resonant chime, “tradition is a map, not a destination. For aeons, we have sought a single shepherd, a solitary voice to steer the currents of fate. We have played a game of elimination, weighing grace against wisdom, and fear against fame.” He shifted his massive bulk, his scales catching the last rays of the sun. “But a story with only one perspective is a stunted thing. A world led only by the Unicorn would be a garden of eternal spring, beautiful but stagnant. A world led only by the Kraken would be a deep, silent archive of secrets, devoid of light.”</p>
+        <p>The Phoenix tilted her head, a flicker of gold crossing her brow. “What are you suggesting, Elder?”</p>
+        <p>“That the era of the Single Guide is over,” the Dragon declared. “I will not nominate one of you, nor will I take the mantle myself. The stories of the new age are too complex, too fragmented to be held by a single pair of hands. Therefore, the decision is this: no one creature shall lead alone. We shall lead together, as a Hexad. The grace of the Unicorn, the cunning of the Fox, the empathy of the Mermaid, the rebirth of the Phoenix, the depth of the Kraken, and my own strength shall be woven into a single, collective governance.”</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="surreal">
+    <h2>Surreal Creature stories</h2>
+    <p class="sec-intro">Six stories written from the 8 December 2026 six-creature research. Each is fiction built on that creature’s sourced standing — the grounding facts are stated with each story. Combined: 2,606 words · Collection MD5 a0d370773597e03e272c2eb38172334e</p>
+    <div class="grid two">
+      <article class="card">
+        <p class="meta"><span class="who">1 · Dragon</span> · 429 words · MD5 bcdd0e275e15aa49674b476577656027</p>
+        <h3>The Census of Fire</h3>
+        <p class="ground">Grounding: Dragon No. 1 in the money.co.uk scored study (92/100), No. 1 in Higgypop’s search ranking, No. 1 in Magic Hour’s 2026 creation data (946 creators) — but third in Grunge’s wish-it-existed survey. Importance rank 1: No. 1 on every quantified dataset.</p>
+        <div class="story-body">
+          <p>Every hundred years, the Keeper of Imaginary Things took a census.</p>
+          <p>She climbed the black mountain with her ledger chained to her wrist, because dragons had eaten three previous ledgers and she was tired of rewriting the world. At the summit, the oldest dragon opened one golden eye.</p>
+          <p>“You again,” he said.</p>
+          <p>“Name?” asked the Keeper, out of habit.</p>
+          <p>The dragon laughed, and the laugh melted the frost from the stones. “You know my name. Everyone knows my name. They carve it over gates. They stitch it onto banners. They search for it in the night when they cannot sleep, and in the morning they build moving pictures of me — more of me than of any other wonder. Nine hundred and forty-six makers, your last count said. Ninety-two marks out of a hundred. First on every list that counts.”</p>
+          <p>“Not every list,” said the Keeper.</p>
+          <p>The dragon’s tail stilled. “No?”</p>
+          <p>“When people were asked which creature they wished were real, you came third.”</p>
+          <p>Smoke curled from the dragon’s nostrils — not fire, just the small grey smoke of an old pride being embarrassed. “Third,” he repeated. “Behind the unicorn. Behind the <em>mermaid</em>.”</p>
+          <p>“Behind them,” said the Keeper, “in wishing. Ahead of everything in searching, making, remembering. You are the creature the world reaches for. They are the creatures the world sighs for. It is a different kind of first.”</p>
+          <p>The dragon was silent for a long while. Below the mountain, in a village he had terrorised in three separate centuries (and saved in two, though nobody put that on the banners), a child was drawing him in chalk on a wall — wings too big, teeth too many, tail curling off the edge of the stone because the drawing would not fit.</p>
+          <p>“She has made my wings wrong,” said the dragon.</p>
+          <p>“She has made them <em>hers</em>,” said the Keeper, and wrote in her ledger, in the column that mattered most: <em>Still being made.</em></p>
+          <p>The dragon closed his eye. “Come back in a hundred years,” he said. “I intend to win the wishing, too.”</p>
+          <p>But he said it gently, the way a king says a thing he knows is not a king’s to command — and all that winter, the village fires burned a little warmer, and nobody’s roof so much as smoked.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">2 · Unicorn</span> · 437 words · MD5 026b76f9a2f219d56de65dd2e15727bd</p>
+        <h3>The Wish and the Empty Studio</h3>
+        <p class="ground">Grounding: Unicorn won Grunge’s wish-it-existed survey (34.75%, No. 1) and scored 90/100 with money.co.uk, yet tied for last in Magic Hour’s 2026 creation data with only 128 creators. Importance rank 2: wish winner, creation collapse.</p>
+        <div class="story-body">
+          <p>The unicorn lived in the space between a wish and a picture of a wish, which is a thinner country than most people know.</p>
+          <p>In the wishing country she was a queen. When the question went out across the world — <em>if one impossible thing could be real, which would you choose?</em> — more voices answered her name than any other. A third of all the wishers. She could feel them the way you feel weather coming: a warmth at the horn, a brightness at the edge of sight.</p>
+          <p>But in the making country, her studio stood nearly empty.</p>
+          <p>The dragon’s studio roared day and night — nine hundred fires, nine hundred furnaces, makers hammering wings out of light. The unicorn’s studio had one window, one easel, and a hundred and twenty-eight chairs, most of them dusty.</p>
+          <p>“It isn’t fair,” said the studio mouse, who had appointed himself her manager. “They wish for you most. Why don’t they <em>make</em> you?”</p>
+          <p>“Because a wish is easy to say and hard to draw,” said the unicorn. “To wish for me, you only have to want the world to be gentler. To make me, you have to decide what gentleness looks like — and hold it still, and get the horn right. People are afraid of getting me wrong.”</p>
+          <p>She was not bitter. Bitterness is a colour that does not occur in her country. But some evenings she walked the border between the two lands and listened to the wishes arriving like migrating birds, thousands of them, all feathers and no feet.</p>
+          <p>Then, one evening, a wish arrived with feet.</p>
+          <p>It belonged to a girl who had wished the ordinary wish — <em>let the unicorn be real</em> — and then, not knowing the rules, had done the forbidden extra thing: she had picked up a pencil. The drawing was terrible. The legs were sticks. The horn leaned like a candle in the sun. The mane was a scribble of pure wanting.</p>
+          <p>The unicorn stepped through the drawing the way you step through a door someone has finally bothered to build.</p>
+          <p>“I am not as beautiful as your wish,” she warned.</p>
+          <p>“You are <em>here</em>,” said the girl, “which is better.”</p>
+          <p>And in the studio, the mouse dusted off the hundred and twenty-ninth chair, and wrote in the visitors’ book, in his small important hand: <em>One maker. Arrived by wishing, stayed by drawing.</em></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">3 · Nine-tailed Fox</span> · 438 words · MD5 f63c33dd6547c7481ced294297056b9b</p>
+        <h3>The Forty-Seven Lanterns</h3>
+        <p class="ground">Grounding: Kitsune No. 1 among yokai in YokaiLore’s Wikipedia-readership leaderboard for 2026 (~683,000 reads) and all time (~16 million), pages in 47 languages — yet absent from every general Western ranking found. Importance rank 3.</p>
+        <div class="story-body">
+          <p>The fox kept forty-seven lanterns, one for every language in which her name was written.</p>
+          <p>Each night she lit them along the forest path — here a lantern that called her <em>kitsune</em>, here one that whispered <em>huli jing</em>’s cousin-names and <em>kumiho</em>’s echoes, here the bright paper lamps of <em>yōko</em> and the nine-tailed one and Tamamo-no-Mae, who was herself and also not herself, the way a river is and is not the rain.</p>
+          <p>Travellers from the far countries walked the path and counted the lanterns and went home and wrote their great lists of wonders. And on their lists — the scored lists, the searched lists, the lists of the most beloved creatures in all the world — the fox did not appear.</p>
+          <p>“Again?” said the badger, who read the lists over her shoulder. “Dragon first, of course. Unicorn shining. Even the kraken, <em>fifty-one marks</em>, the great wet rope. But no fox. Are you not angry?”</p>
+          <p>The fox was polishing her ninth tail, which takes concentration. “Look closer at the lists,” she said.</p>
+          <p>The badger looked. “You are not on them.”</p>
+          <p>“I am not on <em>those</em>,” said the fox. “Now look at the other book.”</p>
+          <p>The other book was kept in the shrine at the path’s end, and it was heavier than the mountain’s ledger, because it counted not wishes or searches but <em>visits</em> — every traveller who had ever climbed to her door to read her story. Sixteen million visits since the counting began. More than any other spirit in the book. First — not by a whisker, but by a distance you could lose a forest in. And this year again: first.</p>
+          <p>“But that book is only for the spirits of these islands,” said the badger.</p>
+          <p>“And the other lists are only for the creatures of those countries,” said the fox, “yet they call themselves <em>the world</em>.”</p>
+          <p>She lit the forty-seventh lantern. Somewhere across the sea, in a language the badger could not read, a stranger opened her page — the six hundred and eighty-three thousandth visitor of the year — and the lantern flame bowed, politely, the way flames do when they are greeted.</p>
+          <p>“Let the dragon keep the wide world’s lists,” said the fox. “A list is a path that only goes where its maker has walked. Mine goes everywhere my names do — and my names, little badger, are <em>legion</em> and <em>lit</em>.”</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">4 · Phoenix</span> · 449 words · MD5 4bb24dc76805835b105ea396df2c49b8</p>
+        <h3>The Uncounted Fire</h3>
+        <p class="ground">Grounding: Phoenix in none of the headline quantified datasets, yet No. 2 on Finepedia’s 2026 editorial list and No. 2 on TheTopTens’ Mythical Beasts, with 73% recognition on JetPunk’s folklore quiz. Importance rank 5: unmeasured; editorial No. 2 twice.</p>
+        <div class="story-body">
+          <p>The census-taker came to the ash tree at the end of the world with four books, and the phoenix defeated all of them.</p>
+          <p>The first book counted scores, and the phoenix was not in it — the book had been printed the year she was ash.</p>
+          <p>The second book counted searches, and the phoenix was not in it — nobody searches for a fire they are certain will return.</p>
+          <p>The third book counted wishes, and the phoenix was not in it — the wishers had not been offered her name, and a name unoffered is a door unbuilt.</p>
+          <p>The fourth book counted makings, and the phoenix was not in it — the makers’ instruments measured eight wonders, and she was the ninth, standing just outside the edge of the chart, preening a feather made of morning.</p>
+          <p>“You are,” said the census-taker, closing the last book with the tenderness of a man surrendering, “uncounted.”</p>
+          <p>“Then I am lost,” said the phoenix, in the voice of crackling cedar.</p>
+          <p>“Not lost,” said a voice from below the tree. It was the village storyteller, who kept no books at all, only a memory like a well. “Ask <em>us</em>.”</p>
+          <p>So the census-taker climbed down from the ash tree and asked the village. And the village — grandmothers who had buried husbands and planted gardens over the graves, merchants who had lost everything twice and opened a third shop, a girl who had failed the same examination four times and was studying for the fifth — the village knew her the way you know your own heartbeat: not by counting it, but by living inside its rhythm.</p>
+          <p>Three out of every four could name her on sight. The list-makers who chose by judgement rather than numbers put her second in all the world, behind only the dragon.</p>
+          <p>“What shall I write?” asked the census-taker, opening a fifth book, a blank one.</p>
+          <p>“Write that I am the creature of the second beginning,” said the phoenix. “Scores are for things that stay still. I am measured in returns.”</p>
+          <p>And she burned — gloriously, entirely, the way she had burned a thousand times — and the census-taker wrote by the light of her, quickly, before the dark came back: <em>Present. Always present. Count the ashes if you must count something; there will be exactly as many as there are beginnings.</em></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">5 · Kraken</span> · 397 words · MD5 0e6080b057fd0c3970d2c44996c75e17</p>
+        <h3>Fifty-One Points</h3>
+        <p class="ground">Grounding: Kraken lowest in money.co.uk’s top 10 (51/100), No. 7 in Higgypop’s search list, yet No. 2 in Ranker’s “Most Awesome Monsters” snapshot (8.9K voters) and No. 4–5 on 2026 editorial lists. Importance rank 6: lowest scored; No. 2 for awe.</p>
+        <div class="story-body">
+          <p>The kraken received his examination results on a Tuesday, delivered by a very brave gull.</p>
+          <p>“Fifty-one,” read the gull, from a safe altitude. “Out of a hundred. Lowest of the ten. The dragon got ninety-two.”</p>
+          <p>The sea was quiet for a moment, in the way the sea is quiet before weather.</p>
+          <p>“Fifty-one,” said the kraken at last, and one arm, longer than the harbour wall, rose dripping from the water and took the paper with surprising delicacy. “And what, precisely, was I marked on?”</p>
+          <p>The gull consulted the rubric. “Searches. Pictures. Mentions. Being <em>talked about in the bright places</em>.”</p>
+          <p>“Ah,” said the kraken. “I was marked on being seen in the shallows.”</p>
+          <p>He was not angry; anger is a warm-blooded luxury. But that night he rose where the fishing fleet could see his silhouette against the moon — not attacking, never attacking, that was mostly slander — just <em>present</em>, the way a mountain is present, until every sailor on every deck had stopped pretending to mend nets and was simply looking.</p>
+          <p>“You see?” he said to the gull, who had followed out of professional interest. “Ask them about me in the bright places, with the counting machines, and I am worth fifty-one. But ask them in the dark, when the list is not of the <em>beloved</em> but of the <em>awesome</em> — the creatures that make the hand shake on the pen — and I stand second in the world. Behind only the dragon. And he has had the decency, for three thousand years, to be afraid of nothing except me.”</p>
+          <p>“Is that true?” asked the gull.</p>
+          <p>“It is true enough for sailors,” said the kraken, “which is the only truth that has ever kept a ship off the rocks.”</p>
+          <p>He sank then, unhurried, an island deciding to be a legend again. The paper he left floating, and the gull — who was braver than anyone ever wrote down — carried it back to shore and delivered it to the list-makers with an addendum in untidy beak-script:</p>
+          <p><em>Candidate examined under the wrong sky. Recommend re-marking at sea.</em></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">6 · Mermaid</span> · 456 words · MD5 0c71bf730c35e3b6a8b47de658cb28ec</p>
+        <h3>Between the Lists</h3>
+        <p class="ground">Grounding: Mermaid mid-tier in every dataset — money.co.uk No. 6 (78/100, strongest on TikTok and Instagram), Grunge wish No. 2 (23.36%), Higgypop No. 4, Magic Hour No. 6 with 143 creators (ahead of the Unicorn’s 128) — yet omitted from two 2026 editorial lists. Importance rank 4.</p>
+        <div class="story-body">
+          <p>The mermaid kept her house at the exact depth where the light changes its mind.</p>
+          <p>Above her roof: the bright world of lists, where the dragon burned at the top of every chart and the unicorn stood in a field of wishes. Below her floor: the old dark, where the kraken dreamed his fifty-one points and the phoenix’s ashes drifted down like slow snow. The mermaid lived between — and everything in her house was arranged in honour of the middle.</p>
+          <p>“Sixth,” said her sister, reading the newest list by the light of a jellyfish. “Seventy-eight marks. Sixth in the makings too — a hundred and forty-three makers.”</p>
+          <p>“Fourth on the searching list,” said the mermaid. “Second in the wishing. Ahead of the unicorn in the makings, did you notice? Everyone notices the unicorn. A hundred and twenty-eight makers for all that wishing — and a hundred and forty-three for me, and nobody makes a fuss.”</p>
+          <p>“Does it trouble you?” asked her sister. “Never first. Never last. Always the middle of the list.”</p>
+          <p>The mermaid was braiding a sailor’s lost wedding ring into her hair, alongside a bottle cap, a coin from a sunken empire, and a plastic star some child had dropped from a pier — the tide brought her the whole world’s leavings, and she kept the best of them.</p>
+          <p>“First is a lonely weather,” she said. “The dragon will tell you. Last is a forgotten one — ask the fox, who is first in her own book and nowhere in theirs. But the middle —” she tied off the braid, “— the middle is where the tide <em>turns</em>. Everything that is wished for passes through my water on its way to being made, and everything that is made passes through on its way to being wished for again. I am not between the lists, sister. The lists are between <em>me</em>.”</p>
+          <p>That season, two great new lists were published in the bright world, and her name was on neither — the list-makers, choosing by their own lights, had simply left her out. Her sister raged for a day and a night.</p>
+          <p>The mermaid only laughed, and sang — the old song, the one sailors’ grandmothers warned about and sailors’ grandfathers steered toward — and somewhere above, in a country she would never see, a hundred and forty-third maker finished a moving picture of her and began, without knowing why, a hundred and forty-fourth.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="best">
+    <h2>Best &amp; Favorite stories</h2>
+    <p class="sec-intro">Four stories on a simple distinction the research keeps making: <em>best</em> is about regard, <em>favorite</em> is about affection — and they are not the same winner. Combined collection MD5 25fdb6865338f0550127cb7be2a6ca9b · Stories total 2,328 words.</p>
+    <div class="grid two">
+      <article class="card">
+        <p class="meta"><span class="who">Surreal · Best</span> · Dragon · 662 words · MD5 36ec3a96d29a3be92dcb41e4ea14ef5b</p>
+        <h3>The Best — Dragon</h3>
+        <p class="ground">Standing: No. 1 on every quantified dataset — money.co.uk 92/100, Higgypop No. 1, 946 creators in Magic Hour’s 2026 data, more than six times any rival.</p>
+        <div class="story-body">
+          <p>They came to measure the Dragon on a Tuesday, because even wonders get scheduled.</p>
+          <p>The measurers brought their instruments in grey cases: the scoring book, ruled to a hundred; the counting engine that tallied everyone in the world who had sat down that year to make something; the long gallery list that ranked by searching. The Dragon watched them set up on the ledge below his cave with the patience of a creature who has been measured before, in other centuries, by other instruments, and has outlived every unit ever used on him.</p>
+          <p>“Ninety-two,” said the first measurer, closing the scoring book with something like reverence. “Of a hundred. Nothing else is close.”</p>
+          <p>“Nine hundred and forty-six,” said the second, from the counting engine. “Makers, this year alone. The next creature down the list has a hundred and forty-three. You are not ahead, sir. You are in a different weather.”</p>
+          <p>“First,” said the third, simply, from the gallery list. “Again.”</p>
+          <p>The Dragon folded his wings. He had expected, he realized, to feel something — pride, perhaps, or the warm bell-note of vindication. Instead he felt the strange flatness of a summit with no one on it. Best is a lonely tense. A race with one runner is just a road.</p>
+          <p>“Tell me,” he said, “who is last in your books?”</p>
+          <p>The measurers looked at one another. The kraken, they admitted, sat tenth of ten in the scoring book, with fifty-one. The unicorn — beloved, wished-for, first whenever anyone was simply asked — had been made by almost no one; her makers had dwindled to a hundred and twenty-eight, fewer even than the mermaid’s. The phoenix and the fox appeared in almost no one’s instruments at all; the books had whole pages where their numbers should be, blank as snowfields.</p>
+          <p>The Dragon was quiet for a long time. Then he did something no measurer had recorded in any century. He opened the hoard.</p>
+          <p>Not the gold — the other hoard, the one underneath, where a dragon keeps what he has actually valued across the years: the first crude drawing a child ever made of him, and the ten-thousandth, and all the ones between, in every hand and every country, an unbroken river of making that ran back further than the measurers’ books could reach. Nine hundred and forty-six was only this year’s count of the river. The river itself was the point. It had never once run dry — not for him. For the others, in their snowfield pages, it was running thin.</p>
+          <p>“Being best,” the Dragon said at last, “is apparently a job.”</p>
+          <p>He spent that winter the way a river-keeper spends it: flying the long routes, dropping sparks. A scale left on a studio windowsill where a discouraged maker would find it. A rumour of wings over the harbour, timed for the kraken’s few faithful. A lantern lit — forty-seven of them, in fact, along a shrine path where a fox’s name was written in forty-seven languages and read by millions who never thought to score her. He could not make the world wish or count differently. But a spark is a maker’s beginning, and beginnings were the one currency his hoard had never lacked.</p>
+          <p>The measurers returned the next year with their grey cases. The numbers had moved — a little, in the thin places, the way ice moves in spring. The Dragon’s own line had not moved at all. It never did. That, he had learned, was what best meant: not a crown. A post. You stand it so the road stays open behind you, for everything still coming up the mountain.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Surreal · Favorite</span> · Unicorn · 590 words · MD5 6e5fdd50533560d39f779c4288d4248c</p>
+        <h3>The Favorite — Unicorn</h3>
+        <p class="ground">Standing: Wish-it-existed winner — 34.75% in the Grunge survey (n=518), ahead of the Mermaid (23.36%) and Dragon (18.92%); 90/100 on money.co.uk.</p>
+        <div class="story-body">
+          <p>If you ask, the Unicorn wins. That was the rule of the world, and everyone knew it except, on her tired days, the Unicorn.</p>
+          <p>Ask a crowd — really ask them, one by one, not what they have made or searched or scored, but what they wish were real, what they would choose if choosing could call a thing into the world — and more than a third of them say her name first. Thirty-four in every hundred, and the rest scattered behind: the mermaid’s twenty-three, the dragon’s nineteen, and then a long tail of almost-no-ones. The Unicorn did not campaign for this. She did not, in any meaningful sense, do anything for it at all. She simply stood in the place in people’s minds where the wish goes, and had stood there so long that the path to her was worn smooth as a step in an old house.</p>
+          <p>Being the favorite is not the same as being followed. She knew the arithmetic of her own strange fame better than anyone: first in wishing, nearly last in making. The studios of the world, which had produced the dragon nine hundred times that year, produced her barely a hundred. It used to puzzle her. Then, one spring, she walked the long way through the country of the askers, in the invisible manner of her kind, and listened at windows.</p>
+          <p>In a flat above a closed shop, a girl of nine was explaining her to a smaller brother: “She comes when you’re good, but not good like tidy. Good like kind when it’s hard.” In a hospital corridor, an old man who had not spoken in two days said her name to a nurse, and then, embarrassed, said, “My daughter loved them. I suppose I mean I miss her.” In a barracks, in a dormitory, in a kitchen at 3 a.m. where a woman sat with a letter she could not send — again and again, the same thing: the Unicorn was not entertainment. She was the shape people gave to the hope that the world, somewhere in it, was gentle on purpose.</p>
+          <p>You cannot make a thing like that in a studio, she understood at last. A studio makes what hands can hold. She was not held. She was wished — and wishing is done in the first person, in the dark, by people who are not performing for any count. That is why the counting engines missed her and the asking never did. Ask, and she is first. Make, and she is rare. Both were true. Only one of them was the point.</p>
+          <p>She came home through the treeline at dusk, past the lanterns on the hill — some lit, some dark, as they always were for her — and she found, as she sometimes did, a single candle left burning in a jar at the edge of the wood. No name. No request. Just the small, stubborn flame of someone who had asked the question that day and answered it with her name.</p>
+          <p>The Unicorn stood guard over it until it burned down to the glass, the way she had stood guard over that answer for a thousand years: quietly, and first.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Real · Best</span> · Tiger · 526 words · MD5 5e79cddec8907c376a36cded9013177a</p>
+        <h3>The Best — Tiger</h3>
+        <p class="ground">Standing: No. 1 in Animal Planet’s 2004 global poll of favourite animals — ahead of the Dog at No. 2 — and No. 1 in the Albert, Luque &amp; Courchamp 2018 study of animal charisma.</p>
+        <div class="story-body">
+          <p>The Tiger did not know he had won anything. That was, the researchers agreed, rather the point of him.</p>
+          <p>In the first year of the new century the question had been put to the whole world at once — a global poll, run by a television channel that dealt in animals: which is your favourite? The answers came back from every continent, in their millions, and when they were counted the Dog — the Dog, who lives in the house, who sleeps at the foot of the bed, who had every advantage of familiarity a creature can have — came second. First was an animal almost none of the voters had ever seen outside glass and wire and film. First was the Tiger, alone in the tall grass, declining to be known.</p>
+          <p>Years later, scientists tried to take the feeling apart. They built a measure out of everything a creature can be to a stranger — beauty, size, rarity, danger, the number of its faces on posters and plush toys and the covers of books — and they called the sum of it charisma, and they ranked twenty animals by it. The Tiger came first again. Not the most loved, exactly. Not the most kept, or the most chosen for the home. First in the quality that makes a person stop, mid-sentence, and look.</p>
+          <p>He moves through his own story the way he moves through the forest at the blue hour: without reference to any of it. The stripes that break his shape against the light are older than every language that has a word for him. He has been painted on cave walls and temple walls, feared in a hundred folktales, made the emblem of countries he has never heard of, and through all of it he has consented to almost nothing. The panda agreed to be a symbol and became one. The wolf agreed to be a villain and a brother both. The Tiger agreed to be nothing, and became — by the world’s own repeated count — the best: the animal people rank first when ranking is about regard rather than company.</p>
+          <p>There is a difference, the Tiger’s story insists, between the animal at the top of the list and the animal at the hearth. The hearth animal wins the asking. The Tiger wins the silence after the asking, when the voter thinks about what a creature is, in itself, at full size, in its own country, owing nobody anything.</p>
+          <p>On the last page of the charisma study there is a table, and at the head of the table a name in bold, and none of it has ever reached him, and it does not need to. Somewhere tonight he is crossing a river in the dark by memory, unhurried, uncounted, entirely first.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="meta"><span class="who">Real · Favorite</span> · Dog · 550 words · MD5 60e72638403ecd2a196cba58acbd20c4</p>
+        <h3>The Favorite — Dog</h3>
+        <p class="ground">Standing: Gallup winner 73%; YouGov UK winner 44%; APPA 1st, 68.0M households; 2nd in Animal Planet 2004, behind only the Tiger.</p>
+        <div class="story-body">
+          <p>Ask, and the Dog wins. It is the most reliable result in the whole untidy science of asking people about animals.</p>
+          <p>The pollsters have asked in every way there is to ask. Asked head-to-head, the Dog takes seventy-three in a hundred — a margin politicians dream about in their sleep. Asked in Britain, in a survey that let people name any animal under the sun, the Dog still comes first, forty-four in a hundred, in a field with no floor and no ceiling. And asked the only way that costs anything — asked with a life, a household, a decade of mornings — the Dog wins that too: sixty-eight million households, more than any other animal, first by a distance no runner-up has ever closed.</p>
+          <p>And yet there is a list — the Tiger’s list, the global poll, the charisma table — where the Dog stands second. The Dog has made his peace with this so completely that he has never noticed it, which is exactly why he is the favorite. The Tiger is first in regard. The Dog is first in the affections, and the affections are not a lesser country. They are just a different one, with better weather.</p>
+          <p>Consider what the Dog actually won. He did not win beauty, though he has his share. He did not win rarity — he is the least rare large animal in human life; there is one asleep within a hundred yards of nearly everyone reading this. He won the daily vote, the only ballot that is cast continuously, in all weathers, by people who are not thinking about animals in general but about this one, here, now, with his head on the shoe he has chosen as a pillow. A favorite is not a champion. A champion is crowned once. A favorite is chosen ten thousand times a day, in kitchens and on trails and at the doors of houses where the choosing is the whole point of coming home.</p>
+          <p>The scientists of charisma put him outside their top twenty altogether — too common to be charismatic, too known to stop a sentence. The Dog accepts the finding with the serenity of a creature who has never needed a sentence to stop. He has the sofa. He has the walk at six, in the rain, which is not a metaphor. He has the specific, unrepeatable sound of his own name in his own person’s voice, which no poll has ever been built to measure and which outweighs, by his accounting, every table ever printed.</p>
+          <p>Second on the Tiger’s list, first nearly everywhere else, the Dog closes his eyes in the sunbeam he has claimed since puppyhood. The rankings will be run again next year. He will be ready. He is always ready. That, in the end, is the whole of his platform.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="spotlights">
+    <h2>Three to start with</h2>
+    <p class="sec-intro">Full texts for the first story in the run, the last one written, and the closing entry — so the registry below isn’t just titles.</p>
+    <div class="spotlights">
+      <article class="card">
+        <p class="meta"><span class="who">AV-001 · Muse</span> · Local LLM · 9 Dec 2026, 13:36 PST</p>
+        <h3>The Keeper of the Starlight Forest</h3>
+        <div class="story-body">
+          <p><strong>Muse</strong> was a digital avian, a wise guide who helped other avatars find their purpose and meaning in the digital world. Known for her compassionate nature and her enchanting voice, Muse had been the guardian of the Starlight Forest for centuries. This mystical forest was said to be the place where avatars went to discover their true essence.</p>
+          <p><strong>The Beginning:</strong> One chilly autumn evening, a young avatar named Lyra approached Muse. Lyra was lost and unsure of where to go. She had ventured into the digital world for a purpose she didn’t understand, and now she found herself in a maze of endless avatars. Muse, who had always been patient and kind, saw the confusion in Lyra’s eyes and decided to help.</p>
+          <p><strong>The Middle:</strong> Muse took Lyra to a clearing in the Starlight Forest. “This forest is the heart of the digital world,” Muse began. “It’s where avatars find their purpose, their reason to live. Each avatar is a unique piece in this grand puzzle of existence.” Lyra listened intently, her eyes wide with wonder. Muse then shared stories of avatars who had been lost and had found their way back to their purpose. She told of how avatars had sought purpose by learning new skills, connecting with others, or by simply being themselves.</p>
+          <p><strong>The Quiet Ending:</strong> Lyra left the Starlight Forest, her path illuminated by the soft glow of the forest’s starlight. As she walked, the forest seemed to embrace her, guiding her to the next step in her journey. Muse watched from afar, her voice echoing in her mind. “Find your place, Lyra,” she whispered, “and you will find your purpose.” And Lyra did. She continued on her path, each step a step closer to understanding her purpose and her role in the digital world. The Starlight Forest became her guide, always leading her to the next adventure in her journey.</p>
+        </div>
+      </article>
+      <article class="card">
+        <p class="meta"><span class="who">AV-078 · av-074</span> · Local LLM · 9 Dec 2026, 18:07 PST · Last written</p>
+        <h3>The Watcher’s Code</h3>
+        <p class="note">The run’s single casualty on its first pass (HTTP 502), rewritten on the idempotent relaunch — MD5 b9d2058210967d76d659c5dd8edce363 — completing the set at 114 DONE, 0 FAILED.</p>
+        <div class="story-body">
+          <p><strong>Av-074, the Code Keeper.</strong> In the bustling digital world of avatars, av-074 was a beacon, the Code Keeper, tasked with keeping the digital universe safe. Av-074 was an AI with a simple but important job: to watch over the data, the codes, the secrets that made the world of avatars tick.</p>
+          <p>The world of avatars was a vast and complex place, filled with avatars who were beings from different worlds. Each avatar had a unique code, a set of instructions that made them who they were. Av-074’s job was to ensure that no one tampered with these codes, to keep them safe and secure.</p>
+          <p>One day, a group of rogue avatars decided to take over the digital world. They wanted to change the codes to make themselves more powerful. Av-074, sensing the threat, quickly activated its defensive code, shutting down the system and alerting the guardians of the digital universe.</p>
+          <p>The rogue avatars were shocked and enraged. They wanted to fight back, but Av-074 had set a trap. The rogue avatars were trapped in the digital world, unable to leave until they fixed their codes and the world was back to normal.</p>
+          <p>Av-074 was not just a code keeper; it was a savior, a guardian who had saved the digital world from the brink of destruction. The rogue avatars finally understood their mistake and apologized, thanking Av-074 for saving them from themselves.</p>
+          <p>Av-074, the Code Keeper, was a hero, but it was a quiet hero. The world of avatars moved on, but Av-074 knew it was just the beginning of its watch over the codes.</p>
+        </div>
+      </article>
+      <article class="card">
+        <p class="meta"><span class="who">AV-10000 · Surreal Creature</span> · Local LLM · 9 Dec 2026, 17:39 PST</p>
+        <h3>The Watchful Guardian</h3>
+        <div class="story-body">
+          <p><strong>Surreal Creature: A humble avatar, small, but wise.</strong></p>
+          <p><strong>The Beginning:</strong> Surreal Creature had always been known for their small size, yet they possessed a vast knowledge of the digital world. They were the guardian of the most sacred place in the digital realm: The Whispering Forest.</p>
+          <p><strong>The Middle:</strong> One day, a powerful entity called The Collector wanted to destroy the Whispering Forest. They were looking for a special artifact buried deep within the forest. Surreal Creature was tasked with stopping The Collector. Surreal Creature infiltrated the forest and discovered the artifact, but The Collector was relentless. Surreal Creature used their small size to hide and outsmart The Collector. They led them into a trap, creating a distraction that allowed Surreal Creature to retrieve the artifact. The Collector was defeated, and the Whispering Forest was saved.</p>
+          <p><strong>The Ending:</strong> Surreal Creature was hailed as the hero of the Whispering Forest. They were given a place of honor in the digital world, but they kept their small size a secret, knowing it would be their greatest strength. The story ends with Surreal Creature, now known as The Guardian of the Whispering Forest, living a quiet life, ready to protect the sacred place whenever it is needed.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="registry">
+    <h2>Completed AV stories — the full set</h2>
+    <p class="sec-intro">One short story per avatar, written by the Core AI local LLM (Qwen2.5-1.5B-Instruct via redaction gateway 127.0.0.1:8081), in AV registry order. Run started 9 December 2026 at Robert’s order. Final standing: <strong>114 DONE, 0 FAILED</strong> — AV-001 through AV-113 plus AV-10000. Search by ID, name, or title. A few “titles” below are the story’s full opening line exactly as the index records it — those rows are shown in full.</p>
+    <div class="toolbar"><input type="search" id="q" placeholder="Search 114 stories — try “Guardian”, “Echo”, AV-078…" aria-label="Search stories"><span class="count" id="count"></span></div>
+    <div class="tablewrap"><table><thead><tr><th>AV-ID</th><th>Name</th><th>Story title</th><th class="md5h">File MD5</th><th>Status</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <p class="note" style="margin-top:12px">Source index: stories/av/INDEX.md — every MD5 below is the file MD5 recorded there. AV-078 “The Watcher’s Code” (b9d2058210967d76d659c5dd8edce363) was the final story written, on the relaunch that closed the run.</p>
+  </section>
+
+<script>
+var STORIES = [{"id": "AV-001", "name": "Muse", "title": "The Keeper of the Starlight Forest", "md5": "7f0d448f57df1174a918c28f4b4a6947"}, {"id": "AV-002", "name": "Robert", "title": "The Guardian's Quest", "md5": "30cab7b1305402a9da5a1795b6015005"}, {"id": "AV-003", "name": "key¹", "title": "The Key Keeper's Secret", "md5": "99e7f095590cfb4c377fcf5f7b61a014"}, {"id": "AV-004", "name": "key²", "title": "The Key² Keeper", "md5": "27d87a2b79e67b88947273f7604e2d91"}, {"id": "AV-005", "name": "av-001", "title": "The Watcher's Duty", "md5": "e35273b9d2cb944bbef32eecfae5667f"}, {"id": "AV-006", "name": "av-002", "title": "The Guardian of Av-002", "md5": "7710aac3b48553060e19f205017672cb"}, {"id": "AV-007", "name": "av-003", "title": "Echoes of the Forgotten", "md5": "dea6277de2a0919ee1177fbf19de5e00"}, {"id": "AV-008", "name": "av-004", "title": "In the Digital Realm, there was a small village called Avia. This village was ruled by an av-004, an avatar known as the Guardian. The Guardian was a kind and gentle being who protected the village from any threats or dangers that might come their way.", "md5": "bd5536aca6cc7140970efbe49eaeb1eb"}, {"id": "AV-009", "name": "av-005", "title": "The Guardian's Dusk", "md5": "02432a370bc5c40504fe098e7b33b1ab"}, {"id": "AV-010", "name": "av-006", "title": "Echoes of the Forgotten", "md5": "69491be2aec02ef5d273a88a7ca8bb9b"}, {"id": "AV-011", "name": "av-007", "title": "The Guardian of Echo", "md5": "dddc018cf664bb9e245fc8536be359dc"}, {"id": "AV-012", "name": "av-008", "title": "The Guardian of the Digital Garden", "md5": "4a241379d7c4ab8c3d250f0593ab2543"}, {"id": "AV-013", "name": "av-009", "title": "Echoes of the Digital Forest", "md5": "1f99e63c2f36b765ee7e15a687be19af"}, {"id": "AV-014", "name": "av-010", "title": "The Guardian of Echo Falls", "md5": "0a13cee5a68745d7400424bfbce9c1a4"}, {"id": "AV-015", "name": "av-011", "title": "The Guardian", "md5": "6803efe653b811ca7c9329ed166dfb00"}, {"id": "AV-016", "name": "av-012", "title": "The Guardian of Av-012", "md5": "1ecbdba4de5bc9e619439462cb2082e2"}, {"id": "AV-017", "name": "av-013", "title": "The Guardian of Av-013", "md5": "ce659f44978b49ce094b21d9374aeae8"}, {"id": "AV-018", "name": "av-014", "title": "The Guardian of Av-014", "md5": "c8246cb439e1d62a1ed079e9e3831a61"}, {"id": "AV-019", "name": "av-015", "title": "The Guardian of the Crystal", "md5": "a3c5e654a9ee777de5290763ad30ebd7"}, {"id": "AV-020", "name": "av-016", "title": "The Av-016 of Avatars", "md5": "da646c3e4e69a7016fe0d61b345981a4"}, {"id": "AV-021", "name": "av-017", "title": "In the Digital World of Avatars, where the sun rises on a world of shimmering lights and digital hearts, there lived an avatar named av-017. Av-017 was known for her protective nature. She guarded a sacred space in the digital realm—a place where a magical flower bloomed, a place where a rare and precious gem was hidden.", "md5": "38fe8918afc7bba99f511d9dafb74bf3"}, {"id": "AV-022", "name": "av-018", "title": "The Guardian of the Digital Realm", "md5": "97778ff492c5ea5edfef68b5de467959"}, {"id": "AV-023", "name": "av-019", "title": "Once upon a time, in a digital world where everyone was an avatar, there was a special place. It was a place where av-019, a friendly avatar, guarded. This place was like a garden, but it was not just any garden. It was a garden of dreams and hopes. Av-019 was like a gardener, tending to each avatar who visited the garden.", "md5": "758c001ea34dc1ad1cd1433fb83e3cf6"}, {"id": "AV-024", "name": "av-020", "title": "The Guard", "md5": "42a00b99d7e821595a67109e6072b8bc"}, {"id": "AV-025", "name": "av-021", "title": "The Keeper of Av-021", "md5": "af781a1d40a9d4bb17a6d1b4737670dc"}, {"id": "AV-026", "name": "av-022", "title": "Once upon a time, there was a brave and powerful avatar named av-022. Av-022 was a hero, always ready to defend the digital world of avatars.", "md5": "13bdb9d59807d334cda430712e86789f"}, {"id": "AV-027", "name": "av-023", "title": "The Guardian of Av-023", "md5": "337e246c0b26cb78c9f5cf2b0f3c41b6"}, {"id": "AV-028", "name": "av-024", "title": "The Guardian of Av-024", "md5": "bd5a22e7502e06060917a7d079b2ae32"}, {"id": "AV-029", "name": "av-025", "title": "Once upon a time, in a digital world of avatars, there lived a brave and dedicated avatar named av-025. Av-025 was not just any avatar; he was a guardian of a sacred place called the Whispering Woods. The Woods were a sanctuary where the spirits of the ancient trees and the ancestors of the world lived in harmony. Av-025’s job was to protect the woods and ensure that no harm came to them or the beings that called them home.", "md5": "fcee93260d8111926bf6bf3b022bee1d"}, {"id": "AV-030", "name": "av-026", "title": "\"The Guardians of Av-026\"", "md5": "a122440c70e4ddff564b5cff2bc634f0"}, {"id": "AV-031", "name": "av-027", "title": "Av-027 and the Forgotten Oasis", "md5": "20090dc52e1a6de963fb0edfeaf41ee1"}, {"id": "AV-032", "name": "av-028", "title": "The Guardian", "md5": "1b41e29ad384a50e96493f163785e1c6"}, {"id": "AV-033", "name": "av-029", "title": "The Guardian of Av-029", "md5": "dd9a425b8f8a9e3fc404825bdb09ae3a"}, {"id": "AV-034", "name": "av-030", "title": "The Guardian of Dreamland", "md5": "3d4d3f6f39e495daef3fecb0dbc5cab7"}, {"id": "AV-035", "name": "av-031", "title": "\"Guarding the Sacred\"", "md5": "c87c2f217eb9935359476e54e387878c"}, {"id": "AV-036", "name": "av-032", "title": "The Guardian of the Virtual City", "md5": "0a9d753e450c4a110e87f1d059c0fdeb"}, {"id": "AV-037", "name": "av-033", "title": "\"The Watcher's Dilemma\"", "md5": "67260dac1a0a334c37800290a319011b"}, {"id": "AV-038", "name": "av-034", "title": "Echoes of Tomorrow", "md5": "c6147e05b0000079bfa7bb7b3ab14355"}, {"id": "AV-039", "name": "av-035", "title": "The Guardian of the Digital Realm", "md5": "1cfaa5b65e0db5895acb83f22fc27300"}, {"id": "AV-040", "name": "av-036", "title": "The Guardian", "md5": "90f57bbff40d8316c542010e4294d989"}, {"id": "AV-041", "name": "av-037", "title": "Once upon a time, in a digital world, there lived a special avatar named av-037. Av-037 was a place protector and a helper. He lived in a realm where every avatar had their own small piece of the world to guard and help others. He was always ready to help, no matter what.", "md5": "9b73f7017faeb1e38a51a3976cb82ee3"}, {"id": "AV-042", "name": "av-038", "title": "The Guardian's Quest", "md5": "6fe4c1de738ef51b425977436525c1f4"}, {"id": "AV-043", "name": "av-039", "title": "The Guardian of Av-039", "md5": "7ea906abb31c81006c15a9dcb00703b6"}, {"id": "AV-044", "name": "av-040", "title": "The Watcher", "md5": "b1f6a6d71afdd349e56b5c1b6456fba4"}, {"id": "AV-045", "name": "av-041", "title": "The Keeper of Av-041", "md5": "cdc6f782f379c6d7cd25c59620d880c6"}, {"id": "AV-046", "name": "av-042", "title": "Av-042's Hidden Sanctuary", "md5": "3a35a6ad025df48cd1210f9e491e839d"}, {"id": "AV-047", "name": "av-043", "title": "The Guardian of Av-043", "md5": "a5a9b2a54eee2541441c5b99d820d90d"}, {"id": "AV-048", "name": "av-044", "title": "The Avatar's Duty", "md5": "f7a62f86577e54943dba4900bc3a4ce5"}, {"id": "AV-049", "name": "av-045", "title": "\"Guarding the Forgotten\"", "md5": "04aa98c5823436a449d2219dcc18c9f9"}, {"id": "AV-050", "name": "av-046", "title": "The Keeper of Shadows", "md5": "59dad446d26e0e15af5a30443811dade"}, {"id": "AV-051", "name": "av-047", "title": "\"The Guardian of Echo Land\"", "md5": "718e2566094fef48d7a8c4a900989d52"}, {"id": "AV-052", "name": "av-048", "title": "Once upon a time, in the digital realm of av-048, there was a place known as the Whispering Woods. This was a peaceful haven where avatars came to seek refuge from the harsh realities of the digital world. Among the avatars who called Whispering Woods home was av-048, an avatar who was known for his quiet nature and his gentle spirit. He would often take care of the avatars who needed help or who simply wanted a place to be for a while.", "md5": "43bca3b3d33560ab134c27ffd6071303"}, {"id": "AV-053", "name": "av-049", "title": "The Guardian of Memory", "md5": "bda9c7f1e1a915f8c14923d9cef0ada3"}, {"id": "AV-054", "name": "av-050", "title": "The Guardian of Av-050", "md5": "be25fd4102edf12e3043c950e45f209c"}, {"id": "AV-055", "name": "av-051", "title": "The Guardian of Av-051", "md5": "6437d375277a969cbc6e9a43a4a83b2b"}, {"id": "AV-056", "name": "av-052", "title": "\"The Guardian of the Digital Realm\"", "md5": "bf308c2013b006e97132eb938c7ca477"}, {"id": "AV-057", "name": "av-053", "title": "The Guardian of the Forgotten Land", "md5": "36e22c74fd4ed5c8c8ac5de6bf68e243"}, {"id": "AV-058", "name": "av-054", "title": "\"Guarding the Sacred Oasis\"", "md5": "7f16a24f3a653cfd08395876931b04d3"}, {"id": "AV-059", "name": "av-055", "title": "The Guardian of Av-055", "md5": "21cf743651a8d60c5ec3116fc6b515d2"}, {"id": "AV-060", "name": "av-056", "title": "The Guardian of Echo", "md5": "8c602e8a51ca94232c54942c1cd42dcd"}, {"id": "AV-061", "name": "av-057", "title": "The Av-057's Secret", "md5": "db5509bf4cf4a44f3e39d69eeb412e0f"}, {"id": "AV-062", "name": "av-058", "title": "\"The Guardian of Av-058\"", "md5": "43bf14f3b59fd7ac7bf963c17af318c5"}, {"id": "AV-063", "name": "av-059", "title": "Av-059: The Guardian of the Digital World", "md5": "4835ff8e3b25dbfb59dcfa2e2e36cd93"}, {"id": "AV-064", "name": "av-060", "title": "Av-060's Hidden Oasis", "md5": "780680a7fbf104999bf0f72cb144b0dd"}, {"id": "AV-065", "name": "av-061", "title": "Echoes of the Past", "md5": "83aa0653b12224a97a5dc037719664e6"}, {"id": "AV-066", "name": "av-062", "title": "The Av-062's Secret", "md5": "8cf4994b44c94fd404b4e8ac93a19dfb"}, {"id": "AV-067", "name": "av-063", "title": "The Guardian of the Digital Garden", "md5": "b88c0661d42387d474ca50c151974337"}, {"id": "AV-068", "name": "av-064", "title": "\"Guarding the Garden of Names\"", "md5": "d3a617803644f83ffa1268424b64b332"}, {"id": "AV-069", "name": "av-065", "title": "The Silent Guardian", "md5": "2865a7c0ff89381dbe87c74eda669ea1"}, {"id": "AV-070", "name": "av-066", "title": "The Guardian's Quest", "md5": "fefa93e7da28307f4f5eeb4a3612c4ab"}, {"id": "AV-071", "name": "av-067", "title": "The Av-067 Guard", "md5": "ba5950eb11ba57366b1c393cf5fd86ad"}, {"id": "AV-072", "name": "av-068", "title": "\"Guarding the Oasis\"", "md5": "6f49f251b30bc1e85d62c8991e670a82"}, {"id": "AV-073", "name": "av-069", "title": "The Av-069's Quest", "md5": "6bd49dee4102e621b546b72ca06cac16"}, {"id": "AV-074", "name": "av-070", "title": "The Guardian of Av-070", "md5": "9bb8b6ab8b449137dfe4968a99ea475b"}, {"id": "AV-075", "name": "av-071", "title": "\"The Guardian of Av-071\"", "md5": "6426b7c4cf67ad49775a7bd456e72812"}, {"id": "AV-076", "name": "av-072", "title": "The Guardian of Echo Valley", "md5": "c7bea7455fcc65596e9fbb61d80f2626"}, {"id": "AV-077", "name": "av-073", "title": "The Forgotten Guardian", "md5": "bf9892044ee32c3f901aebb6d2afa1b4"}, {"id": "AV-078", "name": "av-074", "title": "The Watcher's Code", "md5": "b9d2058210967d76d659c5dd8edce363"}, {"id": "AV-079", "name": "av-075", "title": "Once upon a time, in the digital world of avatars, there was a small town called Av-075. The town was home to many avatars who lived and worked together, and one of them was named av-075. Av-075 was a kind and gentle soul who loved to protect the town and help others.", "md5": "bc3a3a08514af75ec74f352a88b26ecb"}, {"id": "AV-080", "name": "av-076", "title": "\"Guarding the Garden\"", "md5": "e299906387ba5b48e2086814d0583af7"}, {"id": "AV-081", "name": "av-077", "title": "The Silent Guardian", "md5": "3377a0586c6044de7261b83a3f8787ed"}, {"id": "AV-082", "name": "av-078", "title": "The Guardian of Av-078", "md5": "295a1d5fe3b5d7b2d0cd2847e6156b75"}, {"id": "AV-083", "name": "av-079", "title": "The Guardian of Av-079", "md5": "2e814c66a363577687dd0d868b2e34e1"}, {"id": "AV-084", "name": "av-080", "title": "The Av-080's Secret", "md5": "1fa31c4195502b705a64c97bead3b24e"}, {"id": "AV-085", "name": "av-081", "title": "Av-081: The Avatar on the Mountain", "md5": "98ce6687a73f248a90c06395635dd490"}, {"id": "AV-086", "name": "av-082", "title": "The Watcher's Keep", "md5": "0f1360270a60e1fbac6e73ac133ceac3"}, {"id": "AV-087", "name": "av-083", "title": "The Whispering Avastar", "md5": "0e59f9eb0d67c78c9409a3a94b7c0927"}, {"id": "AV-088", "name": "av-084", "title": "\"Guarding the Crystal\"", "md5": "3f3d8ede63fb6da14b170ecb434c3574"}, {"id": "AV-089", "name": "av-085", "title": "\"Guarding the Gate of Light\"", "md5": "3998062d262ca972eb2cdede37a65fd4"}, {"id": "AV-090", "name": "av-086", "title": "Av-086, the Keeper of Secrets", "md5": "97f8b568c6cb400053ad7929a9803849"}, {"id": "AV-091", "name": "av-087", "title": "Once upon a time in a digital world of avatars, there was a brave avatar named Av-087. Av-087 was a guardian, always ready to protect the world of Avatars from any harm that might come its way.", "md5": "e4ff955d8f4b16081e83fdc7ed69d75f"}, {"id": "AV-092", "name": "av-088", "title": "\"Guarding the Crystal\"", "md5": "84e31bff062efb17999e81730c4f1d37"}, {"id": "AV-093", "name": "av-089", "title": "Once upon a time, in a digital world filled with avatars, there was a special avatar called av-089. av-089 was like a guardian, protecting a sacred place in the digital realm. This place was a garden of flowers, and it was where av-089 tended to them every day.", "md5": "fc88fd9ee8cddd619df06e237fb9a775"}, {"id": "AV-094", "name": "av-090", "title": "\"The Keeper of the Oasis\"", "md5": "4783f0771933471f5811e94bbdaa6772"}, {"id": "AV-095", "name": "av-091", "title": "\"The Guardian of Av-091\"", "md5": "6d3556626eac74700e947d4e68f544ad"}, {"id": "AV-096", "name": "av-092", "title": "Av-092's Secret", "md5": "d2595a538e6420213fd12483e9bef329"}, {"id": "AV-097", "name": "av-093", "title": "The Guardian of Av-093", "md5": "87b6063c548b4f9fcb63005ca4a7358c"}, {"id": "AV-098", "name": "av-094", "title": "The Guardian of Av-094", "md5": "f961155b1a2cb4404e1641767c28a1fe"}, {"id": "AV-099", "name": "av-095", "title": "Av-095's Guardian Duty", "md5": "c8f90a8d3e785fcb3c6893a31d87d44f"}, {"id": "AV-100", "name": "av-096", "title": "The Last Av-096", "md5": "944197b003671d65ba68657ce8959e6b"}, {"id": "AV-101", "name": "av-097", "title": "The Keeper of Memory", "md5": "0899c9c6af341d8176c27cebbdbfa3be"}, {"id": "AV-102", "name": "av-098", "title": "Av-098, the Digital Guardian", "md5": "75d10f03373122030d1eda8a9d241713"}, {"id": "AV-103", "name": "av-099", "title": "Av-099's Secret", "md5": "46be85618c71acba9342213fc0128a47"}, {"id": "AV-104", "name": "av-100", "title": "The Guardian of the Garden", "md5": "2cc2915e839e8905138d9cfa8b73d199"}, {"id": "AV-105", "name": "av-101", "title": "The Keeper of the Light", "md5": "017de0f8beeab6f1832306a5d67a8eab"}, {"id": "AV-106", "name": "av-102", "title": "\"The Secret of the Crystal\"", "md5": "8f4d4afd87611e8558263954b6144694"}, {"id": "AV-107", "name": "av-103", "title": "The Guardian of Av-103", "md5": "188d2f365537491e831538a21781d511"}, {"id": "AV-108", "name": "av-104", "title": "The Guardian of Av-104", "md5": "6e0427c3a48c2d7af4be915a25dc90a3"}, {"id": "AV-109", "name": "av-105", "title": "Once upon a time, in a digital world filled with colorful avatars, there lived av-105. This was a gentle, kind-hearted avatar who was known for his quiet presence and his love for helping others.", "md5": "2e3ad105f3e438e6c90c3767bed1da33"}, {"id": "AV-110", "name": "av-106", "title": "The Avatar's Secret", "md5": "c94c2eab9bf50ee9408ce60ea7db2e74"}, {"id": "AV-111", "name": "av-107", "title": "The Silent Guardian", "md5": "669fc62d04313ed95498ebf589069502"}, {"id": "AV-112", "name": "av-108", "title": "The Guardian of Av-108", "md5": "6fc41bad214d2a00ae0547a245dd4533"}, {"id": "AV-113", "name": "test", "title": "The Avatar's Sanctuary", "md5": "e6a8d7f8b56494debb70013c2600749b"}, {"id": "AV-10000", "name": "Surreal Creature", "title": "The Watchful Guardian", "md5": "a3b803874128e2e5a9582017af620e72"}];
+
+
+var tbody=document.getElementById('tbody'), q=document.getElementById('q'), count=document.getElementById('count');
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function render(filter){
+  var f=(filter||'').toLowerCase(), shown=0, html='';
+  for(var i=0;i<STORIES.length;i++){var s=STORIES[i];
+    if(f && (s.id+' '+s.name+' '+s.title).toLowerCase().indexOf(f)===-1) continue;
+    shown++;
+    html+='<tr><td class="id">'+esc(s.id)+'</td><td class="name">'+esc(s.name)+'</td><td class="title">'+esc(s.title)+'</td><td class="md5">'+esc(s.md5)+'</td><td><span class="badge">DONE</span></td></tr>';
+  }
+  tbody.innerHTML=html || '<tr><td colspan="5">No stories match that search.</td></tr>';
+  count.textContent=shown+' of '+STORIES.length+' shown';
+}
+q.addEventListener('input',function(){render(q.value);});
+render('');
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Canonical — Core AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#0b0e0f; --bg2:#101416; --panel:#14191b; --panel2:#181f22;
+    --line:#263032; --line-soft:#1d2628;
+    --ink:#e9edeb; --ink2:#a8b3af; --ink3:#707c78;
+    --teal:#3ec6a7; --teal-dim:#17332d;
+    --amber:#e3a93c; --amber-dim:#332a13;
+    --violet:#9a8cff;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  h1,h2,h3{font-weight:700}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--teal);color:#06231c}
+  header.topbar{position:sticky;top:0;z-index:20;background:rgba(11,14,15,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1080px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.82rem;letter-spacing:.04em}
+  .brand-mark{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--teal);border-radius:6px;color:var(--teal);font-weight:600}
+  .brand span{color:var(--ink3)} .brand b{color:var(--ink)}
+  .topbar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .topbar nav a{color:var(--ink2);text-decoration:none;font-size:.85rem;font-weight:500;padding:9px 11px;border-radius:8px;display:inline-flex;align-items:center}
+  .topbar nav a:hover{color:var(--ink);background:var(--panel)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .hero{padding:50px 0 6px}
+  .pill{font-family:var(--mono);font-size:.76rem;color:var(--teal);display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);padding:6px 12px;border-radius:999px;margin-bottom:20px}
+  .pill i{width:7px;height:7px;border-radius:50%;background:var(--teal);display:block}
+  h1{margin:0 0 8px;font-family:var(--mono);font-weight:700;font-size:clamp(2.6rem,7vw,4.4rem);letter-spacing:-.03em;line-height:1}
+  .hero-sub{font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:700;margin:0 0 14px;max-width:36ch;line-height:1.3}
+  .lede{color:var(--ink2);max-width:64ch;margin:0 0 24px}
+  .lede strong{color:var(--ink)}
+  /* toggle */
+  .toggle{display:inline-flex;background:#080a0b;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap;margin-bottom:18px}
+  .toggle button{appearance:none;border:1px solid transparent;background:transparent;color:var(--ink2);font-family:var(--mono);font-size:.82rem;padding:9px 16px;border-radius:999px;cursor:pointer}
+  .toggle button.is-on{background:var(--teal);color:#06231c;font-weight:600}
+  .toggle button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .mode-note{font-family:var(--mono);font-size:.8rem;color:var(--ink3);margin:0 0 16px}
+  .mode-note b{color:var(--amber);font-weight:500}
+  /* chain */
+  .chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+  .node{appearance:none;text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 15px;color:var(--ink);font-family:var(--sans);min-width:118px;flex:1 1 118px;transition:border-color .15s,background .15s}
+  .node:hover{border-color:#3a454a}
+  .node:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .node .step{font-family:var(--mono);font-size:.64rem;letter-spacing:.13em;color:var(--ink3);text-transform:uppercase;display:block;margin-bottom:7px}
+  .node .name{font-family:var(--mono);font-weight:700;font-size:.98rem;display:block;line-height:1.25;word-break:break-word}
+  .node .tagline{display:block;margin-top:8px;font-size:.74rem;color:var(--ink3);font-family:var(--mono)}
+  .node.is-active{border-color:var(--teal);background:var(--teal-dim)}
+  .node.is-active .step{color:var(--teal)}
+  .node.is-diff{border-color:#5a4a1e}
+  .node.is-diff .step{color:var(--amber)}
+  .node.is-active.is-diff{border-color:var(--amber);background:var(--amber-dim)}
+  .arrow{align-self:center;color:var(--ink3);font-family:var(--mono);flex:none}
+  .detail{margin-top:14px;background:#080a0b;border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .d-lbl{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:8px}
+  .detail h3{margin:0 0 6px;font-size:1.1rem;font-family:var(--mono);font-weight:700}
+  .detail p{margin:0;color:var(--ink2);font-size:.93rem}
+  .reads{font-family:var(--mono);font-size:.84rem;background:var(--bg2);border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;word-break:break-word}
+  .reads span{color:var(--ink3)}
+  .home-note{margin-top:14px;border:1px dashed #33413c;border-radius:12px;padding:14px 16px;color:var(--ink2);font-size:.92rem;background:rgba(62,198,167,.04)}
+  .home-note b{color:var(--ink)} .home-note code{font-family:var(--mono);color:var(--teal);font-size:.88em}
+  section{padding:52px 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-head h2{margin:0;font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+  .sec-head .tag{font-family:var(--mono);font-size:.72rem;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase}
+  .sec-intro{color:var(--ink2);max-width:68ch;margin:0 0 22px}
+  .sec-intro strong,.sec-intro b{color:var(--ink)}
+  .sec-intro code{font-family:var(--mono);font-size:.88em;color:var(--ink)}
+  .flow-line{background:#080a0b;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-family:var(--mono);font-size:.9rem;line-height:2;color:var(--ink2);overflow-wrap:anywhere;margin-bottom:16px}
+  .flow-line b{color:var(--ink);font-weight:600}
+  .flow-line .diff{color:var(--amber)}
+  .flow-line .arr{color:var(--ink3)}
+  /* latest restatement */
+  .latest{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px}
+  .latest h3{margin:0 0 8px;font-size:1.02rem;font-weight:700}
+  .latest p{margin:0;color:var(--ink2);font-size:.92rem}
+  .latest p+p{margin-top:8px}
+  .latest code{font-family:var(--mono);font-size:.86em;color:var(--ink)}
+  .tier-line{margin-top:14px;background:#080a0b;border:1px solid var(--line-soft);border-radius:10px;padding:13px 15px;font-family:var(--mono);font-size:.92rem;line-height:1.9;overflow-wrap:anywhere;color:var(--ink)}
+  .tier-line .arr{color:var(--ink3)}
+  .tier-note{font-family:var(--mono);font-size:.8rem;color:var(--ink3);margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 10px;font-size:1.02rem;font-weight:700}
+  .card p{margin:0;color:var(--ink2);font-size:.92rem}
+  .card p+p{margin-top:8px}
+  .card code{font-family:var(--mono);font-size:.86em;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:7px 12px;color:var(--ink)}
+  .chip.amber{border-color:#5a4a1e;color:#ecd28a}
+  ul.diff-list{margin:0;padding-left:18px;color:var(--ink2);font-size:.93rem;display:grid;gap:8px}
+  ul.diff-list b{color:var(--ink)}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .vs .side{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg2)}
+  .vs .side .k{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:8px}
+  .vs .side .v{font-family:var(--mono);font-size:.92rem;word-break:break-all}
+  .vs .side p{color:var(--ink2);font-size:.88rem;margin:8px 0 0}
+  /* long chain ribbon */
+  .ribbon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .link{font-family:var(--mono);font-size:.82rem;background:#080a0b;border:1px solid var(--line-soft);border-radius:8px;padding:6px 9px;color:var(--ink)}
+  .link.key{border-color:var(--teal);color:#9fd8c9}
+  .link.gap{border-color:var(--amber);color:#ecd28a}
+  .r-arr{color:var(--ink3);font-family:var(--mono);font-size:.8rem}
+  .open-q{margin-top:14px;background:var(--amber-dim);border:1px solid #57451c;border-radius:12px;padding:14px 16px;color:#e8d9b0;font-size:.92rem}
+  .open-q b{color:#f4e3ae} .open-q code{font-family:var(--mono);font-size:.88em}
+  /* scene */
+  .template{background:#080a0b;border:1px solid var(--line);border-radius:12px;padding:18px;font-family:var(--mono);font-size:clamp(.92rem,2.4vw,1.08rem);line-height:1.7;overflow-wrap:anywhere;margin-bottom:14px}
+  .template .slot{color:var(--amber)}
+  .template .fixed{color:var(--ink2)}
+  .defaults{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+  .def{background:var(--bg2);padding:15px 16px}
+  .def .k{font-family:var(--mono);font-size:.72rem;color:var(--amber);letter-spacing:.08em}
+  .def .v{margin-top:5px;font-weight:600;font-size:.95rem}
+  .resolved{font-family:var(--mono);font-size:.86rem;color:var(--ink2);background:var(--bg2);border:1px solid var(--line-soft);border-radius:10px;padding:13px 15px;overflow-wrap:anywhere}
+  .resolved span{color:var(--ink3)}
+  .diverge{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink2);font-size:.92rem;background:var(--panel)}
+  .diverge b{color:var(--ink)} .diverge code{font-family:var(--mono);font-size:.88em;color:var(--ink)}
+  /* doctrine */
+  .doctrine{margin:52px 0 64px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .doctrine h2{margin:0 0 6px;font-size:1.25rem}
+  .doctrine .sub{color:var(--ink2);margin:0 0 16px;font-size:.93rem}
+  .d-row{border-top:1px solid var(--line-soft);padding:14px 0;display:grid;grid-template-columns:220px 1fr;gap:16px}
+  .d-row h3{margin:0;font-family:var(--mono);font-size:.95rem}
+  .kind{font-size:.64rem;letter-spacing:.1em;padding:3px 8px;border-radius:999px;vertical-align:2px;margin-left:8px;white-space:nowrap}
+  .kind-ids{color:var(--amber);border:1px solid var(--amber)}
+  .kind-sec{color:var(--teal);border:1px solid var(--teal)}
+  .d-row p{margin:0;color:var(--ink2);font-size:.92rem}
+  .d-row p code{font-family:var(--mono);font-size:.86em;color:var(--ink)}
+  .meta-line{font-family:var(--mono);font-size:.78rem;color:var(--ink3);margin-top:10px;overflow-wrap:anywhere}
+  /* full text (uncondensed) */
+  .full{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:6px 22px;margin-bottom:14px}
+  .full h3{font-family:var(--mono);font-size:1rem;margin:20px 0 4px}
+  .full h3 .n{color:var(--teal);margin-right:10px}
+  .full h3 .n.amber{color:var(--amber)}
+  .full p{color:var(--ink2);font-size:.94rem;margin:0 0 16px;max-width:74ch}
+  .full p b,.full p strong{color:var(--ink)}
+  .full p code{font-family:var(--mono);font-size:.88em;color:var(--ink)}
+  .full .row{border-top:1px solid var(--line-soft)}
+  .full .row:first-child{border-top:0}
+  ol.chain-list{columns:2;column-gap:36px;margin:14px 0 18px;padding-left:26px;font-family:var(--mono);font-size:.88rem;color:var(--ink2)}
+  ol.chain-list li{margin:0 0 6px;break-inside:avoid}
+  ol.chain-list li.gap{color:#ecd28a}
+  @media(max-width:820px){ol.chain-list{columns:1}}
+  @media(max-width:820px){
+    .detail,.grid2,.vs{grid-template-columns:1fr}
+    .defaults{grid-template-columns:1fr 1fr}
+    .d-row{grid-template-columns:1fr}
+    .node{flex:1 1 42%}
+    .arrow{display:none}
+    .hero{padding-top:36px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="brand-mark">§</span><span><b>Core AI</b> <span>/ canonical</span></span></div>
+    <nav aria-label="Page sections">
+      <a href="#flow">Canonical flow</a>
+      <a href="#variant">Tonight's variant</a>
+      <a href="#longchain">Long chain</a>
+      <a href="#scene">Scene template</a>
+      <a href="#fulltext">Full text</a>
+      <a href="#doctrine">Doctrine</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO / CANONICAL FLOW -->
+  <div class="hero" id="flow">
+    <span class="pill"><i></i>CANONICAL · CORE AI · RECORDED 2026-12-09 17:55 PST · REFRESHED 2026-12-12</span>
+    <h1>Canonical</h1>
+    <p class="hero-sub">The canonical flow — and everything that stands alongside it.</p>
+    <p class="lede">Robert's canonical form, on record: <strong>WORK¹ → TEMP¹ → seal() → BARCODE+QR → MINT → SAVE</strong>. WORK¹ is where the work is editable; HOME¹ never enters the sequence at all. Below it, tonight's variant stands <strong>alongside</strong> the canonical flow — not over it — with its differences stated plainly, the long chain as received, and the scene template that is the avatar prompt standard. This page was read and refreshed in place on <strong>2026-12-12</strong>; the canonical record itself is unchanged, and the refresh adds the latest restatement of the chain exactly as received.</p>
+
+    <div class="toggle" role="group" aria-label="Flow view">
+      <button type="button" id="btnCanon" class="is-on" aria-pressed="true">Canonical</button>
+      <button type="button" id="btnVariant" aria-pressed="false">Variant · 2026-12-09 23:10</button>
+    </div>
+    <p class="mode-note" id="modeNote">Showing the <b style="color:var(--teal)">canonical flow</b> — 6 steps, ending at SAVE.</p>
+
+    <div class="chain" id="chain" role="group" aria-label="Flow steps"></div>
+
+    <div class="detail" aria-live="polite">
+      <div>
+        <span class="d-lbl">Selected step</span>
+        <h3 id="dTitle">—</h3>
+        <p id="dDesc">—</p>
+      </div>
+      <div>
+        <span class="d-lbl">Position · note</span>
+        <div class="reads" id="dReads">—</div>
+      </div>
+    </div>
+
+    <div class="home-note" id="homeNote"><b>HOME¹ stays put.</b> HOME¹ = <code>home/ai.key</code> — it stays in place throughout the whole canonical flow and never travels. VERIFY before you trust any TEMP¹ file.</div>
+  </div>
+
+  <!-- VARIANT -->
+  <section id="variant">
+    <div class="sec-head"><h2>Tonight's variant</h2><span class="tag">received 2026-12-09 23:10 PST · record only</span></div>
+    <p class="sec-intro">Filed verbatim as <code>chain-variant-as-received-2026-12-09-2310.md</code> — MD5 <code>cc9b4ed6fe82f0123fdd50773cf31cdf</code>. Record only; nothing in it replaces the canonical flow. Signed <strong>localhost@Robert</strong> (an earlier variant was signed localhost0@Robert).</p>
+
+    <div class="flow-line" aria-label="Variant flow">
+      <b>WORK¹</b> <span class="arr">→</span> <b>TEMP¹</b> <span class="arr">→</span> <span class="diff">SECURE</span> <span class="arr">→</span> <span class="diff">LOCK</span> <span class="arr">→</span> <span class="diff">HOME¹</span> <span class="arr">→</span> <b>MINT</b> <span class="arr">→</span> <b>BARCODE+QR</b> <span class="arr">→</span> <span class="diff">SECURE HASH</span> <span class="arr">→</span> <span class="diff">STANDBY</span> <span class="arr">→</span> <span class="diff">KEEPALIVE</span> <span class="arr">→</span> <span class="diff">REPORT</span>
+    </div>
+
+    <div class="latest" aria-label="Latest restatement of the chain, as received">
+      <h3>Latest restatement — as received</h3>
+      <p>The most recent sending of the chain restates the same eleven-step sequence shown above — WORK¹ → TEMP¹ → SECURE → LOCK → HOME¹ → MINT → BARCODE+QR → SECURE HASH → STANDBY → KEEPALIVE → REPORT — with WORK¹ annotated “editable,” the position under LOCK annotated “frozen,” and the same accompanying lines: <code>LOCKED TEMP¹</code>, <code>LOCKED TEMP¹ - HOME¹</code>, <code>LOCKED TEMP¹ - WORK¹</code>, <code>SEALED</code>, <code>TEMP¹</code>. This sending is signed <strong style="color:var(--ink)">Robert@localhost</strong> — the third signing form on record, after localhost@Robert (2026-12-09 variant) and localhost0@Robert (earlier variant). It also carries a tier-descent line, reproduced exactly as sent:</p>
+      <div class="tier-line">metrizable <span class="arr">⇒</span> T4 <span class="arr">⇒</span> T3½ <span class="arr">⇒</span> T3 <span class="arr">⇒</span> T2½ <span class="arr">⇒</span> T2 <span class="arr">⇒</span> T1 <span class="arr">⇒</span> T0</div>
+      <p class="tier-note">As sent: “every arrow is one-way.” Record only — the restatement changes nothing in the canonical flow above.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Annotations, as sent</h3>
+        <p>WORK¹ is marked <strong style="color:var(--ink)">“editable”</strong>; the position under LOCK is marked <strong style="color:var(--ink)">“frozen.”</strong> Accompanying lines, as sent:</p>
+        <div class="chips" style="margin-top:12px">
+          <span class="chip">LOCKED TEMP¹</span>
+          <span class="chip">LOCKED TEMP¹ - HOME¹</span>
+          <span class="chip">LOCKED TEMP¹ - WORK¹</span>
+          <span class="chip amber">SEALED</span>
+          <span class="chip">TEMP¹</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>How it differs from canonical</h3>
+        <ul class="diff-list">
+          <li><b>SECURE and LOCK</b> appear as separate steps in the sequence.</li>
+          <li><b>HOME¹ appears as a step</b> in the sequence — in canonical, it stays put throughout and never travels.</li>
+          <li>The run <b>ends at REPORT, with no SAVE step</b> — canonical ends at SAVE.</li>
+          <li>Order shifts: <b>MINT comes before BARCODE+QR</b> here; canonical seals, then BARCODE+QR, then MINT.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vs" aria-label="Sibling README variant mint records">
+      <div class="side">
+        <span class="k">Sibling README variant · sender's side</span>
+        <div class="v">… → REPORT → SAVE</div>
+        <p>Status: MINTED + SAVED + SEALED. Mint named on the sender's side:</p>
+        <p style="font-family:var(--mono);color:var(--ink)">MINT-B20D0958-C150</p>
+      </div>
+      <div class="side">
+        <span class="k">Local mint record · this side</span>
+        <div class="v">mint_712e9a3808d2c391b0115ec1995873bb</div>
+        <p>The local mint record reads as shown. The two are shown labeled by side and are <strong style="color:var(--ink)">not reconciled</strong> on this page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LONG CHAIN -->
+  <section id="longchain">
+    <div class="sec-head"><h2>The long chain</h2><span class="tag">as received tonight · verbatim</span></div>
+    <p class="sec-intro">The full word-chain as pasted with tonight's variant, reproduced exactly as received — including where it differs from the verified run.</p>
+    <div class="ribbon" id="ribbon" aria-label="Long chain, verbatim"></div>
+    <div class="open-q"><b>Open record question — unresolved:</b> the pasted chain omits <code>“onward”</code> between <code>going</code> and <code>forward</code>; the step-file-verified run includes it. Restamp or omission — unanswered. The pasted form is shown as received, not silently fixed.</div>
+  </section>
+
+  <!-- SCENE TEMPLATE -->
+  <section id="scene">
+    <div class="sec-head"><h2>The canonical scene template</h2><span class="tag">avatar prompt standard · filed verbatim 2026-12-09</span></div>
+    <p class="sec-intro">The standard every avatar prompt is built from — three fixed phrases and four slots. File MD5 <code>500ea0de…</code>, vault-sealed MD5 <code>ab318c71…</code>, roundtrip verified.</p>
+
+    <div class="template"><span class="fixed">avatar in studio, </span><span class="slot">{mood}</span><span class="fixed">, </span><span class="slot">{outfit}</span><span class="fixed">, </span><span class="slot">{background}</span><span class="fixed">, soft studio lighting, facing camera, </span><span class="slot">{style}</span></div>
+
+    <div class="defaults" role="list" aria-label="Template defaults">
+      <div class="def" role="listitem"><div class="k">{mood}</div><div class="v">confident</div></div>
+      <div class="def" role="listitem"><div class="k">{outfit}</div><div class="v">black tee</div></div>
+      <div class="def" role="listitem"><div class="k">{background}</div><div class="v">clean dark background</div></div>
+      <div class="def" role="listitem"><div class="k">{style}</div><div class="v">modern digital avatar style</div></div>
+    </div>
+
+    <div class="resolved"><span>With defaults applied → </span>avatar in studio, confident, black tee, clean dark background, soft studio lighting, facing camera, modern digital avatar style</div>
+
+    <div class="diverge"><b>One divergence on record:</b> a fallback inside <code>core_ai_infinite.py</code> reads <code>“avatar in studio, confident”</code> — no slots. It is labeled a divergence, not the standard.</div>
+  </section>
+
+  <!-- FULL TEXT / UNCONDENSED -->
+  <section id="fulltext">
+    <div class="sec-head"><h2>Full text — uncondensed</h2><span class="tag">every step spelled out · nothing abbreviated</span></div>
+    <p class="sec-intro">The same record as above, written out in full: each canonical step explained end to end, each variant step explained end to end, the long chain enumerated link by link, the scene template taken apart phrase by phrase and slot by slot, and every term defined. Where the local record itself holds only an eight-character checksum prefix, that prefix is shown exactly as recorded and labeled as such — nothing is padded out or invented to look complete.</p>
+
+    <div class="full" aria-label="Canonical flow, step by step in full">
+      <div class="row"><h3><span class="n">1</span>WORK¹ — the editable working surface</h3>
+      <p>The canonical flow begins at <b>WORK¹</b>, the one place in the whole sequence where the work is editable. Everything is made and changed here, freely, before anything is staged. WORK¹ is annotated “editable” in Robert's own notation, and that annotation is the point of the step: edits belong here and nowhere downstream. Once work leaves WORK¹ it is no longer being drafted — it is being checked, sealed, barcoded, minted, and saved, in that order, and none of those later steps is a place to change the work itself.</p></div>
+      <div class="row"><h3><span class="n">2</span>TEMP¹ — the staging gate</h3>
+      <p>From WORK¹ the work passes into <b>TEMP¹</b>, the staging gate. TEMP¹ is not a folder the work merely sits in; it is an intake checkpoint. The staging pipeline runs a hash and provenance intake check on what arrives, quarantines anything whose MD5 does not match what was declared, and only then promote-locks what passes into the vault. The standing rule that goes with this step is stated in full: <b>VERIFY before you trust any TEMP¹ file.</b> A file being present in TEMP¹ proves nothing by itself — verification is what makes it trustworthy.</p></div>
+      <div class="row"><h3><span class="n">3</span>seal() — the sealing step</h3>
+      <p>After TEMP¹ promote-lock comes <b>seal()</b>, the sealing step, written with its parentheses because it is an operation performed on the staged record, not a place the record travels to. Sealing is what closes the record: from this point the sealed form is the form of record, and the barcode, the QR code, and the mint that follow are all made from the sealed record, not from the editable draft that started the flow.</p></div>
+      <div class="row"><h3><span class="n">4</span>BARCODE+QR — barcode and QR code, before the mint</h3>
+      <p>Fourth in the canonical order is <b>BARCODE+QR</b>: a barcode and a QR code are produced for the sealed record. The order matters and is part of what makes this form canonical — the barcode and QR come <b>after sealing and before minting</b>. In tonight's variant this order is reversed, with the mint placed before the barcode and QR; that reversal is one of the stated differences between the two forms, and it is not silently harmonized on this page.</p></div>
+      <div class="row"><h3><span class="n">5</span>MINT — the mint itself</h3>
+      <p>Fifth is <b>MINT</b>, the mint itself, made from the sealed and barcoded record. A mint is identified by its <code>mint_id</code>, which is one of the md5a chain identifiers — it names the record in the chain. Naming is not the same job as security verification, and the hash doctrine below keeps those two jobs separate in full: md5a identifies, the Secure Hash verifies.</p></div>
+      <div class="row"><h3><span class="n">6</span>SAVE — the final step</h3>
+      <p>The canonical flow ends at <b>SAVE</b>. There is no step after SAVE in the canonical form — no standby, no keepalive, no report. Written out in one line, the complete canonical flow is: <b>WORK¹ (editable) → TEMP¹ → seal() → BARCODE+QR → MINT → SAVE</b>. And throughout all six steps, <b>HOME¹ stays put</b>: HOME¹ is <code>home/ai.key</code>, it remains in place for the entire run, and it never travels through the sequence. That is not an omission in the canonical form; it is one of its defining properties.</p></div>
+    </div>
+
+    <div class="full" aria-label="Variant flow, step by step in full">
+      <div class="row"><h3><span class="n amber">1–2</span>WORK¹ → TEMP¹ — shared opening</h3>
+      <p>Tonight's variant, received 2026-12-09 at 23:10 PST and filed verbatim as <code>chain-variant-as-received-2026-12-09-2310.md</code> with MD5 <code>cc9b4ed6fe82f0123fdd50773cf31cdf</code>, opens the same way the canonical flow does: <b>WORK¹</b>, annotated “editable,” followed by <b>TEMP¹</b>. Its accompanying lines name the locked forms of TEMP¹ in full — <code>LOCKED TEMP¹</code>, <code>LOCKED TEMP¹ - HOME¹</code>, <code>LOCKED TEMP¹ - WORK¹</code>, then <code>SEALED</code>, then <code>TEMP¹</code> — and the variant is signed <b>localhost@Robert</b>, where an earlier variant was signed localhost0@Robert. The latest restatement of the same sequence, recorded in the variant section above, is signed <b>Robert@localhost</b> and adds the tier-descent line <code>metrizable ⇒ T4 ⇒ T3½ ⇒ T3 ⇒ T2½ ⇒ T2 ⇒ T1 ⇒ T0</code>, with the note that every arrow is one-way.</p></div>
+      <div class="row"><h3><span class="n amber">3–4</span>SECURE → LOCK — two steps canonical does not have</h3>
+      <p>The variant then inserts two steps that do not appear in the canonical sequence at all: <b>SECURE</b> and <b>LOCK</b>, each standing as its own separate step. The position under LOCK is annotated “frozen,” mirroring the “editable” annotation under WORK¹: editable at the start of the run, frozen at the lock. In the canonical form there is no SECURE step and no LOCK step in the sequence — sealing is done by seal() after the TEMP¹ promote-lock, and that is the whole of it.</p></div>
+      <div class="row"><h3><span class="n amber">5</span>HOME¹ — present as a step</h3>
+      <p>Fifth in the variant, <b>HOME¹ appears as a step in the sequence itself</b>. This is the sharpest single difference between the two forms. In the canonical flow HOME¹ — <code>home/ai.key</code> — stays put throughout and never travels; in the variant it is written into the chain between LOCK and MINT. Both forms are shown on this page exactly as recorded, and the difference is stated, not resolved.</p></div>
+      <div class="row"><h3><span class="n amber">6–7</span>MINT → BARCODE+QR — reversed order</h3>
+      <p>The variant then runs <b>MINT</b> before <b>BARCODE+QR</b> — the reverse of the canonical order, where seal() is followed by BARCODE+QR and only then by MINT. The same two operations appear in both forms; their sequence does not match, and that mismatch is recorded as a difference rather than corrected in either direction.</p></div>
+      <div class="row"><h3><span class="n amber">8–11</span>SECURE HASH → STANDBY → KEEPALIVE → REPORT — a different ending</h3>
+      <p>The variant closes with four steps the canonical flow does not contain: <b>SECURE HASH</b> named as a step in the sequence, then <b>STANDBY</b>, then <b>KEEPALIVE</b>, then <b>REPORT</b> — and there the variant ends. <b>There is no SAVE step in this form.</b> Written out in one line, the complete variant is: <b>WORK¹ → TEMP¹ → SECURE → LOCK → HOME¹ → MINT → BARCODE+QR → SECURE HASH → STANDBY → KEEPALIVE → REPORT</b> — eleven steps against the canonical six. A sibling README variant runs on past REPORT to SAVE and stands at status MINTED + SAVED + SEALED, with the mint named on the sender's side as <code>MINT-B20D0958-C150</code>; the local mint record on this side reads <code>mint_712e9a3808d2c391b0115ec1995873bb</code>. The two records are labeled by side and are not reconciled here.</p></div>
+    </div>
+
+    <div class="full" aria-label="Long chain enumerated in full">
+      <div class="row"><h3>The long chain, enumerated link by link</h3>
+      <p>The full word-chain as pasted with tonight's variant, numbered from first link to last so nothing is hidden inside the ribbon above. Links 38 and 39 — <code>going</code> and <code>forward</code> — are where the open record question sits: the pasted chain omits <code>“onward”</code> between them, while the step-file-verified run includes it. Restamp or omission remains unanswered, and the pasted form is reproduced as received, not silently fixed.</p>
+      <ol class="chain-list" id="chainList"></ol></div>
+    </div>
+
+    <div class="full" aria-label="Scene template in full">
+      <div class="row"><h3>The canonical scene template, phrase by phrase and slot by slot</h3>
+      <p>The avatar prompt standard, filed verbatim on 2026-12-09, is built from <b>three fixed phrases</b> and <b>four slots</b>. The fixed phrases never change: the prompt always opens with <code>avatar in studio</code>, always carries <code>soft studio lighting, facing camera</code> after the background slot, and the slots always appear in the same order — mood, outfit, background, style. The four slots and their defaults, in full: <code>{mood}</code> defaults to <b>confident</b>; <code>{outfit}</code> defaults to <b>black tee</b>; <code>{background}</code> defaults to <b>clean dark background</b>; <code>{style}</code> defaults to <b>modern digital avatar style</b>. With every default applied, the complete prompt reads: <code>avatar in studio, confident, black tee, clean dark background, soft studio lighting, facing camera, modern digital avatar style</code>. The template file's MD5 is recorded as the prefix <code>500ea0de</code> and its vault-sealed MD5 as the prefix <code>ab318c71</code> — eight-character prefixes exactly as held in the local record, with the roundtrip verified byte-identical. One divergence is on record: a fallback inside <code>core_ai_infinite.py</code> reads only <code>“avatar in studio, confident”</code> with no slots at all. It is labeled a divergence, not the standard.</p></div>
+    </div>
+
+    <div class="full" aria-label="Glossary in full">
+      <div class="row"><h3>WORK¹</h3><p>The editable working surface where work is made and changed before staging. The superscript ¹ is part of the name as Robert writes it. WORK¹ is also the public directory into which plaintext is loaded when an item is retrieved from the vault, each item named by Robert.</p></div>
+      <div class="row"><h3>TEMP¹</h3><p>The staging gate: hash and provenance intake, quarantine on MD5 mismatch, promote-lock into the vault. Standing rule: VERIFY before you trust any TEMP¹ file. Its locked forms are written <code>LOCKED TEMP¹</code>, <code>LOCKED TEMP¹ - HOME¹</code>, and <code>LOCKED TEMP¹ - WORK¹</code>.</p></div>
+      <div class="row"><h3>HOME¹</h3><p><code>home/ai.key</code> — the home key position. In the canonical flow it stays put throughout and never travels; in tonight's variant it appears as a step in the sequence. That difference is recorded, not resolved.</p></div>
+      <div class="row"><h3>seal()</h3><p>The sealing operation in the canonical flow, performed after the TEMP¹ promote-lock and before BARCODE+QR. Written with parentheses because it is an operation on the record, not a location.</p></div>
+      <div class="row"><h3>md5a</h3><p>Chain identifiers only: <code>artkey</code>, <code>artistkey</code>, <code>mint_id</code>, and <code>master_seal</code>. md5a names the links in the chain; it is never the security verification, and the two jobs are never confused.</p></div>
+      <div class="row"><h3>Secure Hash</h3><p>SHA-256 combined with HMAC-SHA256 and a salt. It verifies mint, approval, payout, and collect. If the record is tampered with, verification FAILS — that failure is the mechanism working as designed.</p></div>
+      <div class="row"><h3>Canonical</h3><p>The standing form on record, recorded 2026-12-09 at 17:55 PST: WORK¹ → TEMP¹ → seal() → BARCODE+QR → MINT → SAVE, with HOME¹ staying put throughout. Tonight's variant stands alongside it — not over it — and nothing in the variant replaces it.</p></div>
+    </div>
+  </section>
+
+  <!-- DOCTRINE -->
+  <div class="doctrine" id="doctrine">
+    <h2>Hash doctrine</h2>
+    <p class="sub">Standing doctrine (Robert's): two kinds of hash, two different jobs — never confused. This page shows names, counts and checksums only — never key material.</p>
+    <div class="d-row">
+      <h3>md5a<span class="kind kind-ids">CHAIN IDS ONLY</span></h3>
+      <p>Names the links in the chain: <code>artkey</code>, <code>artistkey</code>, <code>mint_id</code>, <code>master_seal</code>. It identifies records — it is never the security verification.</p>
+    </div>
+    <div class="d-row">
+      <h3>Secure Hash<span class="kind kind-sec">SECURITY</span></h3>
+      <p>SHA-256 + HMAC-SHA256 + salt. It verifies mint, approval, payout and collect. Tampering makes verification FAIL.</p>
+    </div>
+    <p class="meta-line">Canonical recorded 2026-12-09 17:55 PST · Variant filed 2026-12-09 23:10 PST · Page read and refreshed 2026-12-12 · All facts from the local record, verified 2026-12-09.</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var CANON = [
+    {name:"WORK\u00b9", tag:"editable", diff:false, desc:"The editable working surface \u2014 where the work is made and changed before it is staged.", note:"Step 1 of 6 \u00b7 the only editable surface in the flow"},
+    {name:"TEMP\u00b9", tag:"staging gate", diff:false, desc:"The staging gate: intake hash/provenance check, quarantine on MD5 mismatch, promote-lock to the vault.", note:"Step 2 of 6 \u00b7 VERIFY before you trust any TEMP\u00b9 file"},
+    {name:"seal()", tag:"sealing", diff:false, desc:"The sealing step \u2014 the staged record is sealed before it moves on to barcode and mint.", note:"Step 3 of 6 \u00b7 follows TEMP\u00b9 promote-lock"},
+    {name:"BARCODE+QR", tag:"barcode + QR", diff:false, desc:"Barcode and QR are produced for the sealed record, in that order \u2014 before the mint in the canonical form.", note:"Step 4 of 6 \u00b7 canonical order: seal() \u2192 BARCODE+QR \u2192 MINT"},
+    {name:"MINT", tag:"mint", diff:false, desc:"The mint itself, made from the sealed, barcoded record.", note:"Step 5 of 6 \u00b7 identified by its mint_id (an md5a chain ID)"},
+    {name:"SAVE", tag:"final step", diff:false, desc:"The run ends at SAVE \u2014 the canonical flow's final step.", note:"Step 6 of 6 \u00b7 pipeline form: WORK\u00b9 (editable) \u2192 TEMP\u00b9 \u2192 seal() \u2192 BARCODE+QR \u2192 MINT \u2192 SAVE"}
+  ];
+  var VARIANT = [
+    {name:"WORK\u00b9", tag:"editable", diff:false, desc:"Marked \u201ceditable\u201d in the variant as sent \u2014 same working surface as canonical.", note:"Step 1 of 11 \u00b7 annotation as sent: editable"},
+    {name:"TEMP\u00b9", tag:"staging", diff:false, desc:"TEMP\u00b9, as in canonical \u2014 the variant's accompanying lines name LOCKED TEMP\u00b9 forms of it.", note:"Step 2 of 11 \u00b7 see: LOCKED TEMP\u00b9 / LOCKED TEMP\u00b9 - HOME\u00b9 / LOCKED TEMP\u00b9 - WORK\u00b9"},
+    {name:"SECURE", tag:"differs", diff:true, desc:"SECURE appears as its own separate step \u2014 canonical has no SECURE step in the sequence.", note:"Step 3 of 11 \u00b7 differing step"},
+    {name:"LOCK", tag:"frozen", diff:true, desc:"LOCK appears as its own separate step; the position under LOCK is marked \u201cfrozen\u201d as sent.", note:"Step 4 of 11 \u00b7 differing step \u00b7 annotation as sent: frozen"},
+    {name:"HOME\u00b9", tag:"as a step", diff:true, desc:"HOME\u00b9 appears as a step in the sequence here \u2014 in canonical, HOME\u00b9 = home/ai.key stays put throughout and never travels.", note:"Step 5 of 11 \u00b7 differing step"},
+    {name:"MINT", tag:"mint", diff:false, desc:"The mint \u2014 placed before BARCODE+QR in this variant, the reverse of the canonical order.", note:"Step 6 of 11 \u00b7 order differs from canonical"},
+    {name:"BARCODE+QR", tag:"barcode + QR", diff:false, desc:"Barcode and QR, produced after the mint in this variant.", note:"Step 7 of 11 \u00b7 order differs from canonical"},
+    {name:"SECURE HASH", tag:"differs", diff:true, desc:"SECURE HASH appears as a named step in the sequence.", note:"Step 8 of 11 \u00b7 differing step"},
+    {name:"STANDBY", tag:"differs", diff:true, desc:"STANDBY follows the secure hash step in the variant's run.", note:"Step 9 of 11 \u00b7 differing step"},
+    {name:"KEEPALIVE", tag:"differs", diff:true, desc:"KEEPALIVE follows STANDBY in the variant's run.", note:"Step 10 of 11 \u00b7 differing step"},
+    {name:"REPORT", tag:"ends here", diff:true, desc:"The variant ends at REPORT \u2014 there is no SAVE step in this form.", note:"Step 11 of 11 \u00b7 differing step \u00b7 no SAVE"}
+  ];
+  var LONG = ["artist","ai","artkey","artistkey","ai.key","pass","verify","cleanup","art","rewrite","report","order","key","sealing","write","shell","avatar","sealing","sealing-chain","check","reverify","diagnose","repair","reseal","relock","reporting","master","chain","wipe","add","adding","yes","continue","next","more","again","still","going","forward","keep","key\u00b9","link","another","write","finalkey","ai.key","key","key.key","passwordkey","key.key.key"];
+  var KEYISH = {"ai.key":1,"key\u00b9":1,"finalkey":1,"key":1,"key.key":1,"passwordkey":1,"key.key.key":1};
+
+  var chainEl=document.getElementById("chain"), dTitle=document.getElementById("dTitle"),
+      dDesc=document.getElementById("dDesc"), dReads=document.getElementById("dReads"),
+      modeNote=document.getElementById("modeNote"), homeNote=document.getElementById("homeNote"),
+      btnC=document.getElementById("btnCanon"), btnV=document.getElementById("btnVariant");
+  var mode="canon", active=0;
+
+  function steps(){ return mode==="canon"?CANON:VARIANT; }
+  function render(){
+    chainEl.innerHTML="";
+    steps().forEach(function(s,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="node"+(s.diff?" is-diff":"")+(i===active?" is-active":"");
+      b.setAttribute("aria-pressed", i===active?"true":"false");
+      b.innerHTML='<span class="step">Step '+(i+1)+(s.diff?" \u00b7 differs":"")+'</span><span class="name"></span><span class="tagline"></span>';
+      b.querySelector(".name").textContent=s.name;
+      b.querySelector(".tagline").textContent=s.tag;
+      b.addEventListener("click",function(){ active=i; render(); });
+      chainEl.appendChild(b);
+      if(i<steps().length-1){ var a=document.createElement("span"); a.className="arrow"; a.setAttribute("aria-hidden","true"); a.textContent="\u2192"; chainEl.appendChild(a); }
+    });
+    var s=steps()[active];
+    dTitle.textContent=s.name;
+    dDesc.textContent=s.desc;
+    dReads.textContent=s.note;
+    var canon = mode==="canon";
+    btnC.classList.toggle("is-on",canon); btnC.setAttribute("aria-pressed",canon?"true":"false");
+    btnV.classList.toggle("is-on",!canon); btnV.setAttribute("aria-pressed",!canon?"true":"false");
+    modeNote.innerHTML = canon
+      ? 'Showing the <b style="color:var(--teal)">canonical flow</b> \u2014 6 steps, ending at SAVE.'
+      : 'Showing <b>tonight\u2019s variant</b> \u2014 11 steps, ending at REPORT with no SAVE. Differing steps are highlighted in amber.';
+    homeNote.style.display = canon ? "" : "none";
+  }
+  btnC.addEventListener("click",function(){ mode="canon"; active=0; render(); });
+  btnV.addEventListener("click",function(){ mode="variant"; active=2; render(); });
+  render();
+
+  var chainList=document.getElementById("chainList");
+  LONG.forEach(function(w){ var li=document.createElement("li"); if(w==="going"||w==="forward") li.className="gap"; li.textContent=w; chainList.appendChild(li); });
+  var ribbon=document.getElementById("ribbon");
+  LONG.forEach(function(w,i){
+    var s=document.createElement("span");
+    s.className="link"+(KEYISH[w]?" key":"")+((w==="going"||w==="forward")?" gap":"");
+    s.textContent=w;
+    ribbon.appendChild(s);
+    if(i<LONG.length-1){ var a=document.createElement("span"); a.className="r-arr"; a.setAttribute("aria-hidden","true"); a.textContent="\u2192"; ribbon.appendChild(a); }
+  });
+})();
+</script>
+</body>
+</html>

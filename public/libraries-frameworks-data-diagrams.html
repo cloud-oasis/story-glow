@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Libraries Frameworks Data Diagrams — How Code and Data Fit Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme:dark;
+  --bg:#0d1319; --surface:#151e28; --surface2:#1c2937; --ink:#e8eef3; --muted:#9aabb9; --line:#2a3a4a;
+  --teal:#2fbfae; --teal-bg:#0f2f2b; --blue:#7aa2ff; --blue-bg:#162447; --amber:#f0a832; --amber-bg:#3a2a08;
+  --violet:#a78bfa; --violet-bg:#2a1e4d; --rose:#fb7185; --rose-bg:#3d1622; --green:#4ade80;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:"Libre Franklin",sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+a{color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.hero{padding:52px 0 36px;background:var(--surface);border-bottom:1px solid var(--line);overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,6.2vw,68px);font-weight:900}
+.hero h1 span{color:var(--teal)}
+.lede{font-size:19px;color:var(--muted);margin:18px 0 22px;max-width:560px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600}
+.hero-art{background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.hero-art svg{width:100%;height:auto;display:block}
+.caption{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+.quicknav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.quicknav-inner{display:flex;gap:8px;overflow:auto;padding:12px 0;scrollbar-width:none}
+.quicknav a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px;min-height:38px;display:inline-flex;align-items:center}
+section{padding:52px 0}
+.sec-head{max-width:700px;margin-bottom:26px}
+.sec-head h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.sec-head p{color:var(--muted);font-size:17px;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);margin:0;font-size:15.5px}
+.num{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;margin-bottom:14px}
+.n-teal{background:var(--teal-bg);color:var(--teal)} .n-blue{background:var(--blue-bg);color:var(--blue)} .n-amber{background:var(--amber-bg);color:var(--amber)} .n-violet{background:var(--violet-bg);color:var(--violet)}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;font-weight:700;margin-bottom:10px}
+.tag-lib{background:var(--teal-bg);color:var(--teal)} .tag-frame{background:var(--violet-bg);color:var(--violet)} .tag-data{background:var(--blue-bg);color:var(--blue)}
+.lead-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.lead-row{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:16px 22px;border-top:1px solid var(--line);align-items:baseline}
+.lead-row:first-child{border-top:none}
+.lead-row b{font-size:16px}
+.lead-row span{color:var(--muted);font-size:15.5px}
+.lead-row code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--surface2);padding:2px 6px;border-radius:6px;color:var(--ink)}
+.explorer{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:42px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:grid;grid-template-columns:1.15fr .85fr;gap:0}
+.panel-art{padding:24px;border-right:1px solid var(--line);display:flex;align-items:center;background:var(--bg)}
+.panel-art svg{width:100%;height:auto}
+.panel-copy{padding:26px}
+.panel-copy h3{font-size:26px;margin-bottom:8px}
+.panel-copy .use{font-size:16.5px;color:var(--muted)}
+.kv{margin-top:18px;display:grid;gap:12px}
+.kv div{border-top:1px solid var(--line);padding-top:10px}
+.kv b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:"IBM Plex Mono",monospace;color:var(--teal);margin-bottom:3px}
+.kv span{font-size:15px}
+.kv code{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--surface2);padding:2px 6px;border-radius:6px}
+.stepper{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:stretch}
+.stepper-art{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stepper-art svg{width:100%;height:auto}
+.step-node{transition:.2s} .step-node.active rect,.step-node.active polygon{stroke-width:3.5}
+.step-node text{font-weight:700}
+.stepper-side{display:flex;flex-direction:column}
+.step-text{flex:1}
+.step-text h3{font-size:22px;margin-bottom:8px}
+.step-text p{color:var(--muted)}
+.step-controls{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-weight:700;padding:12px;cursor:pointer;min-height:48px;font-size:15px}
+.btn.secondary{background:var(--surface);color:var(--ink)}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dot{height:6px;flex:1;border-radius:999px;background:var(--line)} .dot.on{background:var(--teal)}
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);background:var(--surface2);padding:14px 16px}
+td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+.shape{display:inline-grid;place-items:center;width:34px;height:26px;vertical-align:middle;margin-right:8px}
+.principle{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.principle:last-child{border-bottom:none}
+.check{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#0b1512;display:grid;place-items:center;font-weight:800;margin-top:2px}
+.principle h3{font-size:17px} .principle p{color:var(--muted);margin:3px 0 0;font-size:15px}
+.chooser{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.choice{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.choice p{margin:0;font-weight:600} .choice span{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--teal-bg);color:var(--teal);padding:6px 9px;border-radius:999px;white-space:nowrap;font-weight:600}
+.stack-diagram{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.stack-layer{border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.stack-layer:last-child{margin-bottom:0}
+.stack-layer b{font-size:15px} .stack-layer span{font-size:13.5px;color:var(--muted)}
+.deep{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.deep .card{display:flex;flex-direction:column;gap:10px}
+.deep h3{font-size:22px}
+.deep .meta{display:flex;flex-wrap:wrap;gap:8px}
+.deep .meta span{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:5px 9px;border-radius:999px}
+.deep ul{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+.deep li{margin:4px 0}
+.code{background:#0a0f14;color:#dbe7f0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.gloss div{padding:13px 0;border-bottom:1px solid var(--line)}
+.gloss dt{font-weight:800;font-size:15.5px}
+.gloss dd{margin:2px 0 0;color:var(--muted);font-size:15px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;font-size:16px}
+.faq p{color:var(--muted);margin:10px 0 0;font-size:15.5px}
+.callout{background:var(--teal-bg);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.callout p{margin:0;color:var(--ink);font-size:16px}
+@media(max-width:820px){.deep,.spec,.gloss{grid-template-columns:1fr}}
+@media(max-width:820px){ .hero-grid,.panel,.stepper{grid-template-columns:1fr} .panel-art{border-right:none;border-bottom:1px solid var(--line)} .grid3,.grid2,.chooser{grid-template-columns:1fr} .lead-row{grid-template-columns:1fr;gap:2px} td:first-child{white-space:normal} .quicknav-inner{flex-wrap:wrap;overflow:visible} th,td{padding:12px 10px;font-size:14px} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Code · Data · Reference · Uncondensed edition</div>
+      <h1>Libraries Frameworks<br><span>Data Diagrams</span></h1>
+      <p class="lede">A library is code you call. A framework is code that calls you. A data diagram is how you see the shape of the data moving between them. This page maps the Core AI stack — NumPy to PyTorch to Postgres — and the diagrams that make its data legible.</p>
+      <div class="hero-meta"><span class="pill">Refreshed 12 December 2026</span><span class="pill">7 full deep dives</span><span class="pill">Inversion of control, explained</span><span class="pill">Every diagram family</span><span class="pill">Worked examples + glossary ↓</span></div>
+    </div>
+    <div class="hero-art" aria-label="Diagram showing library, framework and data layers">
+      <svg viewBox="0 0 420 280" role="img" aria-label="Stack diagram: application on top of framework on top of libraries, with data flowing through">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0e7569"/></marker></defs>
+        <text x="210" y="22" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" letter-spacing="2" fill="#9aabb9">YOU CALL · IT CALLS YOU · DATA FLOWS THROUGH</text>
+        <rect x="30" y="38" width="360" height="52" rx="12" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><text x="52" y="60" font-weight="800" font-size="14">YOUR CODE</text><text x="52" y="78" font-size="12" fill="#9aabb9">prompts · features · business rules</text><text x="368" y="68" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#0e7569">app</text>
+        <line x1="210" y1="90" x2="210" y2="108" stroke="#0e7569" stroke-width="2.5" marker-end="url(#arr)"/>
+        <rect x="30" y="112" width="360" height="52" rx="12" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="52" y="134" font-weight="800" font-size="14">FRAMEWORK</text><text x="52" y="152" font-size="12" fill="#9aabb9">PyTorch · TensorFlow — owns the loop, calls your model</text><text x="368" y="142" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#6d28d9">framework</text>
+        <line x1="210" y1="164" x2="210" y2="182" stroke="#0e7569" stroke-width="2.5" marker-end="url(#arr)"/>
+        <rect x="30" y="186" width="172" height="52" rx="12" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="46" y="208" font-weight="800" font-size="13">LIBRARIES</text><text x="46" y="225" font-size="11" fill="#9aabb9">NumPy · pandas · SciPy</text>
+        <rect x="218" y="186" width="172" height="52" rx="12" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="234" y="208" font-weight="800" font-size="13">DATA</text><text x="234" y="225" font-size="11" fill="#9aabb9">arrays · tables · tensors · rows</text>
+        <text x="210" y="262" text-anchor="middle" font-size="12" fill="#9aabb9">A data diagram draws that bottom layer so everyone sees the same shape.</text>
+      </svg>
+      <p class="caption">Libraries give you tools. Frameworks give you a structure. Diagrams give you a shared picture of the data.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="quicknav"><div class="wrap quicknav-inner">
+  <a href="#stack">The stack</a><a href="#what">Library vs framework</a><a href="#explorer">The explorer</a><a href="#deep">Deep dives</a><a href="#spectrum">The spectrum</a><a href="#shapes">Data shapes</a><a href="#walkthrough">Walk a pipeline</a><a href="#read">Read a data diagram</a><a href="#notation">Diagram notation</a><a href="#diagrams">Diagram families</a><a href="#worked">Worked examples</a><a href="#clear">Make it clear</a><a href="#choose">Choose the right one</a><a href="#glossary">Glossary &amp; FAQ</a>
+</div></nav>
+
+<main class="wrap">
+<section id="stack">
+  <div class="sec-head"><h2>The stack at a glance</h2><p>The Core AI environment in one view — what each layer is, and the data shape it works with. Versions are the pinned Core AI OS install: Python 3.12, 51 packages.</p></div>
+  <div class="lead-list">
+    <div class="lead-row"><b>NumPy 2.5.5 — library</b><span>The array library everything else builds on. One type, the <code>ndarray</code>, and fast operations over whole arrays at once. Shape <code>(n, d)</code> is its native language.</span></div>
+    <div class="lead-row"><b>pandas 3.1.2 — library</b><span>Tables in memory: <code>DataFrame</code> and <code>Series</code> with labelled rows and columns. Cleaning, joining, grouping, and reshaping tabular data before it becomes arrays or tensors.</span></div>
+    <div class="lead-row"><b>SciPy 1.18.1 — library</b><span>Scientific computing on top of NumPy — optimisation, statistics, signal processing, sparse matrices. Called when NumPy's basics aren't enough.</span></div>
+    <div class="lead-row"><b>scikit-learn 1.10 — library / toolkit</b><span>Classical machine learning with one consistent pattern: <code>fit</code> / <code>predict</code> / <code>transform</code>. Estimators, pipelines, and cross-validation that compose like Lego.</span></div>
+    <div class="lead-row"><b>PyTorch 2.15 + TensorFlow 2.22 — frameworks</b><span>Deep-learning frameworks. They own the training loop, autograd, and device placement, and call <em>your</em> model code inside their structure. Tensors in, gradients out.</span></div>
+    <div class="lead-row"><b>JAX 0.12.1 — library / framework</b><span>NumPy-like code that compiles: <code>jit</code>, <code>grad</code>, <code>vmap</code> transform pure functions into accelerated programs for CPU, GPU, and TPU.</span></div>
+  </div>
+
+  <div class="stack-diagram" style="margin-top:16px" aria-label="Layered stack diagram">
+    <div class="stack-layer" style="background:var(--surface2)"><b>L5 — Applications</b><span>Avatar gateways · story pipelines · vault · cipher</span></div>
+    <div class="stack-layer" style="background:var(--violet-bg)"><b>L2–L3 — Frameworks &amp; Inference</b><span>PyTorch · TensorFlow · JAX · llama.cpp (local LLM on :8080)</span></div>
+    <div class="stack-layer" style="background:var(--teal-bg)"><b>L1 — Libraries</b><span>NumPy · pandas · SciPy · scikit-learn</span></div>
+    <div class="stack-layer" style="background:var(--blue-bg)"><b>Data layer</b><span>Postgres + .md5a sidecars · SQLite fallback · Disk — the shapes the diagrams below describe</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-top:10px">That layering is the Core AI architecture (L0 substrate → L5 applications): libraries at the bottom are interchangeable tools; frameworks above them set the rules the application code lives inside.</p>
+</section>
+
+<section id="what" style="padding-top:8px">
+  <div class="sec-head"><h2>Library vs framework vs data diagram</h2><p>Three different kinds of thing that are constantly confused — because a single project uses all three at once.</p></div>
+  <div class="grid3">
+    <article class="card"><span class="tag tag-lib">Library</span><h3>You call it</h3><p>A collection of functions and types you invoke from your code, when you choose. NumPy doesn't decide your program's structure — <code>np.mean(x)</code> just does one job and returns. You stay in control of the flow.</p></article>
+    <article class="card"><span class="tag tag-frame">Framework</span><h3>It calls you</h3><p>A skeleton application with the main loop already written. You fill in the blanks — a model's <code>forward()</code>, a route handler — and the framework calls them at the right moments. This flip is called <strong>inversion of control</strong>.</p></article>
+    <article class="card"><span class="tag tag-data">Data diagram</span><h3>It shows the shape</h3><p>A drawing of data: what entities exist, what fields they carry, how they relate, and how data flows and transforms. It is not code — it's the map both library and framework code are checked against.</p></article>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <article class="card"><h3>The Hollywood principle</h3><p>“Don't call us, we'll call you.” With a library, your code is the director. With a framework, you're an actor handed lines: PyTorch's training loop calls your <code>forward()</code> thousands of times; a web framework calls your handler when a request arrives. Neither is better — libraries compose freely, frameworks remove boilerplate and enforce conventions a team can share. Most real stacks mix both: scikit-learn feels like a library until its <code>Pipeline</code> starts orchestrating your transformers like a framework.</p></article>
+    <article class="card"><h3>Why the diagram matters as much as the code</h3><p>Code shows <em>how</em> data moves; a diagram shows <em>what</em> the data is. When a gateway stores avatars in Postgres with .md5a sidecars on disk and an SQLite fallback, no single file shows that whole shape — the data diagram does. It's the artefact a new reader, a reviewer, or future-you uses to answer “where does this field come from, and what breaks if it changes?” in thirty seconds.</p></article>
+  </div>
+</section>
+
+<section id="explorer" style="padding-top:8px">
+  <div class="sec-head"><h2>The library &amp; framework explorer</h2><p>Tap through the six core tools. Each panel draws its central data shape — because in this stack, the shape <em>is</em> the API.</p></div>
+
+  <div class="explorer">
+    <div class="tabs" role="tablist" aria-label="Libraries and frameworks" id="tabs"></div>
+    <div class="panel">
+      <div class="panel-art" id="panelArt"></div>
+      <div class="panel-copy">
+        <h3 id="panelTitle"></h3>
+        <p class="use" id="panelUse"></p>
+        <div class="kv">
+          <div><b>Core data shape</b><span id="panelShape"></span></div>
+          <div><b>You write</b><span id="panelWrite"></span></div>
+          <div><b>Watch out for</b><span id="panelPitfall"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-top:12px">Also in the wider ecosystem: <strong>Matplotlib</strong> (plotting library — figures, axes, artists), <strong>FastAPI / Flask</strong> (web frameworks — they call your route functions), <strong>SQLAlchemy</strong> (database library that becomes framework-like with its ORM), and <strong>Polars / DuckDB</strong> (modern table libraries challenging pandas on speed).</p>
+</section>
+
+<section id="deep" style="padding-top:8px">
+  <div class="sec-head"><h2>Deep dives: every tool, uncondensed</h2><p>What each one actually is, the objects you live in, a representative snippet, where it shines, where it hurts, and the job it does in the Core AI stack.</p></div>
+  <div class="deep">
+    <article class="card"><span class="tag tag-lib">Library · NumPy 2.5.5</span><h3>NumPy — the array foundation</h3><div class="meta"><span>ndarray</span><span>dtype</span><span>broadcasting</span><span>vectorisation</span></div>
+      <p>NumPy replaces Python loops over numbers with operations over whole contiguous blocks of memory, executed in compiled code. An <code>ndarray</code> is defined by three things: a shape tuple, a single <code>dtype</code> for every element, and strides describing how to step through memory. Views share memory with their parent array — slicing is nearly free, and mutating a view mutates the original.</p>
+      <pre class="code">import numpy as np
+X = np.random.randn(1000, 8)      # shape (1000, 8)
+mu = X.mean(axis=0)               # shape (8,)
+Z = (X - mu) / X.std(axis=0)      # broadcasting (8,) over rows
+print(Z.shape, Z.dtype)           # (1000, 8) float64</pre>
+      <ul><li><strong>Shines:</strong> linear algebra, statistics, image and signal arrays, interchange format for everything else.</li><li><strong>Hurts:</strong> one dtype per array (no mixed tables), silent broadcasting, memory blow-ups when an outer operation materialises an (n, n) block.</li><li><strong>In Core AI:</strong> L1 base layer — pandas, SciPy, scikit-learn, and the frameworks all accept or return NumPy arrays.</li></ul></article>
+
+    <article class="card"><span class="tag tag-lib">Library · pandas 3.1.2</span><h3>pandas — tables with labels</h3><div class="meta"><span>DataFrame</span><span>Series</span><span>Index</span><span>groupby · merge · pivot</span></div>
+      <p>pandas is built for data that arrives as records: CSVs, database extracts, logs, registries. Columns carry names and individual dtypes; rows carry an index that operations align on. The core verbs form a small language — <code>filter, assign, groupby, merge, pivot, melt, resample</code> — and most data-cleaning work is a chain of them.</p>
+      <pre class="code">import pandas as pd
+df = pd.read_csv("registry.csv")
+clean = (df.drop_duplicates("mint_id")
+           .assign(sealed=lambda d: d.seal.notna())
+           .groupby("artist", as_index=False)
+           .agg(rows=("mint_id", "count"),
+                sealed=("sealed", "sum")))</pre>
+      <ul><li><strong>Shines:</strong> messy tabular data, joins, time series, quick inspection with <code>head / describe / value_counts</code>.</li><li><strong>Hurts:</strong> in-memory only, index-alignment surprises, copy-on-write semantics you must learn, slow row-by-row loops.</li><li><strong>In Core AI:</strong> registry and record wrangling before anything becomes an array, a tensor, or a database row.</li></ul></article>
+
+    <article class="card"><span class="tag tag-lib">Library · SciPy 1.18.1</span><h3>SciPy — scientific computing</h3><div class="meta"><span>optimize</span><span>stats</span><span>signal</span><span>sparse</span><span>linalg</span></div>
+      <p>SciPy is a federation of subpackages on top of NumPy, each a specialist: <code>scipy.optimize</code> for minimisation and curve fitting, <code>scipy.stats</code> for distributions and hypothesis tests, <code>scipy.signal</code> for filtering and spectra, <code>scipy.sparse</code> for matrices that are mostly zeros, <code>scipy.integrate</code> and <code>scipy.interpolate</code> for calculus on sampled data.</p>
+      <pre class="code">from scipy import optimize, stats
+# fit y = a * exp(-b * x) to observations
+f = lambda x, a, b: a * np.exp(-b * x)
+popt, pcov = optimize.curve_fit(f, x, y, p0=[1.0, 0.1])
+t, p = stats.ttest_ind(group_a, group_b)</pre>
+      <ul><li><strong>Shines:</strong> anything with a textbook algorithm and a known name — if it has a Wikipedia page, SciPy probably implements it.</li><li><strong>Hurts:</strong> API surface is enormous and uneven; sparse-matrix formats (CSR, CSC, COO) each suit different operations.</li><li><strong>In Core AI:</strong> the specialist called when NumPy's basics run out — statistics, optimisation, sparse features.</li></ul></article>
+
+    <article class="card"><span class="tag tag-lib">Library / toolkit · scikit-learn 1.10</span><h3>scikit-learn — one contract for ML</h3><div class="meta"><span>fit · predict · transform</span><span>Pipeline</span><span>cross_val_score</span></div>
+      <p>Every model is an <em>estimator</em>: <code>fit(X, y)</code> learns, <code>predict(X)</code> applies, transformers add <code>transform(X)</code>. Because the contract never changes, a scaler, a feature selector, and a random forest compose into a <code>Pipeline</code> that is itself an estimator — which is also the correct defence against data leakage, since preprocessing is refit inside each cross-validation fold.</p>
+      <pre class="code">from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import cross_val_score
+
+pipe = Pipeline([("scale", StandardScaler()),
+                 ("clf", RandomForestClassifier())])
+scores = cross_val_score(pipe, X, y, cv=5)</pre>
+      <ul><li><strong>Shines:</strong> tabular ML, baselines, honest evaluation, feature engineering, model selection.</li><li><strong>Hurts:</strong> CPU-bound, no deep learning, awkward with very large or streaming data.</li><li><strong>In Core AI:</strong> classical ML and the evaluation discipline — split first, fit inside the pipeline, report the spread not just the mean.</li></ul></article>
+
+    <article class="card"><span class="tag tag-frame">Framework · PyTorch 2.15</span><h3>PyTorch — define by run</h3><div class="meta"><span>Tensor</span><span>nn.Module</span><span>autograd</span><span>DataLoader</span></div>
+      <p>You write a model as a class with a <code>forward()</code> method; executing it builds the computation graph, and <code>loss.backward()</code> walks that graph computing gradients for every parameter. Training is an explicit loop you write — zero gradients, forward, loss, backward, optimiser step — which makes debugging feel like ordinary Python: print shapes, set breakpoints, inspect tensors.</p>
+      <pre class="code">import torch, torch.nn as nn
+class Net(nn.Module):
+    def __init__(self, d_in, d_hidden, d_out):
+        super().__init__()
+        self.body = nn.Sequential(
+            nn.Linear(d_in, d_hidden), nn.ReLU(),
+            nn.Linear(d_hidden, d_out))
+    def forward(self, x):          # x: (B, d_in)
+        return self.body(x)        #    (B, d_out)
+
+model = Net(8, 64, 3)
+opt = torch.optim.AdamW(model.parameters())
+for xb, yb in loader:
+    opt.zero_grad()
+    loss = nn.CrossEntropyLoss()(model(xb), yb)
+    loss.backward(); opt.step()</pre>
+      <ul><li><strong>Shines:</strong> research, custom architectures, debuggability, the largest model zoo.</li><li><strong>Hurts:</strong> production serving needs extra pieces (TorchServe, ONNX export); shape and device errors are yours to catch.</li><li><strong>In Core AI:</strong> L2 deep-learning framework, CPU-only in this install — small models, embeddings, experiments.</li></ul></article>
+
+    <article class="card"><span class="tag tag-frame">Framework · TensorFlow 2.22</span><h3>TensorFlow — train once, deploy anywhere</h3><div class="meta"><span>Keras</span><span>tf.data</span><span>SavedModel</span><span>TFLite</span></div>
+      <p>TensorFlow's centre of gravity is deployment. Keras gives a high-level model API where <code>model.fit()</code> owns epochs, batching, callbacks, and checkpointing; <code>tf.data</code> builds input pipelines as dataflow graphs; a trained model exports as a SavedModel and converts to TFLite for phones and edge devices, or TF.js for the browser.</p>
+      <pre class="code">import tensorflow as tf
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(64, activation="relu"),
+    tf.keras.layers.Dense(3)])
+model.compile(optimizer="adam",
+              loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+              metrics=["accuracy"])
+model.fit(train_ds, epochs=10, validation_data=val_ds)
+model.save("model.keras")</pre>
+      <ul><li><strong>Shines:</strong> production serving, mobile/edge, mature data pipelines, TPUs.</li><li><strong>Hurts:</strong> two execution modes (eager vs graph) to keep straight; heavier install; API churn across versions.</li><li><strong>In Core AI:</strong> the second L2 framework — kept alongside PyTorch so models and examples from either ecosystem run.</li></ul></article>
+
+    <article class="card"><span class="tag tag-frame">Library / framework · JAX 0.12.1</span><h3>JAX — transform the function</h3><div class="meta"><span>jit</span><span>grad</span><span>vmap</span><span>pmap · shard</span></div>
+      <p>JAX is NumPy's API over a compiler (XLA). You write pure functions — no mutation, no hidden state, randomness passed as explicit keys — and then transform them: <code>grad</code> differentiates, <code>jit</code> compiles, <code>vmap</code> batches, and the transforms nest in any order. It is the most mathematical style in the stack, and the one where the data-flow diagram and the code most nearly coincide.</p>
+      <pre class="code">import jax, jax.numpy as jnp
+def loss(params, x, y):
+    pred = x @ params
+    return jnp.mean((pred - y) ** 2)
+
+step = jax.jit(jax.grad(loss))       # compiled gradient fn
+grads = step(params, x_batch, y_batch)
+batched = jax.vmap(loss, in_axes=(None, 0, 0))</pre>
+      <ul><li><strong>Shines:</strong> custom derivatives, second-order methods, TPU/GPU scaling, research that is really applied maths.</li><li><strong>Hurts:</strong> purity rules bite (in-place updates, data-dependent Python control flow), compile-time surprises, smaller ecosystem.</li><li><strong>In Core AI:</strong> the functional escape hatch — when a model is easier to state as maths than as layers.</li></ul></article>
+
+    <article class="card"><span class="tag tag-data">The data layer</span><h3>Postgres, SQLite &amp; .md5a sidecars</h3><div class="meta"><span>tables · rows · keys</span><span>sidecar files</span><span>fallback</span></div>
+      <p>Frameworks and libraries compute; the data layer remembers. In Core AI the avatar gateways store records in Postgres, write a <code>.md5a</code> sidecar file per record on disk, and fall back to SQLite when Postgres is absent. That triple is exactly what an ER diagram plus a data-flow diagram describe: the tables and keys (structure), and the write path with its fallback branch (movement).</p>
+      <pre class="code">-- structure: what exists, and how it joins
+CREATE TABLE avatar (
+  mint_id   TEXT PRIMARY KEY,
+  artkey    TEXT NOT NULL,
+  artistkey TEXT NOT NULL,
+  seal      TEXT
+);
+CREATE TABLE story (
+  story_id  TEXT PRIMARY KEY,
+  mint_id   TEXT REFERENCES avatar(mint_id),
+  seal      TEXT
+);</pre>
+      <ul><li><strong>Shines:</strong> durability, queries, joins, constraints that reject bad data at the door.</li><li><strong>Hurts:</strong> schema migrations, and sidecars that can drift from the database unless the write path is transactional in spirit.</li><li><strong>In Core AI:</strong> the shapes every diagram on this page ultimately describes.</li></ul></article>
+  </div>
+</section>
+
+<section id="spectrum" style="padding-top:8px">
+  <div class="sec-head"><h2>Library ↔ framework: it's a spectrum</h2><p>Few tools sit at the pure ends. Judge any tool by who owns the loop, who owns the lifecycle, and how hard it is to leave.</p></div>
+  <div class="lead-list">
+    <div class="lead-row"><b>Who owns control flow?</b><span>Library: your <code>main()</code>. Framework: its loop calls your callbacks. Middle ground: scikit-learn's <code>Pipeline</code>, SQLAlchemy's session, a CLI toolkit's command dispatch.</span></div>
+    <div class="lead-row"><b>Who owns the lifecycle?</b><span>Library: objects live and die in your code. Framework: it creates, configures, and tears down — a web framework per request, Keras per epoch, a game engine per frame.</span></div>
+    <div class="lead-row"><b>How do you extend it?</b><span>Library: call more functions, or wrap them. Framework: subclass, register, implement an interface — <code>nn.Module</code>, a route handler, a plugin hook.</span></div>
+    <div class="lead-row"><b>How hard is it to leave?</b><span>Library: swap the calls. Framework: your code's shape <em>is</em> the framework's shape, so leaving means restructuring. That lock-in is the price of the boilerplate it removed.</span></div>
+    <div class="lead-row"><b>What does it decide for you?</b><span>Project layout, naming, where configuration lives, how errors surface. Conventions are a feature when a team shares them and friction when you don't.</span></div>
+    <div class="lead-row"><b>Examples across domains</b><span>Web: requests (library) vs Django / FastAPI (frameworks). Data: pandas (library) vs Airflow / dbt (frameworks that generate their own diagrams). ML: NumPy (library) vs PyTorch / TensorFlow (frameworks). Plotting: Matplotlib (library with framework-ish artists).</span></div>
+  </div>
+  <div class="callout" style="margin-top:16px"><p><strong>The one-sentence test:</strong> if you can delete the tool and your program's structure survives, it was a library. If deleting it deletes the structure, it was a framework.</p></div>
+</section>
+
+<section id="shapes" style="padding-top:8px">
+  <div class="sec-head"><h2>Data shapes field guide</h2><p>Every diagram and every API in this stack is, underneath, a claim about shape. Name the shape first and the tool choice usually follows.</p></div>
+  <div class="spec">
+    <article class="card"><h3>Scalar · vector · matrix · tensor</h3><p><code>()</code> one number (a loss). <code>(d,)</code> a vector (one embedding). <code>(n, d)</code> a matrix (a dataset). <code>(B, T, C)</code> a tensor (batch × time × channels). Rank is the number of axes; most ML bugs are rank or axis-order bugs.</p></article>
+    <article class="card"><h3>Tabular</h3><p>Rows are records, columns are fields, each column one type. Home of pandas, SQL, and scikit-learn. The diagram is an ER diagram; the failure mode is a join that silently multiplies rows.</p></article>
+    <article class="card"><h3>Time series</h3><p>Values indexed by time, often irregularly. Resampling, rolling windows, and leakage-from-the-future are the whole game. Draw the time axis on the diagram or someone will train on tomorrow.</p></article>
+    <article class="card"><h3>Text &amp; embeddings</h3><p>Strings become token ids <code>(B, T)</code>, then embeddings <code>(B, T, d_model)</code>. Vocabulary size and sequence length are shape decisions with memory consequences.</p></article>
+    <article class="card"><h3>Images</h3><p><code>(H, W, C)</code> in NumPy and TensorFlow, <code>(C, H, W)</code> in PyTorch — the single most common cross-framework shape trap. State the convention on the diagram.</p></article>
+    <article class="card"><h3>Sparse &amp; graph</h3><p>Mostly-zero matrices stored as (row, col, value) triples, and nodes-plus-edges structures. Dense diagrams lie about both; annotate density and edge direction instead.</p></article>
+  </div>
+</section>
+
+<section id="walkthrough" style="padding-top:8px">
+  <div class="sec-head"><h2>Walk a data pipeline, step by step</h2><p>A data-flow diagram is read by tracing one record through it. Step through a training pipeline and watch a raw row become a trained model.</p></div>
+  <div class="stepper">
+    <div class="stepper-art">
+      <svg viewBox="0 0 360 430" role="img" aria-label="Data pipeline diagram from raw data to served model">
+        <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aabb9"/></marker></defs>
+        <g class="step-node" data-step="0"><rect x="100" y="8" width="160" height="44" rx="10" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="180" y="35" text-anchor="middle" font-weight="700">Raw data (CSV / DB)</text></g>
+        <line x1="180" y1="52" x2="180" y2="76" stroke="#9aabb9" stroke-width="2" marker-end="url(#a2)"/>
+        <g class="step-node" data-step="1"><rect x="85" y="80" width="190" height="48" rx="8" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><text x="180" y="102" text-anchor="middle" font-weight="600">Clean — pandas</text><text x="180" y="119" text-anchor="middle" font-size="12" fill="#9aabb9">DataFrame in, DataFrame out</text></g>
+        <line x1="180" y1="128" x2="180" y2="152" stroke="#9aabb9" stroke-width="2" marker-end="url(#a2)"/>
+        <g class="step-node" data-step="2"><polygon points="180,156 268,200 180,244 92,200" fill="#3a2a08" stroke="#b45309" stroke-width="2"/><text x="180" y="196" text-anchor="middle" font-weight="700">Valid?</text><text x="180" y="214" text-anchor="middle" font-size="12">schema check</text></g>
+        <line x1="268" y1="200" x2="312" y2="200" stroke="#9aabb9" stroke-width="2" marker-end="url(#a2)"/><text x="282" y="190" font-size="12" font-weight="700">No</text>
+        <g class="step-node" data-step="3"><rect x="262" y="238" width="92" height="48" rx="8" fill="#3d1622" stroke="#be123c" stroke-width="2"/><text x="308" y="260" text-anchor="middle" font-weight="600" font-size="13">Quarantine</text><text x="308" y="276" text-anchor="middle" font-size="11">log &amp; drop</text></g>
+        <path d="M308 238 L308 104 L279 104" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+        <line x1="180" y1="244" x2="180" y2="268" stroke="#9aabb9" stroke-width="2" marker-end="url(#a2)"/><text x="190" y="262" font-size="12" font-weight="700">Yes</text>
+        <g class="step-node" data-step="4"><rect x="85" y="272" width="190" height="48" rx="8" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="180" y="294" text-anchor="middle" font-weight="600">Train — PyTorch</text><text x="180" y="311" text-anchor="middle" font-size="12" fill="#9aabb9">tensors → gradients → weights</text></g>
+        <line x1="180" y1="320" x2="180" y2="344" stroke="#9aabb9" stroke-width="2" marker-end="url(#a2)"/>
+        <g class="step-node" data-step="5"><rect x="100" y="348" width="160" height="44" rx="22" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="180" y="375" text-anchor="middle" font-weight="700">Model served</text></g>
+      </svg>
+    </div>
+    <div class="card stepper-side">
+      <div class="step-text"><div class="eyebrow" id="stepCount">Step 1 of 6</div><h3 id="stepTitle"></h3><p id="stepBody"></p></div>
+      <div class="dots" id="dots"></div>
+      <div class="step-controls"><button class="btn secondary" id="prevBtn">← Back</button><button class="btn" id="nextBtn">Next step →</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="read" style="padding-top:8px">
+  <div class="sec-head"><h2>How to read any data diagram in four moves</h2><p>Works on an ER diagram in a schema review, a data-flow diagram in a design doc, or a tensor-shape sketch on a whiteboard.</p></div>
+  <div class="grid2">
+    <article class="card"><div class="num n-teal">1</div><h3>Find the entities &amp; the title first</h3><p>The title states what system or dataset this is. The boxes are the nouns — tables, tensors, stores. Start by naming them all before following a single arrow.</p></article>
+    <article class="card"><div class="num n-blue">2</div><h3>Read the fields &amp; types</h3><p>Inside each entity: field names, types, and which one is the key. A field with no type, or a relationship with no key on either side, is a question to ask — not a detail to skip.</p></article>
+    <article class="card"><div class="num n-amber">3</div><h3>Follow the relationships &amp; flows</h3><p>Crow's-foot ends mean “many”, a plain line means “one”. Arrows show direction of flow or dependency. Trace one record's full journey — source to sink — before studying branches.</p></article>
+    <article class="card"><div class="num n-violet">4</div><h3>Check shapes, volumes &amp; failure paths</h3><p>What are the dimensions — <code>(batch, seq, d_model)</code>? How many rows? What happens to bad, missing, or duplicate data? The quarantine path and the null case are where real systems differ from tidy diagrams.</p></article>
+  </div>
+</section>
+
+<section id="notation" style="padding-top:8px">
+  <div class="sec-head"><h2>Data diagram notation cheat sheet</h2><p>Three diagram families cover most of what you'll meet: entity–relationship (structure), data-flow (movement), and shape diagrams (arrays &amp; tensors).</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Shape / mark</th><th>Meaning</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td><span class="shape"><svg width="34" height="22"><rect x="2" y="2" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="9" x2="32" y2="9" stroke="currentColor" stroke-width="2"/></svg></span>Entity / table</td><td>A stored thing — a database table, a class, a dataset. Header is its name, rows below are fields</td><td>ER diagrams</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><circle cx="8" cy="11" r="4" fill="currentColor"/><line x1="12" y1="11" x2="30" y2="11" stroke="currentColor" stroke-width="2"/></svg></span>Key field</td><td>Primary key (●) uniquely identifies a row; foreign key links to another entity's key</td><td>ER diagrams</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><line x1="2" y1="11" x2="24" y2="11" stroke="currentColor" stroke-width="2"/><path d="M24,11 L32,5 M24,11 L32,11 M24,11 L32,17" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>Crow's foot</td><td>“Many” end of a relationship — one avatar has many story records; the plain end is “one”</td><td>ER diagrams</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><line x1="2" y1="11" x2="28" y2="11" stroke="currentColor" stroke-width="2"/><path d="M28,5 L34,11 L28,17 z" fill="currentColor"/></svg></span>Data flow</td><td>Data moves this way, labelled with what moves — <em>cleaned rows</em>, <em>embeddings</em>, <em>seal</em></td><td>Data-flow, pipeline</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><path d="M4,4 L30,4 L30,11 L4,11 Z M4,11 L4,18 L30,18 L30,11" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Data store</td><td>Where data rests — a database, a file, a .md5a sidecar, an object store</td><td>Data-flow diagrams</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><rect x="4" y="3" width="26" height="16" rx="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Process / transform</td><td>A step that changes data — clean, join, train, seal. Verb phrase, one job</td><td>Data-flow, pipeline</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><rect x="3" y="5" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="3" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="19" y="5" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Tensor / array shape</td><td>Stacked boxes with a shape label — <code>(B, T, C)</code> batch × time × channels. Shape errors are the #1 deep-learning bug</td><td>ML diagrams</td></tr>
+      <tr><td><span class="shape"><svg width="34" height="22"><polygon points="17,1 33,11 17,21 1,11" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Decision / validation</td><td>A check that branches the flow — schema valid? seal verifies? — with labelled exits</td><td>Pipeline diagrams</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2" style="margin-top:16px">
+    <article class="card"><h3>ER diagram — structure</h3><p><strong>Avatar</strong> (<code>mint_id</code> PK, <code>artkey</code>, <code>artistkey</code>) —1:N→ <strong>Story</strong> (<code>story_id</code> PK, <code>mint_id</code> FK, <code>seal</code>). The diagram answers: what exists, and how does it join? It says nothing about order or timing.</p></article>
+    <article class="card"><h3>Data-flow diagram — movement</h3><p>WORK¹ (editable) → TEMP¹ staging → <code>seal()</code> → BARCODE + QR → MINT → SAVE, with HOME¹ (<code>home/ai.key</code>) staying put throughout. The diagram answers: where does data go, and what transforms it on the way?</p></article>
+  </div>
+</section>
+
+<section id="diagrams" style="padding-top:8px">
+  <div class="sec-head"><h2>Diagram families, uncondensed</h2><p>Nine diagram types cover nearly everything drawn about code and data. Each answers one question well and the others badly — picking the family <em>is</em> the first design decision.</p></div>
+  <div class="lead-list">
+    <div class="lead-row"><b>Entity–relationship (ER)</b><span><strong>Answers:</strong> what exists, what fields it carries, how it joins. Entities are boxes with typed fields and keys; crow's-foot ends mark “many”. <strong>Pitfall:</strong> drawing processes or order into it — an ER diagram has no clock.</span></div>
+    <div class="lead-row"><b>Data-flow (DFD)</b><span><strong>Answers:</strong> where data goes and what transforms it. Stores, processes, external entities, labelled flows. <strong>Pitfall:</strong> unlabelled arrows, and flows that teleport between stores with no process in between.</span></div>
+    <div class="lead-row"><b>Pipeline / DAG</b><span><strong>Answers:</strong> what runs, in what dependency order, and what can run in parallel. Nodes are jobs; edges are “must finish before”. Airflow and dbt generate these from code. <strong>Pitfall:</strong> hiding the data shape on each edge — a DAG of jobs with no schemas is half a diagram.</span></div>
+    <div class="lead-row"><b>Tensor-shape diagram</b><span><strong>Answers:</strong> what shape enters and leaves every layer. Annotate every arrow: <code>(B, T, C) → (B, T, H)</code>. <strong>Pitfall:</strong> omitting the batch axis, then discovering it in a broadcasting error at 2 a.m.</span></div>
+    <div class="lead-row"><b>Architecture / stack diagram</b><span><strong>Answers:</strong> what the layers and components are and who may talk to whom — like the L0→L5 Core AI stack at the top of this page. <strong>Pitfall:</strong> boxes with no labelled interfaces; “the backend” is not an interface.</span></div>
+    <div class="lead-row"><b>Sequence diagram</b><span><strong>Answers:</strong> who calls whom, in what order, over time. Vertical lifelines, horizontal messages. The right tool for “the framework calls your <code>forward()</code>” — inversion of control is literally drawable. <strong>Pitfall:</strong> using it for data structure; it shows messages, not schemas.</span></div>
+    <div class="lead-row"><b>State diagram</b><span><strong>Answers:</strong> what states a record can be in and which transitions are legal — Draft → Minted → Verified → Active → Sealed, with unseal and archive as guarded exits. <strong>Pitfall:</strong> missing the terminal and error states; every state needs an answer for “and then what?”.</span></div>
+    <div class="lead-row"><b>Class / UML diagram</b><span><strong>Answers:</strong> what types exist in code, their methods, and inheritance or composition between them. <strong>Pitfall:</strong> drawing the whole codebase; draw the seam you are arguing about.</span></div>
+    <div class="lead-row"><b>Lineage diagram</b><span><strong>Answers:</strong> where did this field, seal, or number come from — every upstream source and transform. The audit diagram. <strong>Pitfall:</strong> stopping at the last transform; lineage that ends at “the pipeline” proves nothing.</span></div>
+  </div>
+</section>
+
+<section id="worked" style="padding-top:8px">
+  <div class="sec-head"><h2>Worked examples</h2><p>The same small system drawn three ways — structure, movement, and state — plus the end-to-end code the diagrams describe.</p></div>
+  <div class="grid2">
+    <article class="card"><h3>1 · Structure (ER)</h3>
+      <svg viewBox="0 0 400 190" role="img" aria-label="ER diagram: avatar one-to-many story, story one-to-one seal" style="width:100%;height:auto">
+        <rect x="8" y="30" width="118" height="96" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="30" width="118" height="26" fill="#0f2f2b"/><text x="67" y="48" text-anchor="middle" font-weight="800" font-size="13">AVATAR</text>
+        <text x="16" y="74" font-family="IBM Plex Mono" font-size="11">● mint_id PK</text><text x="16" y="92" font-family="IBM Plex Mono" font-size="11">artkey</text><text x="16" y="110" font-family="IBM Plex Mono" font-size="11">artistkey</text>
+        <line x1="126" y1="78" x2="168" y2="78" stroke="currentColor" stroke-width="2"/><path d="M168,78 L182,66 M168,78 L182,78 M168,78 L182,90" stroke="currentColor" stroke-width="2" fill="none"/>
+        <rect x="186" y="30" width="104" height="96" fill="none" stroke="currentColor" stroke-width="2"/><rect x="186" y="30" width="104" height="26" fill="#162447"/><text x="238" y="48" text-anchor="middle" font-weight="800" font-size="13">STORY</text>
+        <text x="194" y="74" font-family="IBM Plex Mono" font-size="11">● story_id PK</text><text x="194" y="92" font-family="IBM Plex Mono" font-size="11">mint_id FK</text><text x="194" y="110" font-family="IBM Plex Mono" font-size="11">seal</text>
+        <line x1="290" y1="78" x2="316" y2="78" stroke="currentColor" stroke-width="2"/>
+        <rect x="320" y="44" width="72" height="68" fill="none" stroke="currentColor" stroke-width="2"/><rect x="320" y="44" width="72" height="24" fill="#3a2a08"/><text x="356" y="60" text-anchor="middle" font-weight="800" font-size="12">SEAL</text>
+        <text x="328" y="88" font-family="IBM Plex Mono" font-size="11">● seal_id</text><text x="328" y="104" font-family="IBM Plex Mono" font-size="11">hash</text>
+        <text x="200" y="152" text-anchor="middle" font-size="12" fill="#9aabb9">One avatar has many stories; each story carries one seal.</text>
+        <text x="200" y="172" text-anchor="middle" font-size="12" fill="#9aabb9">Crow's foot = many. ● = primary key. FK = foreign key.</text>
+      </svg>
+      <p>Read it as sentences: “an avatar has many stories” (crow's foot at STORY), “a story references exactly one avatar” (the <code>mint_id</code> foreign key). If a sentence sounds wrong, the schema is wrong.</p></article>
+    <article class="card"><h3>2 · State (lifecycle)</h3>
+      <svg viewBox="0 0 400 190" role="img" aria-label="State diagram: draft to minted to verified to active to sealed" style="width:100%;height:auto">
+        <defs><marker id="ms" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aabb9"/></marker></defs>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+        <rect x="6" y="62" width="64" height="38" rx="19" fill="#1c2937" stroke="#9aabb9" stroke-width="2"/><text x="38" y="86">Draft</text>
+        <rect x="92" y="62" width="64" height="38" rx="19" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="124" y="86">Minted</text>
+        <rect x="178" y="62" width="72" height="38" rx="19" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="214" y="86">Verified</text>
+        <rect x="272" y="62" width="62" height="38" rx="19" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="303" y="86">Active</text>
+        <rect x="272" y="126" width="62" height="38" rx="19" fill="#3a2a08" stroke="#b45309" stroke-width="2"/><text x="303" y="150">Sealed</text></g>
+        <line x1="70" y1="81" x2="88" y2="81" stroke="#9aabb9" stroke-width="2" marker-end="url(#ms)"/>
+        <line x1="156" y1="81" x2="174" y2="81" stroke="#9aabb9" stroke-width="2" marker-end="url(#ms)"/>
+        <line x1="250" y1="81" x2="268" y2="81" stroke="#9aabb9" stroke-width="2" marker-end="url(#ms)"/>
+        <line x1="303" y1="100" x2="303" y2="122" stroke="#9aabb9" stroke-width="2" marker-end="url(#ms)"/>
+        <path d="M272 145 L240 145 L240 104" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ms)"/>
+        <text x="200" y="36" text-anchor="middle" font-size="12" fill="#9aabb9">Forward is the happy path. The dashed return is the guarded one:</text>
+        <text x="200" y="52" text-anchor="middle" font-size="12" fill="#be123c" font-weight="700">Sealed → Active only by authorised unseal</text>
+      </svg>
+      <p>A state diagram is a contract about time. Minted identity is immutable, Verified means integrity checks passed, Sealed is read-only — and any transition not drawn is a bug if the code allows it.</p></article>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>3 · Movement, as code — one pipeline through every layer</h3>
+    <p style="margin-bottom:12px">The walkthrough diagram above, written out. Notice where control flips: pandas and NumPy lines are calls you make; the PyTorch loop hands control to autograd; the final write is the data layer remembering.</p>
+    <pre class="code"># 1 · LIBRARY — you call pandas; your script owns the flow
+import pandas as pd, numpy as np
+df = pd.read_csv("records.csv").drop_duplicates("mint_id")
+assert df["seal"].notna().all()          # the validation diamond
+X = df[["f1","f2","f3","f4"]].to_numpy(dtype=np.float32)   # (n, 4)
+y = df["label"].to_numpy()
+
+# 2 · LIBRARY — scikit-learn baseline, leakage-safe by construction
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+base = Pipeline([("scale", StandardScaler()),
+                 ("clf", LogisticRegression(max_iter=1000))]).fit(X, y)
+
+# 3 · FRAMEWORK — PyTorch calls your forward(); autograd owns the rest
+import torch, torch.nn as nn
+Xt, yt = torch.tensor(X), torch.tensor(y)
+model = nn.Sequential(nn.Linear(4, 32), nn.ReLU(), nn.Linear(32, 3))
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+for epoch in range(50):
+    opt.zero_grad()
+    loss = nn.CrossEntropyLoss()(model(Xt), yt)   # (n,4) -> (n,3)
+    loss.backward(); opt.step()
+
+# 4 · DATA LAYER — persist the result where the ER diagram says it lives
+df.assign(score=model(Xt).detach().numpy().max(axis=1)) \
+  .to_sql("story_scores", engine, if_exists="append", index=False)</pre></div>
+  <div class="grid2" style="margin-top:16px">
+    <article class="card"><h3>Debugging by diagram</h3><p>When code fails, locate the failure on the diagram before reading the traceback's last line. Shape error → tensor diagram, check the arrow labels. Row count doubled → ER diagram, check the join cardinality. Stale seal → lineage diagram, find the transform that didn't rerun. Illegal state → state diagram, find the undrawn transition the code just took.</p></article>
+    <article class="card"><h3>Drawing your own, in five steps</h3><p>1. Write the question the diagram must answer, as its title. 2. List the nouns (entities, stores, tensors) before any arrows. 3. Add flows, each labelled with what moves and its shape or schema. 4. Add keys, types, and the failure path. 5. Date it, name the versions, and delete anything that doesn't serve the title's question.</p></article>
+  </div>
+</section>
+
+<section id="clear" style="padding-top:8px">
+  <div class="sec-head"><h2>What makes the choice — and the diagram — clear</h2><p>Seven habits for picking libraries and frameworks, and for drawing data so other people can trust the picture.</p></div>
+  <div class="card">
+    <div class="principle"><div class="check">✓</div><div><h3>Reach for a library before a framework</h3><p>A library you can adopt for one job and leave. A framework shapes your whole project layout and lifecycle — adopt one when you want its conventions, not just one feature.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>Learn the data shape before the API</h3><p><code>ndarray</code>, <code>DataFrame</code>, <code>Tensor</code> — every tool in this stack is its central type plus operations on it. If you can draw the shape, you can guess the API.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>One diagram, one question</h3><p>Structure (ER), movement (data-flow), or shape (tensor) — pick the diagram that answers the question being asked. Mixing all three on one sheet answers none of them.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>Label every flow with what actually moves</h3><p>An unlabelled arrow says “data”. A labelled one — <em>cleaned rows</em>, <em>44-char base64 key</em>, <em>master seal</em> — says what, in what form, and lets a reader spot a missing transform.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>Show keys, types, and shapes on the diagram</h3><p>Primary keys, field types, tensor dimensions. A diagram without them is a sketch; with them, it's a contract code can be checked against.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>Draw the quarantine path</h3><p>Bad rows, failed seals, hash mismatches. In the Core AI pipeline TEMP¹ quarantines on MD5 mismatch before promote-lock — if that path isn't on the diagram, it won't be in the code review either.</p></div></div>
+    <div class="principle"><div class="check">✓</div><div><h3>Pin versions, and say so on the page</h3><p>NumPy 2.x is not NumPy 1.x; pandas 3 changed defaults again. A diagram or doc that names its versions (this page: the pinned Core AI install) stays true after the next upgrade.</p></div></div>
+  </div>
+</section>
+
+<section id="choose" style="padding-top:8px">
+  <div class="sec-head"><h2>Choose the right one</h2><p>Start from the data and the job, not from what's fashionable.</p></div>
+  <div class="chooser">
+    <div class="choice"><p>“Fast maths over whole arrays?”</p><span>NumPy</span></div>
+    <div class="choice"><p>“Clean, join, and group tables?”</p><span>pandas</span></div>
+    <div class="choice"><p>“Classical ML — trees, regression, clustering?”</p><span>scikit-learn</span></div>
+    <div class="choice"><p>“Deep learning, research-first, Pythonic?”</p><span>PyTorch</span></div>
+    <div class="choice"><p>“Deep learning, production &amp; mobile at scale?”</p><span>TensorFlow</span></div>
+    <div class="choice"><p>“NumPy code, compiled &amp; differentiated?”</p><span>JAX</span></div>
+    <div class="choice"><p>“What tables exist and how do they join?”</p><span>ER diagram</span></div>
+    <div class="choice"><p>“Where does data go, step by step?”</p><span>Data-flow diagram</span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Reading the diagrams in the wild</h3><p style="color:var(--muted)">Database schemas are usually drawn with <strong>dbdiagram.io</strong> or straight from the ORM; ML papers draw tensor shapes by hand and argue about them in review; pipeline tools like <strong>Airflow</strong> and <strong>dbt</strong> <em>generate</em> their data-flow diagrams from the code itself — the healthiest pattern of all, because a generated diagram can't drift from the system it describes. When you hand-draw one, date it and name the versions, like the pinned stack at the top of this page.</p></div>
+</section>
+<section id="glossary" style="padding-top:8px">
+  <div class="sec-head"><h2>Glossary</h2><p>The vocabulary of libraries, frameworks, and data diagrams — defined the way this page uses it.</p></div>
+  <dl class="gloss">
+    <div><dt>Library</dt><dd>Code you call. Functions and types invoked from your program, in your order.</dd></div>
+    <div><dt>Framework</dt><dd>Code that calls you. A skeleton with the main loop written; you fill in callbacks.</dd></div>
+    <div><dt>Inversion of control</dt><dd>The flip from calling to being called — the defining move of a framework.</dd></div>
+    <div><dt>API</dt><dd>The surface a library or framework exposes: names, signatures, and the contract behind them.</dd></div>
+    <div><dt>ndarray / Tensor</dt><dd>A dense n-dimensional block of one dtype. A tensor adds gradients and a device.</dd></div>
+    <div><dt>Shape</dt><dd>The size of every axis, as a tuple: <code>(B, T, C)</code>. The most load-bearing annotation in ML.</dd></div>
+    <div><dt>Broadcasting</dt><dd>NumPy's rules for aligning mismatched shapes — powerful, and silently wrong when unintended.</dd></div>
+    <div><dt>dtype</dt><dd>The element type of an array or column: float32, int64, bool. Half of all shape bugs are dtype bugs.</dd></div>
+    <div><dt>DataFrame</dt><dd>pandas' labelled table: named columns, per-column dtypes, an index operations align on.</dd></div>
+    <div><dt>Estimator</dt><dd>scikit-learn's uniform contract: <code>fit</code>, then <code>predict</code> or <code>transform</code>.</dd></div>
+    <div><dt>Autograd</dt><dd>Automatic differentiation: the framework records operations, then computes gradients by walking them backwards.</dd></div>
+    <div><dt>Entity</dt><dd>A stored thing in an ER diagram — a table, a record type, a dataset.</dd></div>
+    <div><dt>Primary / foreign key</dt><dd>The field that uniquely identifies a row / the field that references another entity's key.</dd></div>
+    <div><dt>Cardinality</dt><dd>How many on each end of a relationship: one-to-one, one-to-many, many-to-many.</dd></div>
+    <div><dt>Data store</dt><dd>Where data rests in a data-flow diagram: database, file, sidecar, object store.</dd></div>
+    <div><dt>Lineage</dt><dd>The full upstream history of a value — every source and transform that produced it.</dd></div>
+    <div><dt>Schema</dt><dd>The declared structure of data: fields, types, keys, constraints. The ER diagram, made executable.</dd></div>
+    <div><dt>Quarantine</dt><dd>Setting invalid data aside with a log entry instead of crashing or silently dropping it.</dd></div>
+    <div><dt>Leakage</dt><dd>Information from the future or the test set contaminating training — prevented by pipelines and honest splits.</dd></div>
+    <div><dt>Sidecar</dt><dd>A companion file carrying metadata about a record — here, the <code>.md5a</code> file beside each stored avatar.</dd></div>
+  </dl>
+
+  <div class="sec-head" style="margin-top:44px"><h2>Frequently asked questions</h2></div>
+  <div class="faq">
+    <details><summary>Is PyTorch a library or a framework?</summary><p>Both, depending on the layer. <code>torch.tensor</code> operations are library calls you make. <code>nn.Module</code> plus autograd plus the optimiser step is framework behaviour: you supply <code>forward()</code> and the machinery calls it, records it, and differentiates it. Most mature tools are hybrids; the useful question is who owns the loop in the part you're writing.</p></details>
+    <details><summary>Why learn NumPy if PyTorch and JAX exist?</summary><p>Because they are NumPy-shaped. Tensor APIs deliberately mirror ndarray semantics — indexing, broadcasting, axis arguments — and data still arrives via pandas and NumPy before it becomes a tensor. NumPy is the interchange format and the mental model; the frameworks add gradients, devices, and compilation on top.</p></details>
+    <details><summary>When is a diagram worth drawing at all?</summary><p>When more than one person (counting future-you) must agree on the shape of the data, when a join or a shape error has already bitten once, or when the system has a fallback or quarantine path that lives only in someone's head. A five-box sketch that settles an argument beats a perfect diagram drawn after the argument.</p></details>
+    <details><summary>ER diagram or data-flow diagram — which first?</summary><p>Whichever question is blocking you. Designing storage: ER first, because keys and cardinality constrain everything else. Debugging a pipeline or explaining a write path: data-flow first. Mature systems keep both, and the healthiest ones generate at least one of them from the code so it cannot drift.</p></details>
+    <details><summary>What is the single most common data-diagram mistake?</summary><p>Unlabelled arrows. An arrow that just means “data” hides the transform, the schema, and the shape — the three things a reader came for. Label every flow with what moves, in what form, and the diagram starts catching bugs instead of decorating documents.</p></details>
+    <details><summary>How do I keep diagrams true as the system changes?</summary><p>Generate what you can (dbt and Airflow DAGs, ORM-derived ER diagrams, shape annotations asserted in code), date and version what you hand-draw, and treat a diagram change as part of the same commit as the schema or pipeline change it describes.</p></details>
+  </div>
+</section>
+</main>
+
+<script>
+var TYPES = [
+ {id:'numpy', label:'NumPy', title:'NumPy — the array library', use:'A library in the purest sense: you call its functions, it returns arrays. The ndarray — a dense, typed, n-dimensional block of numbers — is the lingua franca every other tool here converts to and from.',
+  shape:'ndarray — shape (n, d), one dtype for the whole block. Broadcasting aligns shapes by rules, not by loops.',
+  write:'<code>import numpy as np</code> — then expressions over whole arrays: <code>np.mean(X, axis=0)</code>, <code>A @ B</code>. No classes to subclass, no loop to hand over.',
+  pitfall:'Silent broadcasting bugs — a (n,1) against a (n,) gives (n,n) and no error. Print shapes; the diagram habit applies inside code too.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="NumPy ndarray diagram"><rect x="90" y="30" width="220" height="130" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><g stroke="#0e7569" stroke-width="1"><line x1="90" y1="62" x2="310" y2="62"/><line x1="90" y1="95" x2="310" y2="95"/><line x1="90" y1="127" x2="310" y2="127"/><line x1="145" y1="30" x2="145" y2="160"/><line x1="200" y1="30" x2="200" y2="160"/><line x1="255" y1="30" x2="255" y2="160"/></g><text x="200" y="52" text-anchor="middle" font-family="IBM Plex Mono" font-size="13">1.2  0.4  …</text><text x="200" y="85" text-anchor="middle" font-family="IBM Plex Mono" font-size="13">0.8  2.1  …</text><text x="200" y="117" text-anchor="middle" font-family="IBM Plex Mono" font-size="13">…    …   …</text><text x="200" y="150" text-anchor="middle" font-family="IBM Plex Mono" font-size="13">4.0  1.7  …</text><text x="200" y="188" text-anchor="middle" font-weight="700" font-size="14">ndarray · shape (n, d) · dtype float64</text><text x="200" y="212" text-anchor="middle" font-size="12" fill="#9aabb9">One block, one type — that constraint is the speed.</text></svg>'},
+ {id:'pandas', label:'pandas', title:'pandas — the table library', use:'Where NumPy is a bare grid, pandas is a spreadsheet with a program attached: labelled columns, an index, mixed types per column, and verbs for the whole life of tabular data — read, clean, join, group, reshape.',
+  shape:'DataFrame — columns each with their own dtype, plus a row index. A Series is one column, standalone.',
+  write:'<code>df.groupby("artist").seal.mean()</code> — method chains you call in your order. Still a library: your script owns the flow.',
+  pitfall:'Copy-vs-view surprises and index misalignment — joining two frames aligns on labels, not positions. Reset or check indexes after merges.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="pandas DataFrame diagram"><rect x="50" y="28" width="300" height="140" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><rect x="50" y="28" width="300" height="32" fill="#0f2f2b"/><g stroke="#2a3a4a" stroke-width="1"><line x1="50" y1="92" x2="350" y2="92"/><line x1="50" y1="124" x2="350" y2="124"/><line x1="140" y1="28" x2="140" y2="168"/><line x1="240" y1="28" x2="240" y2="168"/></g><text x="95" y="49" text-anchor="middle" font-weight="700" font-size="13">mint_id</text><text x="190" y="49" text-anchor="middle" font-weight="700" font-size="13">artist</text><text x="295" y="49" text-anchor="middle" font-weight="700" font-size="13">seal</text><text x="95" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">AV-001</text><text x="190" y="80" text-anchor="middle" font-size="12">artist_01</text><text x="295" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">a1b2…</text><text x="95" y="112" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">AV-002</text><text x="190" y="112" text-anchor="middle" font-size="12">artist_02</text><text x="295" y="112" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">c3d4…</text><text x="95" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">AV-003</text><text x="190" y="144" text-anchor="middle" font-size="12">artist_03</text><text x="295" y="144" text-anchor="middle" font-family="IBM Plex Mono" font-size="12">e5f6…</text><text x="200" y="192" text-anchor="middle" font-weight="700" font-size="14">DataFrame · labelled rows &amp; columns</text><text x="200" y="214" text-anchor="middle" font-size="12" fill="#9aabb9">Labels are the feature — and the trap. See “Watch out”.</text></svg>'},
+ {id:'sklearn', label:'scikit-learn', title:'scikit-learn — the estimator toolkit', use:'Classical ML with one contract everywhere: every model is an estimator with fit(X, y), and predictors add predict(X). That uniformity lets Pipelines chain transformers and models into a single object that behaves like one estimator.',
+  shape:'Still arrays and DataFrames in, arrays out — but wrapped: a fitted estimator carries learned state (coefficients, trees, means).',
+  write:'<code>Pipeline([("scale", StandardScaler()), ("clf", RandomForestClassifier())]).fit(X, y)</code> — you compose; the Pipeline orchestrates.',
+  pitfall:'Leakage — fitting the scaler on all data before splitting. The Pipeline exists precisely to prevent this; use it instead of manual steps.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="scikit-learn Pipeline diagram"><defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aabb9"/></marker></defs><rect x="8" y="88" width="70" height="52" rx="8" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="43" y="112" text-anchor="middle" font-weight="700" font-size="12">X, y</text><text x="43" y="128" text-anchor="middle" font-size="11">arrays</text><line x1="78" y1="114" x2="104" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m3)"/><rect x="108" y="88" width="86" height="52" rx="8" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><text x="151" y="110" text-anchor="middle" font-weight="600" font-size="12">Scaler</text><text x="151" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">fit · transform</text><line x1="194" y1="114" x2="220" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m3)"/><rect x="224" y="88" width="86" height="52" rx="8" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="267" y="110" text-anchor="middle" font-weight="600" font-size="12">Forest</text><text x="267" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">fit · predict</text><line x1="310" y1="114" x2="336" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m3)"/><rect x="340" y="88" width="54" height="52" rx="8" fill="#3a2a08" stroke="#b45309" stroke-width="2"/><text x="367" y="118" text-anchor="middle" font-weight="700" font-size="12">ŷ</text><rect x="100" y="60" width="218" height="108" rx="12" fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6 4"/><text x="209" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#6d28d9">PIPELINE — ONE ESTIMATOR</text><text x="200" y="196" text-anchor="middle" font-size="12" fill="#9aabb9">fit() flows left → right; predict() replays the same transforms.</text></svg>'},
+ {id:'pytorch', label:'PyTorch', title:'PyTorch — the deep-learning framework', use:'Here the control flips. You define a model as an nn.Module with a forward() method; the framework owns autograd, the optimiser step, and device placement, and calls your forward() on every batch. Define-by-run: the graph is built by executing your Python.',
+  shape:'Tensor — an ndarray with a gradient tape and a device (CPU / GPU). Shapes (B, T, C) are the design surface.',
+  write:'<code>class Net(nn.Module): def forward(self, x): …</code> — you fill in the blank the framework calls. The training loop idiom is yours, but autograd is its.',
+  pitfall:'Shape mismatches at layer boundaries, and tensors silently living on different devices. Both are diagram errors before they are code errors.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="PyTorch tensor flow diagram"><defs><marker id="m4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aabb9"/></marker></defs><rect x="16" y="86" width="76" height="56" rx="8" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="54" y="110" text-anchor="middle" font-weight="700" font-size="12">x</text><text x="54" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">(B, T, C)</text><line x1="92" y1="114" x2="118" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m4)"/><rect x="122" y="86" width="76" height="56" rx="8" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="160" y="110" text-anchor="middle" font-weight="700" font-size="12">Linear</text><text x="160" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">your code</text><line x1="198" y1="114" x2="224" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m4)"/><rect x="228" y="86" width="76" height="56" rx="8" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="266" y="110" text-anchor="middle" font-weight="700" font-size="12">ReLU</text><text x="266" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">(B, T, H)</text><line x1="304" y1="114" x2="330" y2="114" stroke="#9aabb9" stroke-width="2" marker-end="url(#m4)"/><rect x="334" y="86" width="54" height="56" rx="8" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="361" y="110" text-anchor="middle" font-weight="700" font-size="12">loss</text><text x="361" y="127" text-anchor="middle" font-family="IBM Plex Mono" font-size="11">scalar</text><path d="M361 142 L361 186 L54 186 L54 146" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#m4)"/><text x="207" y="178" text-anchor="middle" font-size="12" fill="#be123c" font-weight="700">backward() — gradients flow back (autograd)</text><text x="200" y="216" text-anchor="middle" font-size="12" fill="#9aabb9">Forward is your code. Backward is the framework\u2019s gift.</text></svg>'},
+ {id:'tf', label:'TensorFlow', title:'TensorFlow — the production framework', use:'Google\u2019s framework, built for taking models to production: Keras as the high-level API, tf.data for input pipelines, SavedModel for serving, TFLite for mobile and edge. Where PyTorch optimises for research ergonomics, TensorFlow optimises for deployment reach.',
+  shape:'Tensor again — but often inside a compiled graph (tf.function) or a tf.data.Dataset stream rather than eager values.',
+  write:'<code>model = keras.Sequential([...]); model.fit(ds, epochs=…)</code> — fit() is the framework at its most framework-y: it owns epochs, batches, callbacks, and checkpointing.',
+  pitfall:'Mixing eager and graph modes without realising which one a line runs in — errors surface at trace time, far from the line that caused them.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="TensorFlow data and serving diagram"><defs><marker id="m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aabb9"/></marker></defs><rect x="10" y="40" width="104" height="46" rx="8" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="62" y="60" text-anchor="middle" font-weight="700" font-size="12">tf.data</text><text x="62" y="76" text-anchor="middle" font-size="11">Dataset stream</text><line x1="114" y1="63" x2="140" y2="63" stroke="#9aabb9" stroke-width="2" marker-end="url(#m5)"/><rect x="144" y="40" width="104" height="46" rx="8" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="196" y="60" text-anchor="middle" font-weight="700" font-size="12">Keras model</text><text x="196" y="76" text-anchor="middle" font-size="11">fit() owns the loop</text><line x1="248" y1="63" x2="274" y2="63" stroke="#9aabb9" stroke-width="2" marker-end="url(#m5)"/><rect x="278" y="40" width="104" height="46" rx="8" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><text x="330" y="60" text-anchor="middle" font-weight="700" font-size="12">SavedModel</text><text x="330" y="76" text-anchor="middle" font-size="11">one artefact</text><line x1="330" y1="86" x2="330" y2="118" stroke="#9aabb9" stroke-width="2" marker-end="url(#m5)"/><rect x="252" y="122" width="70" height="44" rx="8" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="287" y="149" text-anchor="middle" font-weight="600" font-size="12">Serving</text><rect x="330" y="122" width="62" height="44" rx="8" fill="#3a2a08" stroke="#b45309" stroke-width="2"/><text x="361" y="149" text-anchor="middle" font-weight="600" font-size="12">TFLite</text><text x="200" y="196" text-anchor="middle" font-size="12" fill="#9aabb9">Train once, deploy everywhere — the framework\u2019s whole pitch, drawn.</text></svg>'},
+ {id:'jax', label:'JAX', title:'JAX — composable function transforms', use:'JAX looks like NumPy and behaves like a compiler. You write pure functions over arrays; grad, jit, vmap, and pmap transform those functions — derivative, compiled, batched, distributed — and the transforms compose in any order.',
+  shape:'Array — like ndarray, but immutable and traceable. Purity is the price: no in-place updates, no hidden state, randomness via explicit keys.',
+  write:'<code>loss_grad = jit(grad(loss_fn))</code> — you transform functions, not objects. The most functional style in the stack.',
+  pitfall:'Side effects inside a jitted function run once at trace time, not per call — prints and mutations silently vanish from the compiled program.',
+  svg:'<svg viewBox="0 0 400 240" role="img" aria-label="JAX function transform diagram"><rect x="130" y="18" width="140" height="44" rx="10" fill="#1c2937" stroke="#e8eef3" stroke-width="2"/><text x="200" y="38" text-anchor="middle" font-family="IBM Plex Mono" font-size="13">f(x) — pure fn</text><text x="200" y="54" text-anchor="middle" font-size="11" fill="#9aabb9">NumPy-style code</text><rect x="22" y="96" width="100" height="48" rx="10" fill="#0f2f2b" stroke="#0e7569" stroke-width="2"/><text x="72" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="13">grad(f)</text><text x="72" y="134" text-anchor="middle" font-size="11">derivative fn</text><rect x="150" y="96" width="100" height="48" rx="10" fill="#162447" stroke="#1d4ed8" stroke-width="2"/><text x="200" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="13">jit(f)</text><text x="200" y="134" text-anchor="middle" font-size="11">compiled fn</text><rect x="278" y="96" width="100" height="48" rx="10" fill="#2a1e4d" stroke="#6d28d9" stroke-width="2"/><text x="328" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="13">vmap(f)</text><text x="328" y="134" text-anchor="middle" font-size="11">batched fn</text><path d="M170 62 L90 92 M200 62 L200 92 M230 62 L310 92" stroke="#9aabb9" stroke-width="2" fill="none"/><rect x="110" y="172" width="180" height="40" rx="20" fill="#3a2a08" stroke="#b45309" stroke-width="2"/><text x="200" y="197" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" font-weight="700">jit(grad(vmap(f))) ✓ composes</text></svg>'}
+];
+var tabsEl=document.getElementById('tabs');
+TYPES.forEach(function(t,i){
+  var b=document.createElement('button'); b.className='tab'; b.textContent=t.label; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i===0?'true':'false');
+  b.addEventListener('click',function(){ selectType(i); }); tabsEl.appendChild(b);
+});
+function selectType(i){
+  var t=TYPES[i];
+  document.querySelectorAll('.tab').forEach(function(el,j){ el.setAttribute('aria-selected', j===i?'true':'false'); });
+  document.getElementById('panelArt').innerHTML=t.svg;
+  document.getElementById('panelTitle').textContent=t.title;
+  document.getElementById('panelUse').textContent=t.use;
+  document.getElementById('panelShape').innerHTML=t.shape;
+  document.getElementById('panelWrite').innerHTML=t.write;
+  document.getElementById('panelPitfall').textContent=t.pitfall;
+}
+selectType(0);
+
+/* Stepper */
+var STEPS=[
+ {t:'Raw data: rows arrive as they are', b:'Every pipeline starts with data you did not choose the shape of — a CSV export, a Postgres table, a folder of .md5a sidecars. The diagram\u2019s first box is a store, not a process: nothing has been promised about this data yet.'},
+ {t:'Clean: pandas does the janitorial work', b:'A library step — your code calls pandas verbs in your order: drop duplicates, parse dates, coerce types. DataFrame in, DataFrame out, and the shape is now a decision you made, not an accident you inherited.'},
+ {t:'Validation: does it match the schema?', b:'The diamond is the contract check — the ER diagram and the shape annotations become executable. Columns, types, ranges, seals. Everything downstream trusts this gate, so it is drawn explicitly.'},
+ {t:'Invalid: quarantine, don\u2019t crash', b:'The dashed path is the most important line in the diagram. Bad rows are logged and set aside — exactly like TEMP\u00b9 quarantining on hash mismatch — so one corrupt record can\u2019t poison a training run or silently vanish.'},
+ {t:'Train: the framework takes the wheel', b:'Control inverts. Your code becomes tensors and a forward() method; PyTorch owns autograd, batching, and the optimiser. Notice the diagram changes vocabulary here — from rows and columns to shapes (B, T, C).'},
+ {t:'Served: a model is a data artefact too', b:'The terminator is a store again: weights, a version, a seal. Serving loads it through the same kind of diagram — request in, tensor through, prediction out — and the cycle that started with raw rows closes.'}
+];
+var cur=0, dotsEl=document.getElementById('dots');
+STEPS.forEach(function(){ var d=document.createElement('div'); d.className='dot'; dotsEl.appendChild(d); });
+function renderStep(){
+  document.getElementById('stepCount').textContent='Step '+(cur+1)+' of '+STEPS.length;
+  document.getElementById('stepTitle').textContent=STEPS[cur].t;
+  document.getElementById('stepBody').textContent=STEPS[cur].b;
+  document.querySelectorAll('.step-node').forEach(function(n){ n.classList.toggle('active', +n.getAttribute('data-step')===cur); n.style.opacity = (+n.getAttribute('data-step')===cur)?'1':'.45'; });
+  document.querySelectorAll('.dot').forEach(function(d,j){ d.classList.toggle('on', j<=cur); });
+  document.getElementById('prevBtn').disabled = cur===0;
+  document.getElementById('nextBtn').textContent = cur===STEPS.length-1 ? 'Restart ↺' : 'Next step →';
+}
+document.getElementById('prevBtn').addEventListener('click',function(){ if(cur>0){cur--; renderStep();} });
+document.getElementById('nextBtn').addEventListener('click',function(){ cur = cur===STEPS.length-1 ? 0 : cur+1; renderStep(); });
+renderStep();
+</script>
+</body>
+</html>
