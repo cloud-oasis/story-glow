@@ -1,0 +1,577 @@
+<!--
+  ============================================================
+  REPO HEADER — hash.html
+  Repository : cloud-oasis/story-glow
+  Branch     : main
+  Path       : public/hash.html
+  File       : Hash — compute & check digests (MD5, SHA-1,
+               SHA-256, SHA-384, SHA-512) in the browser
+  ============================================================
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Hash — compute &amp; check digests</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f4f4f1;
+        --panel: #ffffff;
+        --panel-2: #ececea;
+        --ink: #17181a;
+        --ink-soft: #565a60;
+        --line: #d8d8d2;
+        --accent: #b3540a;
+        --accent-ink: #ffffff;
+        --ok: #1c7a3d;
+        --ok-bg: #e3f2e7;
+        --bad: #b3261e;
+        --bad-bg: #f9e6e4;
+        --field: #fbfbfa;
+        --focus: #b3540a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101114;
+          --panel: #181a1e;
+          --panel-2: #22242a;
+          --ink: #eceef1;
+          --ink-soft: #9aa0a8;
+          --line: #2e3138;
+          --accent: #e07f2e;
+          --accent-ink: #16130e;
+          --ok: #5cc97e;
+          --ok-bg: #17301f;
+          --bad: #f08a84;
+          --bad-bg: #3a1d1b;
+          --field: #121317;
+          --focus: #e07f2e;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.45;
+      }
+      .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 48px; }
+
+      .repo-header {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 14px; margin-bottom: 20px; font-size: 0.85rem;
+      }
+      .repo-header .repo-name { font-weight: 700; }
+      .repo-header .repo-path { color: var(--ink-soft); word-break: break-all; }
+      .repo-header .repo-branch {
+        margin-left: auto; border: 1px solid var(--line); border-radius: 999px;
+        background: var(--panel); padding: 2px 10px; font-size: 0.78rem; font-weight: 600;
+      }
+
+      header { margin-bottom: 22px; }
+      h1 { font-size: 1.65rem; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+      header p { margin: 0; color: var(--ink-soft); font-size: 0.98rem; max-width: 60ch; }
+
+      .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+      .tab {
+        appearance: none; border: 1px solid var(--line); background: var(--panel);
+        color: var(--ink); font: inherit; font-weight: 600; font-size: 0.95rem;
+        padding: 8px 18px; border-radius: 999px; cursor: pointer; min-height: 2.5rem;
+      }
+      .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .tab:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible, .drop:focus-visible {
+        outline: 2px solid var(--focus); outline-offset: 2px;
+      }
+
+      .panel {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: 18px; margin-bottom: 22px;
+      }
+      label.field-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; }
+      textarea, input[type="text"] {
+        width: 100%; background: var(--field); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 10px;
+        font-size: 0.95rem; padding: 11px 12px;
+      }
+      textarea { resize: vertical; min-height: 110px; }
+      textarea.mono, input.mono { font-size: 0.88rem; }
+      .hint { color: var(--ink-soft); font-size: 0.85rem; margin-top: 8px; }
+
+      .drop {
+        border: 1.5px dashed var(--line); border-radius: 12px; padding: 26px 16px;
+        text-align: center; cursor: pointer; background: var(--field);
+      }
+      .drop.drag { border-color: var(--accent); background: var(--panel-2); }
+      .drop strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+      .drop span { color: var(--ink-soft); font-size: 0.88rem; }
+      .file-meta { margin-top: 12px; font-size: 0.9rem; display: none; }
+      .file-meta.show { display: block; }
+      .file-meta .fname { font-weight: 600; word-break: break-all; }
+
+      .toolbar { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-bottom: 14px; }
+      .toolbar .group { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+      .toolbar .group > span { color: var(--ink-soft); font-weight: 600; }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .seg button {
+        appearance: none; border: 0; background: var(--panel); color: var(--ink);
+        font: inherit; font-size: 0.88rem; padding: 6px 12px; cursor: pointer; min-height: 2.25rem;
+      }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+      h2 { font-size: 1.05rem; margin: 0 0 12px; }
+      .results { display: grid; gap: 10px; }
+      .result {
+        border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+        background: var(--panel); display: grid; gap: 6px;
+      }
+      .result.match { border-color: var(--ok); background: var(--ok-bg); }
+      .result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .algo { font-weight: 700; font-size: 0.95rem; }
+      .algo small { color: var(--ink-soft); font-weight: 500; margin-left: 6px; }
+      .copy-btn {
+        appearance: none; border: 1px solid var(--line); background: var(--panel);
+        color: var(--ink); font: inherit; font-size: 0.82rem; font-weight: 600;
+        border-radius: 7px; padding: 4px 12px; cursor: pointer; min-height: 2.25rem; flex: none;
+      }
+      .copy-btn:active { background: var(--panel-2); }
+      .digest { font-size: 0.83rem; word-break: break-all; line-height: 1.55; }
+      .empty-note { color: var(--ink-soft); font-size: 0.92rem; border: 1px dashed var(--line); border-radius: 12px; padding: 18px 14px; text-align: center; }
+
+      .verdict { margin-top: 12px; border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; display: none; }
+      .verdict.show { display: block; }
+      .verdict.ok { background: var(--ok-bg); color: var(--ok); }
+      .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+      .verdict strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+      .verdict p { margin: 0; color: var(--ink); font-size: 0.9rem; }
+
+      footer { color: var(--ink-soft); font-size: 0.85rem; margin-top: 4px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="repo-header mono" aria-label="Repository">
+        <span class="repo-name">cloud-oasis/story-glow</span>
+        <span class="repo-path">public/hash.html</span>
+        <span class="repo-branch">main</span>
+      </div>
+
+      <header>
+        <h1>Hash</h1>
+        <p>Compute MD5 and SHA digests of text or a file, then check a digest you were given against them. Everything runs in this page — your input never leaves the device.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Input type">
+        <button class="tab" role="tab" id="tab-text" aria-selected="true" aria-controls="pane-text">Text</button>
+        <button class="tab" role="tab" id="tab-file" aria-selected="false" aria-controls="pane-file">File</button>
+      </div>
+
+      <section class="panel" id="pane-text" role="tabpanel" aria-labelledby="tab-text">
+        <label class="field-label" for="text-input">Text to hash</label>
+        <textarea id="text-input" placeholder="Type or paste text here — digests update as you type." autocomplete="off" spellcheck="false"></textarea>
+        <p class="hint">Hashed as UTF-8 bytes, exactly as typed (including any trailing newline).</p>
+      </section>
+
+      <section class="panel" id="pane-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a file to hash">
+          <strong>Drop a file here, or tap to choose</strong>
+          <span>The file is read locally in your browser — it is not uploaded.</span>
+        </div>
+        <input type="file" id="file-input" hidden />
+        <p class="file-meta mono" id="file-meta"></p>
+      </section>
+
+      <div class="toolbar">
+        <div class="group">
+          <span>Output</span>
+          <div class="seg" role="group" aria-label="Digest encoding">
+            <button id="enc-hex" aria-pressed="true">Hex</button>
+            <button id="enc-b64" aria-pressed="false">Base64</button>
+          </div>
+        </div>
+        <div class="group" id="case-group">
+          <span>Case</span>
+          <div class="seg" role="group" aria-label="Hex letter case">
+            <button id="case-lower" aria-pressed="true">lower</button>
+            <button id="case-upper" aria-pressed="false">UPPER</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>Digests</h2>
+      <div class="results" id="results">
+        <p class="empty-note" id="empty-note">Enter text above or pick a file — digests appear here.</p>
+      </div>
+
+      <section class="panel" style="margin-top:22px;">
+        <h2>Check a digest</h2>
+        <label class="field-label" for="check-input">Digest you were given</label>
+        <input type="text" class="mono" id="check-input" placeholder="Paste a hex or Base64 digest to compare…" autocomplete="off" spellcheck="false" />
+        <p class="hint">Compared against the digests above. The algorithm is identified by the digest length.</p>
+        <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+      </section>
+
+      <footer>
+        MD5 is computed in-page (it is not part of the Web Crypto standard) and is fine for checksums, but it is not safe for passwords or signatures — prefer SHA-256 or stronger for anything security-related.
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- MD5 (RFC 1321), pure JS ---------- */
+        function md5bytes(input) {
+          function rl(n, c) { return (n << c) | (n >>> (32 - c)); }
+          function add(x, y) {
+            var l = (x & 0xffff) + (y & 0xffff);
+            var m = (x >> 16) + (y >> 16) + (l >> 16);
+            return (m << 16) | (l & 0xffff);
+          }
+          function cmn(q, a, b, x, s, t) { return add(rl(add(add(a, q), add(x, t)), s), b); }
+          function ff(a, b, c, d, x, s, t) { return cmn((b & c) | (~b & d), a, b, x, s, t); }
+          function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & ~d), a, b, x, s, t); }
+          function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+          function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | ~d), a, b, x, s, t); }
+
+          var len = input.length;
+          var nblk = ((len + 8) >> 6) + 1;
+          var blks = new Array(nblk * 16).fill(0);
+          for (var i = 0; i < len; i++) blks[i >> 2] |= input[i] << ((i % 4) * 8);
+          blks[i >> 2] |= 0x80 << ((i % 4) * 8);
+          blks[nblk * 16 - 2] = len * 8;
+          blks[nblk * 16 - 1] = Math.floor(len / 536870912) * 8;
+
+          var a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
+          for (var blk = 0; blk < nblk * 16; blk += 16) {
+            var oa = a, ob = b, oc = c, od = d, X = blks.slice(blk, blk + 16);
+            a = ff(a, b, c, d, X[0], 7, -680876936);  d = ff(d, a, b, c, X[1], 12, -389564586);
+            c = ff(c, d, a, b, X[2], 17, 606105819);   b = ff(b, c, d, a, X[3], 22, -1044525330);
+            a = ff(a, b, c, d, X[4], 7, -176418897);   d = ff(d, a, b, c, X[5], 12, 1200080426);
+            c = ff(c, d, a, b, X[6], 17, -1473231341); b = ff(b, c, d, a, X[7], 22, -45705983);
+            a = ff(a, b, c, d, X[8], 7, 1770035416);   d = ff(d, a, b, c, X[9], 12, -1958414417);
+            c = ff(c, d, a, b, X[10], 17, -42063);     b = ff(b, c, d, a, X[11], 22, -1990404162);
+            a = ff(a, b, c, d, X[12], 7, 1804603682);  d = ff(d, a, b, c, X[13], 12, -40341101);
+            c = ff(c, d, a, b, X[14], 17, -1502002290); b = ff(b, c, d, a, X[15], 22, 1236535329);
+            a = gg(a, b, c, d, X[1], 5, -165796510);   d = gg(d, a, b, c, X[6], 9, -1069501632);
+            c = gg(c, d, a, b, X[11], 14, 643717713);   b = gg(b, c, d, a, X[0], 20, -373897302);
+            a = gg(a, b, c, d, X[5], 5, -701558691);    d = gg(d, a, b, c, X[10], 9, 38016083);
+            c = gg(c, d, a, b, X[15], 14, -660478335);  b = gg(b, c, d, a, X[4], 20, -405537848);
+            a = gg(a, b, c, d, X[9], 5, 568446438);     d = gg(d, a, b, c, X[14], 9, -1019803690);
+            c = gg(c, d, a, b, X[3], 14, -187363961);   b = gg(b, c, d, a, X[8], 20, 1163531501);
+            a = gg(a, b, c, d, X[13], 5, -1444681467);  d = gg(d, a, b, c, X[2], 9, -51403784);
+            c = gg(c, d, a, b, X[7], 14, 1735328473);   b = gg(b, c, d, a, X[12], 20, -1926607734);
+            a = hh(a, b, c, d, X[5], 4, -378558);       d = hh(d, a, b, c, X[8], 11, -2022574463);
+            c = hh(c, d, a, b, X[11], 16, 1839030562);  b = hh(b, c, d, a, X[14], 23, -35309556);
+            a = hh(a, b, c, d, X[1], 4, -1530992060);   d = hh(d, a, b, c, X[4], 11, 1272893353);
+            c = hh(c, d, a, b, X[7], 16, -155497632);   b = hh(b, c, d, a, X[10], 23, -1094730640);
+            a = hh(a, b, c, d, X[13], 4, 681279174);    d = hh(d, a, b, c, X[0], 11, -358537222);
+            c = hh(c, d, a, b, X[3], 16, -722521979);   b = hh(b, c, d, a, X[6], 23, 76029189);
+            a = hh(a, b, c, d, X[9], 4, -640364487);    d = hh(d, a, b, c, X[12], 11, -421815835);
+            c = hh(c, d, a, b, X[15], 16, 530742520);   b = hh(b, c, d, a, X[2], 23, -995338651);
+            a = ii(a, b, c, d, X[0], 6, -198630844);    d = ii(d, a, b, c, X[7], 10, 1126891415);
+            c = ii(c, d, a, b, X[14], 15, -1416354905); b = ii(b, c, d, a, X[5], 21, -57434055);
+            a = ii(a, b, c, d, X[12], 6, 1700485571);   d = ii(d, a, b, c, X[3], 10, -1894986606);
+            c = ii(c, d, a, b, X[10], 15, -1051523);    b = ii(b, c, d, a, X[1], 21, -2054922799);
+            a = ii(a, b, c, d, X[8], 6, 1873313359);    d = ii(d, a, b, c, X[15], 10, -30611744);
+            c = ii(c, d, a, b, X[6], 15, -1560198380);  b = ii(b, c, d, a, X[13], 21, 1309151649);
+            a = ii(a, b, c, d, X[4], 6, -145523070);    d = ii(d, a, b, c, X[11], 10, -1120210379);
+            c = ii(c, d, a, b, X[2], 15, 718787259);    b = ii(b, c, d, a, X[9], 21, -343485551);
+            a = add(a, oa); b = add(b, ob); c = add(c, oc); d = add(d, od);
+          }
+          var out = new Uint8Array(16);
+          [a, b, c, d].forEach(function (w, j) {
+            out[j * 4] = w & 0xff; out[j * 4 + 1] = (w >> 8) & 0xff;
+            out[j * 4 + 2] = (w >> 16) & 0xff; out[j * 4 + 3] = (w >> 24) & 0xff;
+          });
+          return out;
+        }
+
+        /* ---------- Encoding helpers ---------- */
+        function toHex(bytes) {
+          var s = "";
+          for (var i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0");
+          return s;
+        }
+        function toB64(bytes) {
+          var s = "";
+          for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+          return btoa(s);
+        }
+
+        /* ---------- State ---------- */
+        var ALGOS = [
+          { name: "MD5", bits: 128 },
+          { name: "SHA-1", bits: 160 },
+          { name: "SHA-256", bits: 256 },
+          { name: "SHA-384", bits: 384 },
+          { name: "SHA-512", bits: 512 }
+        ];
+        var currentBytes = null;   // Uint8Array of current input, or null
+        var digests = {};          // name -> Uint8Array
+        var encoding = "hex";      // "hex" | "b64"
+        var upper = false;
+        var token = 0;             // guards against out-of-order async results
+
+        var textInput = document.getElementById("text-input");
+        var fileInput = document.getElementById("file-input");
+        var drop = document.getElementById("drop");
+        var fileMeta = document.getElementById("file-meta");
+        var resultsEl = document.getElementById("results");
+        var emptyNote = document.getElementById("empty-note");
+        var checkInput = document.getElementById("check-input");
+        var verdict = document.getElementById("verdict");
+        var caseGroup = document.getElementById("case-group");
+
+        function formatDigest(bytes) {
+          if (encoding === "b64") return toB64(bytes);
+          var h = toHex(bytes);
+          return upper ? h.toUpperCase() : h;
+        }
+
+        function render() {
+          resultsEl.querySelectorAll(".result").forEach(function (el) { el.remove(); });
+          var checkVal = normalizeCheck(checkInput.value);
+          var has = currentBytes !== null;
+          emptyNote.style.display = has ? "none" : "block";
+          if (!has) { updateVerdict(); return; }
+          ALGOS.forEach(function (algo) {
+            var bytes = digests[algo.name];
+            if (!bytes) return;
+            var shown = formatDigest(bytes);
+            var card = document.createElement("div");
+            card.className = "result";
+            if (checkVal && digestMatches(bytes, checkVal)) card.classList.add("match");
+
+            var head = document.createElement("div");
+            head.className = "result-head";
+            var name = document.createElement("span");
+            name.className = "algo";
+            name.textContent = algo.name;
+            var small = document.createElement("small");
+            small.textContent = algo.bits + "-bit";
+            name.appendChild(small);
+            var btn = document.createElement("button");
+            btn.className = "copy-btn";
+            btn.type = "button";
+            btn.textContent = "Copy";
+            btn.addEventListener("click", function () {
+              copyText(shown, btn);
+            });
+            head.appendChild(name);
+            head.appendChild(btn);
+
+            var dig = document.createElement("div");
+            dig.className = "digest mono";
+            dig.textContent = shown;
+
+            card.appendChild(head);
+            card.appendChild(dig);
+            resultsEl.appendChild(card);
+          });
+          updateVerdict();
+        }
+
+        function copyText(text, btn) {
+          function done() {
+            var old = btn.textContent;
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = old; }, 1200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { /* leave label */ }
+            document.body.removeChild(ta);
+          }
+        }
+
+        function normalizeCheck(v) {
+          return v.replace(/\s+/g, "");
+        }
+
+        // Returns true if the pasted value equals this digest in hex (any case) or base64.
+        function digestMatches(bytes, checkVal) {
+          if (!checkVal) return false;
+          if (/^[0-9a-fA-F]+$/.test(checkVal)) {
+            return checkVal.toLowerCase() === toHex(bytes);
+          }
+          return checkVal === toB64(bytes);
+        }
+
+        function algoForCheck(checkVal) {
+          if (/^[0-9a-fA-F]+$/.test(checkVal) && checkVal.length % 2 === 0) {
+            var bits = checkVal.length * 4;
+            for (var i = 0; i < ALGOS.length; i++) if (ALGOS[i].bits === bits) return ALGOS[i].name;
+            return null;
+          }
+          // Base64: decode length
+          try {
+            var raw = atob(checkVal);
+            var bits2 = raw.length * 8;
+            for (var j = 0; j < ALGOS.length; j++) if (ALGOS[j].bits === bits2) return ALGOS[j].name;
+          } catch (e) { /* not base64 */ }
+          return null;
+        }
+
+        function updateVerdict() {
+          var checkVal = normalizeCheck(checkInput.value);
+          if (!checkVal) { verdict.className = "verdict"; verdict.innerHTML = ""; return; }
+          if (currentBytes === null) {
+            verdict.className = "verdict show bad";
+            verdict.innerHTML = "";
+            var t0 = document.createElement("strong"); t0.textContent = "Nothing to check against yet";
+            var p0 = document.createElement("p"); p0.textContent = "Enter text or choose a file first, then paste the digest.";
+            verdict.appendChild(t0); verdict.appendChild(p0);
+            return;
+          }
+          var matchName = null;
+          ALGOS.forEach(function (algo) {
+            if (digests[algo.name] && digestMatches(digests[algo.name], checkVal)) matchName = algo.name;
+          });
+          var guessed = algoForCheck(checkVal);
+          verdict.innerHTML = "";
+          var strong = document.createElement("strong");
+          var p = document.createElement("p");
+          if (matchName) {
+            verdict.className = "verdict show ok";
+            strong.textContent = "✓ Match — " + matchName;
+            p.textContent = "The pasted digest is identical to the " + matchName + " digest of the current input.";
+          } else {
+            verdict.className = "verdict show bad";
+            strong.textContent = "✗ No match";
+            p.textContent = guessed
+              ? "That looks like a " + guessed + " digest, but it does not equal the " + guessed + " digest of the current input."
+              : "The pasted value does not match any of the digests above, and its length does not match a known algorithm.";
+          }
+          verdict.appendChild(strong);
+          verdict.appendChild(p);
+        }
+
+        function compute(bytes) {
+          currentBytes = bytes;
+          var my = ++token;
+          digests = { "MD5": md5bytes(bytes) };
+          render();
+          var buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          var jobs = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"].map(function (name) {
+            return crypto.subtle.digest(name, buf).then(function (out) {
+              if (my !== token) return;
+              digests[name] = new Uint8Array(out);
+              render();
+            });
+          });
+          return Promise.all(jobs);
+        }
+
+        function clearInput() {
+          currentBytes = null;
+          digests = {};
+          token++;
+          render();
+        }
+
+        /* ---------- Text pane ---------- */
+        var enc = new TextEncoder();
+        textInput.addEventListener("input", function () {
+          if (textInput.value === "") { clearInput(); return; }
+          compute(enc.encode(textInput.value));
+        });
+
+        /* ---------- File pane ---------- */
+        function handleFile(file) {
+          if (!file) return;
+          file.arrayBuffer().then(function (buf) {
+            var size = file.size < 1024 ? file.size + " B"
+              : file.size < 1048576 ? (file.size / 1024).toFixed(1) + " KB"
+              : (file.size / 1048576).toFixed(2) + " MB";
+            fileMeta.innerHTML = "";
+            var fn = document.createElement("span");
+            fn.className = "fname"; fn.textContent = file.name;
+            fileMeta.appendChild(fn);
+            fileMeta.appendChild(document.createTextNode(" — " + size));
+            fileMeta.classList.add("show");
+            compute(new Uint8Array(buf));
+          });
+        }
+        drop.addEventListener("click", function () { fileInput.click(); });
+        drop.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+        });
+        fileInput.addEventListener("change", function () { handleFile(fileInput.files[0]); });
+        ["dragenter", "dragover"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("drag"); });
+        });
+        ["dragleave", "drop"].forEach(function (ev) {
+          drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("drag"); });
+        });
+        drop.addEventListener("drop", function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          handleFile(f);
+        });
+
+        /* ---------- Tabs ---------- */
+        var tabText = document.getElementById("tab-text");
+        var tabFile = document.getElementById("tab-file");
+        var paneText = document.getElementById("pane-text");
+        var paneFile = document.getElementById("pane-file");
+        function selectTab(which) {
+          var isText = which === "text";
+          tabText.setAttribute("aria-selected", String(isText));
+          tabFile.setAttribute("aria-selected", String(!isText));
+          paneText.hidden = !isText;
+          paneFile.hidden = isText;
+          clearInput();
+          fileMeta.classList.remove("show");
+          fileInput.value = "";
+          if (isText && textInput.value !== "") compute(enc.encode(textInput.value));
+        }
+        tabText.addEventListener("click", function () { selectTab("text"); });
+        tabFile.addEventListener("click", function () { selectTab("file"); });
+
+        /* ---------- Encoding / case toggles ---------- */
+        function segWire(btnOn, btnOff, apply) {
+          btnOn.addEventListener("click", function () {
+            btnOn.setAttribute("aria-pressed", "true");
+            btnOff.setAttribute("aria-pressed", "false");
+            apply(true); render();
+          });
+          btnOff.addEventListener("click", function () {
+            btnOff.setAttribute("aria-pressed", "true");
+            btnOn.setAttribute("aria-pressed", "false");
+            apply(false); render();
+          });
+        }
+        segWire(document.getElementById("enc-hex"), document.getElementById("enc-b64"),
+          function (isHex) {
+            encoding = isHex ? "hex" : "b64";
+            caseGroup.style.opacity = isHex ? "1" : "0.4";
+          });
+        segWire(document.getElementById("case-lower"), document.getElementById("case-upper"),
+          function (isLower) { upper = !isLower; });
+
+        checkInput.addEventListener("input", render);
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
