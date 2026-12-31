@@ -66,6 +66,10 @@ h2{font-family:"Sora",sans-serif;font-size:1.35rem;margin:0 0 6px;letter-spacing
 .mini p{margin:0}
 .mini ul{margin:8px 0 0;padding-left:18px}
 code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surface);padding:2px 6px;border-radius:6px;word-break:break-word}
+.story-copy p{color:var(--muted);line-height:1.65;max-width:72ch;margin:0 0 14px}
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.story-grid .mini ul{margin:0}
+.story-output{font-family:"Sora",sans-serif;font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.45;margin:22px 0 16px;max-width:62ch}
 .red-dot{display:inline-block;width:.72em;height:.72em;border-radius:3px;background:var(--red);margin-right:.45em;vertical-align:-.05em}
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -75,6 +79,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surf
   .gen-grid{grid-template-columns:1fr}
   .template-ref{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr}
+  .story-grid{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
 }
 </style>
@@ -87,7 +92,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surf
       <span class="header-tag">Demo · Not minted</span>
     </div>
     <h1>Make your own<br>avatar sheet</h1>
-    <p class="lede">Pick a species, a style, and an autonomy level, give your avatar a name and ID, and generate its character model sheet — front, side, and back turnaround, head studies, expressions, a named color palette, markings, and model notes, with real scannable barcodes in the bottom band. Download it as PNG or SVG. Everything runs right here in your browser.</p>
+    <p class="lede">Pick a species or a robot, a style, and an autonomy level, give your avatar a name and ID, and generate its character model sheet — front, side, and back turnaround, head studies, expressions, a named color palette, markings, and model notes, with real scannable barcodes in the bottom band. Download it as PNG or SVG. Everything runs right here in your browser.</p>
   </header>
 
   <section class="panel" id="generate" aria-labelledby="generateH">
@@ -119,8 +124,8 @@ code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surf
           <input id="sheetId" type="text" maxlength="24" value="AV-DEMO-001" autocomplete="off">
         </div>
         <div class="group">
-          <h3>Species</h3>
-          <div class="row" id="speciesRow" role="group" aria-label="Species"></div>
+          <h3>Species / robot</h3>
+          <div class="row" id="speciesRow" role="group" aria-label="Species or robot"></div>
         </div>
         <div class="grid2">
           <div class="field">
@@ -153,7 +158,7 @@ code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surf
 
   <section class="panel" aria-labelledby="readingH">
     <h2 id="readingH">Reading the sheet</h2>
-    <p class="sub">One species per sheet — no mixes — held consistent across every view, at one autonomy level and in one style.</p>
+    <p class="sub">One character type per sheet — no mixes — held consistent across every view, at one autonomy level and in one style.</p>
     <div class="cols">
       <div class="mini">
         <h3><span class="red-dot" aria-hidden="true"></span>The barcode band</h3>
@@ -168,6 +173,45 @@ code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surf
         <p>Every sheet this page makes is labeled <strong>DEMO · NOT MINTED</strong> in its header and barcode band, and the QR payload says so too. It's a finished model sheet you can download and share — it just isn't a registered mint, and it doesn't claim to be one.</p>
       </div>
     </div>
+  </section>
+  <section class="panel" aria-labelledby="storyH">
+    <h2 id="storyH">Story</h2>
+    <div class="story-copy">
+      <p>Avatar Generator is the public copy made for others: make your own avatar sheet, generate it on the page, and read the sheet you made. Each generated sheet carries its red barcodes with the standing notation, QR 2D = KEY and Code128 1D = ID.</p>
+      <p>Sheets made here are demo sheets, not minted, and the page carries no private registry or key material. It is a place to try the form for yourself, while the private registry stays private.</p>
+    </div>
+    <h3>Perchance-style random story</h3>
+    <div class="story-grid">
+      <div class="mini">
+        <h3>Hero</h3>
+        <ul>
+          <li>a brand-new demo sheet</li>
+          <li>the red QR code</li>
+          <li>the Code128 barcode</li>
+          <li>a visitor with a name in mind</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>Place</h3>
+        <ul>
+          <li>in the generator form</li>
+          <li>on the finished sheet</li>
+          <li>beside the Reading the sheet notes</li>
+          <li>outside the private registry</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>Spark</h3>
+        <ul>
+          <li>decodes cleanly on the first scan</li>
+          <li>stays proudly unminted</li>
+          <li>wears red barcodes</li>
+          <li>introduces itself by name and number</li>
+        </ul>
+      </div>
+    </div>
+    <p class="story-output" id="storyOutput" aria-live="polite">A brand-new demo sheet in the generator form decodes cleanly on the first scan.</p>
+    <button class="btn primary" id="storyRandomizeBtn" type="button">Randomize</button>
   </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -193,7 +237,8 @@ var SPECIES=[
   {id:"dolphin",label:"Dolphin",base:"#5b93b8",dark:"#2c5a7c",light:"#dceef7",accent:"#17384e",ear:"fin",pattern:"plain"},
   {id:"red-panda",label:"Red Panda",base:"#b0512c",dark:"#6e2f16",light:"#f6e7d8",accent:"#33180c",ear:"round",pattern:"mask",tail:true},
   {id:"kitsune",label:"Kitsune",base:"#f0e9dc",dark:"#c9b896",light:"#ffffff",accent:"#b03a2e",ear:"point",pattern:"mask",tail:true},
-  {id:"dragon",label:"Dragon",base:"#2e4a3f",dark:"#16281f",light:"#cfe3d4",accent:"#e8b44a",ear:"horn",pattern:"scales",tail:true}
+  {id:"dragon",label:"Dragon",base:"#2e4a3f",dark:"#16281f",light:"#cfe3d4",accent:"#e8b44a",ear:"horn",pattern:"scales",tail:true},
+  {id:"robot",label:"Robot",base:"#46536a",dark:"#1a2230",light:"#d9e7f2",accent:"#35d3e8",ear:"antenna",pattern:"panels"}
 ];
 var sheetSpecies="tiger",sheetVariant=0,sheetSVGCache="",sheetPayloadCache="";
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -207,6 +252,10 @@ function earsSVG(sp,cx,cy,r,back){
     s+='<path d="M'+(cx+r*.78)+' '+(cy-r*.45)+' L'+(cx+r*.95)+' '+(cy-r*1.35)+' L'+(cx+r*.18)+' '+(cy-r*.82)+'Z" fill="'+fill+'"/>';
     if(!back){s+='<path d="M'+(cx-r*.72)+' '+(cy-r*.62)+' L'+(cx-r*.82)+' '+(cy-r*1.12)+' L'+(cx-r*.34)+' '+(cy-r*.8)+'Z" fill="'+inner+'"/>';
     s+='<path d="M'+(cx+r*.72)+' '+(cy-r*.62)+' L'+(cx+r*.82)+' '+(cy-r*1.12)+' L'+(cx+r*.34)+' '+(cy-r*.8)+'Z" fill="'+inner+'"/>';}
+  }else if(sp.ear==="antenna"){
+    s+='<path d="M'+cx+' '+(cy-r*.85)+' L'+cx+' '+(cy-r*1.28)+'" stroke="'+sp.dark+'" stroke-width="'+(r*.07)+'" stroke-linecap="round"/>';
+    s+='<circle cx="'+cx+'" cy="'+(cy-r*1.34)+'" r="'+(r*.17)+'" fill="'+sp.accent+'" opacity=".28"/>';
+    s+='<circle cx="'+cx+'" cy="'+(cy-r*1.34)+'" r="'+(r*.1)+'" fill="'+sp.accent+'"/>';
   }else if(sp.ear==="horn"){
     s+='<path d="M'+(cx-r*.55)+' '+(cy-r*.72)+' Q'+(cx-r*1.15)+' '+(cy-r*1.3)+' '+(cx-r*.95)+' '+(cy-r*1.55)+' Q'+(cx-r*.45)+' '+(cy-r*1.15)+' '+(cx-r*.2)+' '+(cy-r*.85)+'Z" fill="'+sp.accent+'"/>';
     s+='<path d="M'+(cx+r*.55)+' '+(cy-r*.72)+' Q'+(cx+r*1.15)+' '+(cy-r*1.3)+' '+(cx+r*.95)+' '+(cy-r*1.55)+' Q'+(cx+r*.45)+' '+(cy-r*1.15)+' '+(cx+r*.2)+' '+(cy-r*.85)+'Z" fill="'+sp.accent+'"/>';
@@ -227,12 +276,16 @@ function markingsSVG(sp,cx,cy,r,rng){
     for(i=0;i<26;i++){x=cx+(rng()*2-1)*r*.82;y=cy-r*.85+rng()*r*1.25;if(Math.abs(x-cx)<r*.34&&y>cy-r*.25)continue;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r*(.05+rng()*.05)).toFixed(1)+'" fill="'+sp.accent+'" opacity=".8"/>';}
   }else if(sp.pattern==="scales"){
     for(i=0;i<4;i++)s+='<path d="M'+(cx-r*.7)+' '+(cy-r*.75+i*r*.34)+' Q'+cx+' '+(cy-r*.45+i*r*.34)+' '+(cx+r*.7)+' '+(cy-r*.75+i*r*.34)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.045)+'" fill="none" opacity=".65"/>';
+  }else if(sp.pattern==="panels"){
+    s+='<path d="M'+(cx-r*.72)+' '+(cy-r*.62)+' H'+(cx+r*.72)+' M'+(cx-r*.85)+' '+(cy+r*.55)+' H'+(cx+r*.85)+'" stroke="'+sp.dark+'" stroke-width="'+(r*.045)+'" opacity=".6"/>';
+    [-1,1].forEach(function(d){for(var v=0;v<3;v++)s+='<path d="M'+(cx+d*r*.82)+' '+(cy+r*(.05+v*.16))+' h'+(d*r*.12)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.04)+'" stroke-linecap="round" opacity=".8"/>';});
   }else if(sp.pattern==="mask"){
     s+='<path d="M'+(cx-r*.95)+' '+(cy-r*.35)+' Q'+cx+' '+(cy-r*1.15)+' '+(cx+r*.95)+' '+(cy-r*.35)+' Q'+cx+' '+(cy-r*.62)+' '+(cx-r*.95)+' '+(cy-r*.35)+'Z" fill="'+sp.dark+'" opacity=".55"/>';
   }
   return s;
 }
 function creatureFront(sp,cx,cy,r,style,rng,gid){
+  if(sp.id==="robot")return robotFront(sp,cx,cy,r,style,gid);
   var s="",anime=style==="Anime",flat=style==="Flat vector"||style==="Pixel art";
   var headFill=flat?sp.base:"url(#"+gid+"fur)";
   if(sp.pattern==="mane"){for(var i=0;i<14;i++){var a=i/14*Math.PI*2;s+='<circle cx="'+(cx+Math.cos(a)*r*1.12).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*1.12).toFixed(1)+'" r="'+(r*.42)+'" fill="'+sp.dark+'"/>';}}
@@ -264,6 +317,7 @@ function creatureFront(sp,cx,cy,r,style,rng,gid){
   return s;
 }
 function creatureSide(sp,x,y,w){
+  if(sp.id==="robot")return robotSide(sp,x,y,w);
   var s="",h=w*.52,cx=x+w*.48,cy=y+h*.52;
   s+='<path d="M'+(x+w*.18)+' '+cy+' Q'+(x+w*.3)+' '+(y+h*.12)+' '+(x+w*.62)+' '+(y+h*.2)+' Q'+(x+w*.88)+' '+(y+h*.3)+' '+(x+w*.84)+' '+cy+' Q'+(x+w*.8)+' '+(y+h*.86)+' '+(x+w*.5)+' '+(y+h*.88)+' Q'+(x+w*.2)+' '+(y+h*.86)+' '+(x+w*.18)+' '+cy+'Z" fill="'+sp.base+'"/>';
   s+='<circle cx="'+(x+w*.82)+'" cy="'+(y+h*.34)+'" r="'+(w*.17)+'" fill="'+sp.base+'"/>';
@@ -281,11 +335,185 @@ function creatureSide(sp,x,y,w){
   return s;
 }
 function creatureBack(sp,cx,cy,r){
+  if(sp.id==="robot")return robotBack(sp,cx,cy,r);
   var s=earsSVG(sp,cx,cy,r,true);
   if(sp.pattern==="mane")for(var i=0;i<14;i++){var a=i/14*Math.PI*2;s+='<circle cx="'+(cx+Math.cos(a)*r*1.12).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*1.12).toFixed(1)+'" r="'+(r*.42)+'" fill="'+sp.dark+'"/>';}
   s+='<path d="M'+(cx-r*1.4)+' '+(cy+r*2.0)+' Q'+(cx-r*1.25)+' '+(cy+r*1.1)+' '+(cx-r*.42)+' '+(cy+r*.92)+' L'+(cx+r*.42)+' '+(cy+r*.92)+' Q'+(cx+r*1.25)+' '+(cy+r*1.1)+' '+(cx+r*1.4)+' '+(cy+r*2.0)+'Z" fill="'+sp.dark+'"/>';
   s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r+'" ry="'+(r*.94)+'" fill="'+sp.dark+'"/>';
   if(sp.tail)s+='<path d="M'+cx+' '+(cy+r*1.95)+' Q'+(cx+r*1.5)+' '+(cy+r*1.8)+' '+(cx+r*1.35)+' '+(cy+r*.9)+' Q'+(cx+r*1.05)+' '+(cy+r*1.45)+' '+(cx+r*.35)+' '+(cy+r*1.6)+'Z" fill="'+sp.base+'"/>';
+  return s;
+}
+// ---- Robot: armored shell, face plate, glowing lights, panel seams ----
+function robotEarDiscs(sp,cx,cy,r){
+  var s="";
+  [-1,1].forEach(function(d){
+    s+='<circle cx="'+(cx+d*r)+'" cy="'+cy+'" r="'+(r*.23)+'" fill="'+sp.dark+'"/>';
+    s+='<circle cx="'+(cx+d*r)+'" cy="'+cy+'" r="'+(r*.23)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(r*.04)+'" opacity=".85"/>';
+    s+='<circle cx="'+(cx+d*r)+'" cy="'+cy+'" r="'+(r*.08)+'" fill="'+sp.accent+'"/>';
+  });
+  return s;
+}
+function robotHead(sp,cx,cy,r,expr,fill,bigEyes){
+  var s=earsSVG(sp,cx,cy,r,false);
+  fill=fill||sp.base;
+  s+='<rect x="'+(cx-r)+'" y="'+(cy-r*.92)+'" width="'+(r*2)+'" height="'+(r*1.84)+'" rx="'+(r*.34)+'" fill="'+fill+'"/>';
+  s+='<path d="M'+(cx-r*.7)+' '+(cy-r*.92)+' H'+(cx+r*.7)+' L'+(cx+r*.52)+' '+(cy-r*.64)+' H'+(cx-r*.52)+'Z" fill="'+sp.dark+'" opacity=".55"/>';
+  s+='<rect x="'+(cx-r*.78)+'" y="'+(cy-r*.58)+'" width="'+(r*1.56)+'" height="'+(r*1.12)+'" rx="'+(r*.3)+'" fill="'+shade(sp.dark,-8)+'"/>';
+  var ey=cy-r*.12,ex=r*.38,er=(bigEyes?r*.17:r*.13);
+  function eye(d,kind){
+    var x=cx+d*ex;
+    if(kind==="happy")return '<path d="M'+(x-r*.17)+' '+ey+' Q'+x+' '+(ey-r*.22)+' '+(x+r*.17)+' '+ey+'" stroke="'+sp.accent+'" stroke-width="'+(r*.08)+'" fill="none" stroke-linecap="round"/>';
+    if(kind==="sleepy"||kind==="wink")return '<path d="M'+(x-r*.17)+' '+ey+' H'+(x+r*.17)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.08)+'" stroke-linecap="round"/>';
+    var rx=kind==="curious"?er*1.25:er,ry=kind==="determined"?er*.55:(kind==="curious"?er*1.45:er*1.2);
+    return '<ellipse cx="'+x+'" cy="'+ey+'" rx="'+(rx*1.7)+'" ry="'+(ry*1.7)+'" fill="'+sp.accent+'" opacity=".22"/>'
+      +'<ellipse cx="'+x+'" cy="'+ey+'" rx="'+rx+'" ry="'+ry+'" fill="'+sp.accent+'"/>'
+      +'<circle cx="'+(x+rx*.3)+'" cy="'+(ey-ry*.35)+'" r="'+(rx*.34)+'" fill="#ffffff"/>';
+  }
+  if(expr==="determined"){
+    [-1,1].forEach(function(d){
+      s+='<path d="M'+(cx+d*ex-r*.22)+' '+(ey-r*.34-d*r*.07)+' L'+(cx+d*ex+r*.22)+' '+(ey-r*.34+d*r*.07)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.06)+'" stroke-linecap="round"/>';
+    });
+  }else{
+    s+='<path d="M'+(cx-r*.58)+' '+(ey-r*.36)+' H'+(cx+r*.58)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.045)+'" stroke-linecap="round" opacity=".8"/>';
+  }
+  if(expr==="happy")s+=eye(-1,"happy")+eye(1,"happy");
+  else if(expr==="sleepy")s+=eye(-1,"sleepy")+eye(1,"sleepy");
+  else if(expr==="playful")s+=eye(-1,"round")+eye(1,"wink");
+  else if(expr==="curious")s+=eye(-1,"curious")+eye(1,"curious");
+  else if(expr==="determined")s+=eye(-1,"determined")+eye(1,"determined");
+  else s+=eye(-1,"round")+eye(1,"round");
+  var my=cy+r*.34;
+  if(expr==="happy"||expr==="playful")
+    s+='<path d="M'+(cx-r*.24)+' '+my+' Q'+cx+' '+(my+r*.26)+' '+(cx+r*.24)+' '+my+'" stroke="'+sp.accent+'" stroke-width="'+(r*.07)+'" fill="none" stroke-linecap="round"/>';
+  else if(expr==="curious")
+    s+='<circle cx="'+cx+'" cy="'+my+'" r="'+(r*.1)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(r*.06)+'"/>';
+  else if(expr==="sleepy")
+    s+='<ellipse cx="'+cx+'" cy="'+my+'" rx="'+(r*.1)+'" ry="'+(r*.14)+'" fill="'+sp.accent+'" opacity=".85"/>';
+  else if(expr==="determined")
+    s+='<path d="M'+(cx-r*.22)+' '+my+' H'+(cx+r*.22)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.07)+'" stroke-linecap="round"/>';
+  else
+    [-.24,-.08,.08,.24].forEach(function(o){
+      s+='<path d="M'+(cx+o*r)+' '+(my-r*.1)+' V'+(my+r*.1)+'" stroke="'+sp.light+'" stroke-width="'+(r*.055)+'" stroke-linecap="round" opacity=".9"/>';
+    });
+  s+='<rect x="'+(cx-r*.52)+'" y="'+(cy+r*.64)+'" width="'+(r*1.04)+'" height="'+(r*.22)+'" rx="'+(r*.1)+'" fill="'+sp.dark+'" opacity=".7"/>';
+  [-.3,0,.3].forEach(function(o){
+    s+='<circle cx="'+(cx+o*r)+'" cy="'+(cy+r*.75)+'" r="'+(r*.045)+'" fill="'+sp.accent+'"/>';
+  });
+  s+=robotEarDiscs(sp,cx,cy,r);
+  return s;
+}
+function robotFront(sp,cx,cy,r,style,gid){
+  var flat=style==="Flat vector"||style==="Pixel art";
+  var fill=flat?sp.base:"url(#"+gid+"fur)",s="";
+  s+='<path d="M'+(cx-r*1.02)+' '+(cy+r*.98)+' L'+(cx+r*1.02)+' '+(cy+r*.98)+' L'+(cx+r*1.32)+' '+(cy+r*2.15)+' L'+(cx-r*1.32)+' '+(cy+r*2.15)+'Z" fill="'+fill+'"/>';
+  s+='<path d="M'+(cx-r*.72)+' '+(cy+r*1.12)+' L'+(cx+r*.72)+' '+(cy+r*1.12)+' L'+(cx+r*.84)+' '+(cy+r*1.78)+' L'+(cx-r*.84)+' '+(cy+r*1.78)+'Z" fill="'+sp.dark+'" opacity=".72"/>';
+  s+='<circle cx="'+cx+'" cy="'+(cy+r*1.45)+'" r="'+(r*.31)+'" fill="'+sp.accent+'" opacity=".22"/>';
+  s+='<circle cx="'+cx+'" cy="'+(cy+r*1.45)+'" r="'+(r*.18)+'" fill="'+sp.accent+'"/>';
+  s+='<circle cx="'+(cx-r*.05)+'" cy="'+(cy+r*1.39)+'" r="'+(r*.06)+'" fill="#ffffff"/>';
+  s+='<path d="M'+(cx-r*.84)+' '+(cy+r*1.9)+' H'+(cx+r*.84)+'" stroke="'+sp.dark+'" stroke-width="'+(r*.045)+'" opacity=".65"/>';
+  [-.45,-.15,.15,.45].forEach(function(o){
+    s+='<path d="M'+(cx+o*r)+' '+(cy+r*1.97)+' V'+(cy+r*2.08)+'" stroke="'+sp.light+'" stroke-width="'+(r*.05)+'" stroke-linecap="round" opacity=".8"/>';
+  });
+  [-1,1].forEach(function(d){
+    s+='<ellipse cx="'+(cx+d*r*1.24)+'" cy="'+(cy+r*1.2)+'" rx="'+(r*.47)+'" ry="'+(r*.37)+'" fill="'+sp.dark+'"/>';
+    s+='<path d="M'+(cx+d*r*.92)+' '+(cy+r*1.06)+' Q'+(cx+d*r*1.24)+' '+(cy+r*.92)+' '+(cx+d*r*1.56)+' '+(cy+r*1.08)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.055)+'" fill="none" stroke-linecap="round"/>';
+    s+='<circle cx="'+(cx+d*r*1.24)+'" cy="'+(cy+r*1.24)+'" r="'+(r*.07)+'" fill="'+sp.light+'"/>';
+  });
+  s+='<rect x="'+(cx-r*.3)+'" y="'+(cy+r*.76)+'" width="'+(r*.6)+'" height="'+(r*.3)+'" fill="'+sp.dark+'"/>';
+  [-.16,0,.16].forEach(function(o){
+    s+='<path d="M'+(cx+o*r)+' '+(cy+r*.8)+' V'+(cy+r*1.02)+'" stroke="'+sp.light+'" stroke-width="'+(r*.04)+'" opacity=".55"/>';
+  });
+  s+=robotHead(sp,cx,cy,r,"neutral",fill,style==="Anime");
+  if(style==="3D render"||style==="Photoreal sheet")
+    s+='<ellipse cx="'+(cx-r*.55)+'" cy="'+(cy-r*.62)+'" rx="'+(r*.42)+'" ry="'+(r*.2)+'" fill="#ffffff" opacity=".15"/>';
+  return s;
+}
+function robotSide(sp,x,y,w){
+  var h=w*.52,s="";
+  function X(p){return x+w*p;} function Y(p){return y+h*p;}
+  s+='<path d="M'+X(.74)+' '+Y(.1)+' L'+X(.74)+' '+Y(-.14)+'" stroke="'+sp.dark+'" stroke-width="'+(w*.018)+'" stroke-linecap="round"/>';
+  s+='<circle cx="'+X(.74)+'" cy="'+Y(-.2)+'" r="'+(w*.03)+'" fill="'+sp.accent+'"/>';
+  s+='<rect x="'+X(.46)+'" y="'+Y(.8)+'" width="'+(w*.09)+'" height="'+(h*.2)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+X(.62)+'" y="'+Y(.8)+'" width="'+(w*.09)+'" height="'+(h*.2)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+X(.43)+'" y="'+Y(.97)+'" width="'+(w*.17)+'" height="'+(h*.07)+'" rx="'+(w*.02)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+X(.59)+'" y="'+Y(.97)+'" width="'+(w*.17)+'" height="'+(h*.07)+'" rx="'+(w*.02)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+X(.33)+'" y="'+Y(.42)+'" width="'+(w*.15)+'" height="'+(h*.44)+'" rx="'+(w*.03)+'" fill="'+sp.dark+'"/>';
+  s+='<circle cx="'+X(.405)+'" cy="'+Y(.56)+'" r="'+(w*.022)+'" fill="'+sp.accent+'"/>';
+  s+='<path d="M'+X(.46)+' '+Y(.44)+' L'+X(.68)+' '+Y(.44)+' L'+X(.72)+' '+Y(.84)+' L'+X(.44)+' '+Y(.84)+'Z" fill="'+sp.base+'"/>';
+  s+='<path d="M'+X(.52)+' '+Y(.52)+' L'+X(.66)+' '+Y(.52)+' L'+X(.68)+' '+Y(.74)+' L'+X(.5)+' '+Y(.74)+'Z" fill="'+sp.dark+'" opacity=".72"/>';
+  s+='<circle cx="'+X(.61)+'" cy="'+Y(.63)+'" r="'+(w*.032)+'" fill="'+sp.accent+'"/>';
+  s+='<path d="M'+X(.52)+' '+Y(.54)+' L'+X(.42)+' '+Y(.8)+'" stroke="'+sp.dark+'" stroke-width="'+(w*.07)+'" stroke-linecap="round"/>';
+  s+='<circle cx="'+X(.42)+'" cy="'+Y(.82)+'" r="'+(w*.038)+'" fill="'+sp.dark+'"/>';
+  s+='<circle cx="'+X(.52)+'" cy="'+Y(.52)+'" r="'+(w*.075)+'" fill="'+sp.dark+'"/>';
+  s+='<circle cx="'+X(.52)+'" cy="'+Y(.52)+'" r="'+(w*.075)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(w*.012)+'" opacity=".85"/>';
+  s+='<rect x="'+X(.62)+'" y="'+Y(.36)+'" width="'+(w*.12)+'" height="'+(h*.12)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+X(.6)+'" y="'+Y(.08)+'" width="'+(w*.28)+'" height="'+(h*.4)+'" rx="'+(w*.05)+'" fill="'+sp.base+'"/>';
+  s+='<rect x="'+X(.72)+'" y="'+Y(.16)+'" width="'+(w*.16)+'" height="'+(h*.24)+'" rx="'+(w*.035)+'" fill="'+shade(sp.dark,-8)+'"/>';
+  s+='<circle cx="'+X(.81)+'" cy="'+Y(.26)+'" r="'+(w*.024)+'" fill="'+sp.accent+'"/>';
+  s+='<circle cx="'+X(.817)+'" cy="'+Y(.252)+'" r="'+(w*.008)+'" fill="#ffffff"/>';
+  [.76,.8,.84].forEach(function(p){
+    s+='<path d="M'+X(p)+' '+Y(.34)+' V'+Y(.38)+'" stroke="'+sp.light+'" stroke-width="'+(w*.01)+'" stroke-linecap="round" opacity=".9"/>';
+  });
+  s+='<circle cx="'+X(.66)+'" cy="'+Y(.28)+'" r="'+(w*.045)+'" fill="'+sp.dark+'"/>';
+  s+='<circle cx="'+X(.66)+'" cy="'+Y(.28)+'" r="'+(w*.045)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(w*.01)+'" opacity=".85"/>';
+  s+='<circle cx="'+X(.66)+'" cy="'+Y(.28)+'" r="'+(w*.016)+'" fill="'+sp.accent+'"/>';
+  return s;
+}
+function robotBack(sp,cx,cy,r){
+  var s=earsSVG(sp,cx,cy,r,true);
+  s+='<path d="M'+(cx-r*1.02)+' '+(cy+r*.98)+' L'+(cx+r*1.02)+' '+(cy+r*.98)+' L'+(cx+r*1.3)+' '+(cy+r*2.0)+' L'+(cx-r*1.3)+' '+(cy+r*2.0)+'Z" fill="'+sp.dark+'"/>';
+  [-1,1].forEach(function(d){
+    s+='<ellipse cx="'+(cx+d*r*1.2)+'" cy="'+(cy+r*1.18)+'" rx="'+(r*.45)+'" ry="'+(r*.35)+'" fill="'+shade(sp.dark,-10)+'"/>';
+    s+='<path d="M'+(cx+d*r*.9)+' '+(cy+r*1.04)+' Q'+(cx+d*r*1.2)+' '+(cy+r*.9)+' '+(cx+d*r*1.5)+' '+(cy+r*1.06)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.05)+'" fill="none" stroke-linecap="round" opacity=".85"/>';
+  });
+  s+='<rect x="'+(cx-r*.62)+'" y="'+(cy+r*1.1)+'" width="'+(r*1.24)+'" height="'+(r*.78)+'" rx="'+(r*.12)+'" fill="'+shade(sp.dark,-8)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.035)+'" stroke-opacity=".6"/>';
+  [1.26,1.44,1.62].forEach(function(p){
+    s+='<path d="M'+(cx-r*.44)+' '+(cy+r*p)+' H'+(cx-r*.12)+' M'+(cx+r*.12)+' '+(cy+r*p)+' H'+(cx+r*.44)+'" stroke="'+sp.light+'" stroke-width="'+(r*.05)+'" stroke-linecap="round" opacity=".7"/>';
+  });
+  s+='<path d="M'+cx+' '+(cy+r*1.08)+' V'+(cy+r*1.92)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.05)+'" stroke-linecap="round"/>';
+  [1.2,1.5,1.8].forEach(function(p){
+    s+='<circle cx="'+cx+'" cy="'+(cy+r*p)+'" r="'+(r*.07)+'" fill="'+sp.accent+'"/>';
+  });
+  s+='<rect x="'+(cx-r*.3)+'" y="'+(cy+r*.76)+'" width="'+(r*.6)+'" height="'+(r*.3)+'" fill="'+shade(sp.dark,-10)+'"/>';
+  s+='<rect x="'+(cx-r)+'" y="'+(cy-r*.92)+'" width="'+(r*2)+'" height="'+(r*1.84)+'" rx="'+(r*.34)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+(cx-r*.66)+'" y="'+(cy-r*.6)+'" width="'+(r*1.32)+'" height="'+(r*1.2)+'" rx="'+(r*.2)+'" fill="none" stroke="'+sp.light+'" stroke-width="'+(r*.04)+'" stroke-opacity=".45"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.3)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(r*.05)+'" opacity=".9"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.1)+'" fill="'+sp.accent+'"/>';
+  [-.42,.42].forEach(function(o){
+    s+='<path d="M'+(cx+o*r-r*.14)+' '+(cy+r*.42)+' H'+(cx+o*r+r*.14)+'" stroke="'+sp.light+'" stroke-width="'+(r*.05)+'" stroke-linecap="round" opacity=".7"/>';
+  });
+  s+=robotEarDiscs(sp,cx,cy,r);
+  return s;
+}
+function robotHeadProfile(sp,cx,cy,r){
+  var s=earsSVG(sp,cx-r*.15,cy,r,false);
+  s+='<rect x="'+(cx-r*.8)+'" y="'+(cy-r*.92)+'" width="'+(r*1.6)+'" height="'+(r*1.84)+'" rx="'+(r*.34)+'" fill="'+sp.base+'"/>';
+  s+='<rect x="'+(cx+r*.16)+'" y="'+(cy-r*.58)+'" width="'+(r*.64)+'" height="'+(r*1.12)+'" rx="'+(r*.24)+'" fill="'+shade(sp.dark,-8)+'"/>';
+  s+='<path d="M'+(cx+r*.3)+' '+(cy-r*.48)+' H'+(cx+r*.66)+'" stroke="'+sp.accent+'" stroke-width="'+(r*.045)+'" stroke-linecap="round" opacity=".8"/>';
+  s+='<ellipse cx="'+(cx+r*.5)+'" cy="'+(cy-r*.12)+'" rx="'+(r*.13)+'" ry="'+(r*.16)+'" fill="'+sp.accent+'"/>';
+  s+='<circle cx="'+(cx+r*.54)+'" cy="'+(cy-r*.18)+'" r="'+(r*.045)+'" fill="#ffffff"/>';
+  [.36,.5,.64].forEach(function(o){
+    s+='<path d="M'+(cx+o*r)+' '+(cy+r*.24)+' V'+(cy+r*.44)+'" stroke="'+sp.light+'" stroke-width="'+(r*.055)+'" stroke-linecap="round" opacity=".9"/>';
+  });
+  s+='<rect x="'+(cx+r*.02)+'" y="'+(cy+r*.64)+'" width="'+(r*.78)+'" height="'+(r*.22)+'" rx="'+(r*.1)+'" fill="'+sp.dark+'" opacity=".7"/>';
+  [-.35,-.05,.25].forEach(function(p){
+    s+='<path d="M'+(cx-r*.62)+' '+(cy+r*p)+' H'+(cx-r*.34)+'" stroke="'+sp.light+'" stroke-width="'+(r*.05)+'" stroke-linecap="round" opacity=".65"/>';
+  });
+  s+='<circle cx="'+(cx-r*.18)+'" cy="'+cy+'" r="'+(r*.24)+'" fill="'+sp.dark+'"/>';
+  s+='<circle cx="'+(cx-r*.18)+'" cy="'+cy+'" r="'+(r*.24)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(r*.04)+'" opacity=".85"/>';
+  s+='<circle cx="'+(cx-r*.18)+'" cy="'+cy+'" r="'+(r*.085)+'" fill="'+sp.accent+'"/>';
+  return s;
+}
+function robotHeadBack(sp,cx,cy,r){
+  var s=earsSVG(sp,cx,cy,r,true);
+  s+='<rect x="'+(cx-r)+'" y="'+(cy-r*.92)+'" width="'+(r*2)+'" height="'+(r*1.84)+'" rx="'+(r*.34)+'" fill="'+sp.dark+'"/>';
+  s+='<rect x="'+(cx-r*.66)+'" y="'+(cy-r*.6)+'" width="'+(r*1.32)+'" height="'+(r*1.2)+'" rx="'+(r*.2)+'" fill="none" stroke="'+sp.light+'" stroke-width="'+(r*.04)+'" stroke-opacity=".45"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.3)+'" fill="none" stroke="'+sp.accent+'" stroke-width="'+(r*.05)+'" opacity=".9"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.1)+'" fill="'+sp.accent+'"/>';
+  [-.42,.42].forEach(function(o){
+    s+='<path d="M'+(cx+o*r-r*.14)+' '+(cy+r*.42)+' H'+(cx+o*r+r*.14)+'" stroke="'+sp.light+'" stroke-width="'+(r*.05)+'" stroke-linecap="round" opacity=".7"/>';
+  });
+  s+=robotEarDiscs(sp,cx,cy,r);
   return s;
 }
 // ---- Real barcode encoders: QR (byte mode, EC level M) + Code128-B ----
@@ -549,6 +777,7 @@ function code128Mark(payload,x,y,w,h){
 
 // Avatar-Spirt template parts: head studies + expressions
 function creatureHead(sp,cx,cy,r,expr,rng){
+  if(sp.id==="robot")return robotHead(sp,cx,cy,r,expr,sp.base,false);
   var s="";
   if(sp.pattern==="mane"){for(var i=0;i<14;i++){var a=i/14*Math.PI*2;s+='<circle cx="'+(cx+Math.cos(a)*r*1.1).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*1.1).toFixed(1)+'" r="'+(r*.4)+'" fill="'+sp.dark+'"/>';}}
   s+=earsSVG(sp,cx,cy,r,false);
@@ -584,6 +813,7 @@ function creatureHead(sp,cx,cy,r,expr,rng){
   return s;
 }
 function creatureHeadProfile(sp,cx,cy,r){
+  if(sp.id==="robot")return robotHeadProfile(sp,cx,cy,r);
   var s=earsSVG(sp,cx-r*.1,cy,r*.9,false);
   s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(r*.92)+'" ry="'+(r*.9)+'" fill="'+sp.base+'"/>';
   s+='<path d="M'+(cx+r*.45)+' '+(cy+r*.05)+' L'+(cx+r*1.25)+' '+(cy+r*.42)+' L'+(cx+r*.5)+' '+(cy+r*.72)+'Z" fill="'+sp.light+'"/>';
@@ -593,6 +823,7 @@ function creatureHeadProfile(sp,cx,cy,r){
   return s;
 }
 function creatureHeadBack(sp,cx,cy,r){
+  if(sp.id==="robot")return robotHeadBack(sp,cx,cy,r);
   var s=earsSVG(sp,cx,cy,r,true);
   if(sp.pattern==="mane")for(var i=0;i<14;i++){var a=i/14*Math.PI*2;s+='<circle cx="'+(cx+Math.cos(a)*r*1.1).toFixed(1)+'" cy="'+(cy+Math.sin(a)*r*1.1).toFixed(1)+'" r="'+(r*.4)+'" fill="'+sp.dark+'"/>';}
   s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+r+'" ry="'+(r*.94)+'" fill="'+sp.dark+'"/>';
@@ -613,7 +844,8 @@ var MARKING_NOTES={
   scales:"Overlapping scale rows, accent edging; rows horizontal, evenly spaced.",
   mask:"Dark crown mask; edge stays above the eyes in all views.",
   mane:"Full mane ring; volume consistent, front reads as a symmetrical halo.",
-  plain:"Clean, unmarked coat; silhouette and palette carry the character."
+  plain:"Clean, unmarked coat; silhouette and palette carry the character.",
+  panels:"Armored panel seams, antenna, ear discs and glowing core; light color and panel layout identical in every view."
 };
 function buildSheet(){
   var sp=speciesOf(),name=($("sheetName").value.trim()||"Untitled avatar"),id=($("sheetId").value.trim()||"AV-DEMO-001");
@@ -673,7 +905,7 @@ function buildSheet(){
     s+='<text x="'+x+'" y="'+(y+66)+'" font-family="IBM Plex Mono,monospace" font-size="15" fill="#eef2f9">'+p[0]+' '+p[1].toUpperCase()+'</text>';
   });
   s+='<text x="430" y="980" font-family="IBM Plex Mono,monospace" font-size="18" letter-spacing="3" fill="#a5b1c4">MARKINGS / DETAILS</text>';
-  var specLines=["Species: "+sp.label,"Style: "+style,"Autonomy: "+autonomy,"Sheet standard: 165 cm","Template: Avatar-Spirt"];
+  var specLines=[(sp.id==="robot"?"Type: ":"Species: ")+sp.label,"Style: "+style,"Autonomy: "+autonomy,"Sheet standard: 165 cm","Template: Avatar-Spirt"];
   specLines.forEach(function(line,i){
     s+='<text x="430" y="'+(1012+i*25)+'" font-family="IBM Plex Mono,monospace" font-size="16" fill="#eef2f9">'+esc(line)+'</text>';
   });
@@ -681,7 +913,7 @@ function buildSheet(){
     s+='<text x="430" y="'+(1138+i*20)+'" font-family="Outfit,sans-serif" font-size="14" fill="#a5b1c4">'+esc(line)+'</text>';
   });
   s+='<text x="812" y="980" font-family="IBM Plex Mono,monospace" font-size="18" letter-spacing="3" fill="#a5b1c4">MODEL NOTES</text>';
-  var notes=["Keep volume consistent across views","Front = symmetrical fan","Side = layered depth","Back = full mass, back panel shown","Single species only — no mixes","Same autonomy + style across the sheet"];
+  var notes=["Keep volume consistent across views","Front = symmetrical fan","Side = layered depth","Back = full mass, back panel shown","Single type only — no mixes","Same autonomy + style across the sheet"];
   var ny=1012;
   notes.forEach(function(note){
     wrapLines(note,34).forEach(function(line,i){
@@ -708,7 +940,7 @@ function buildSheet(){
 }
 SPECIES.forEach(function(sp){
   var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=sp.label;
-  b.setAttribute("data-species",sp.id);b.setAttribute("aria-label","Species: "+sp.label);
+  b.setAttribute("data-species",sp.id);b.setAttribute("aria-label",(sp.id==="robot"?"Type: ":"Species: ")+sp.label);
   b.addEventListener("click",function(){sheetSpecies=sp.id;sheetVariant=0;buildSheet();});
   $("speciesRow").appendChild(b);
 });
@@ -752,6 +984,22 @@ $("copyPayloadBtn").addEventListener("click",function(){
     ta.remove();
   }
 });
+</script>
+<script>
+"use strict";
+(function(){
+  var heroes=["a brand-new demo sheet","the red QR code","the Code128 barcode","a visitor with a name in mind"];
+  var places=["in the generator form","on the finished sheet","beside the Reading the sheet notes","outside the private registry"];
+  var sparks=["decodes cleanly on the first scan","stays proudly unminted","wears red barcodes","introduces itself by name and number"];
+  function pickStory(list){return list[Math.floor(Math.random()*list.length)];}
+  function randomStory(){
+    var hero=pickStory(heroes);
+    var sentence=hero.charAt(0).toUpperCase()+hero.slice(1)+" "+pickStory(places)+" "+pickStory(sparks)+".";
+    document.getElementById("storyOutput").textContent=sentence;
+  }
+  document.getElementById("storyRandomizeBtn").addEventListener("click",randomStory);
+  randomStory();
+})();
 </script>
 </body>
 </html>
