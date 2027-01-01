@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="public" data-build-id="6b730991e8357d06">
+<html lang="en" data-build="public" data-build-id="a58d6b6a1a589d1b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -253,6 +253,1480 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
+var EMBEDDED_SNAPSHOT = {
+  "snapshot": "Neon route C static public snapshot",
+  "source": "Neon core-ai-db public.cai_avatars (SELECT only, public fields)",
+  "exported": "2026-12-31",
+  "note": "Names, counts and checksums only - no prompt, payload, or key material. LIVE sheets are not minted.",
+  "stats": {
+    "count": 208,
+    "distinct": 208,
+    "first_id": "CAI-000001",
+    "last_id": "CAI-000208",
+    "sha256_nonempty": 161,
+    "sheets_present_sequential": 208,
+    "next_sheet": "none - CAI sheets 001-208 complete (205 PNG + CAI-000162/CAI-000208 webp masters; CAI-000201 record-only, no sheet)",
+    "id_name_md5": "4c07e6af6dc455a10cc0e91251c7ac0e"
+  },
+  "avatars": [
+    {
+      "id": "CAI-000001",
+      "name": "Onyx-Dog",
+      "image": "CAI-000001.png",
+      "sha256": "4cd612db6cfb8b62fbd31564fc8ad068dbca38b6f5ff000fcaa8bae17a07d911",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000002",
+      "name": "Frost-Tiger",
+      "image": "CAI-000002.png",
+      "sha256": "a94cc34ba751a5f0abdf659ce361d38c44504f2a02e90ec8fc2f096770a92ecc",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000003",
+      "name": "Ember-Elephant",
+      "image": "CAI-000003.png",
+      "sha256": "51cfaf6804e82d2283f866f3ca34e13546cd40877426da995513493295f509ea",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000004",
+      "name": "Quartz-Lion",
+      "image": "CAI-000004.png",
+      "sha256": "903967c4e2a3ddfd57caa92a6769bb772b945ccd2aafe52c64abc0872584af3e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000005",
+      "name": "Verdant-Dolphin",
+      "image": "CAI-000005.png",
+      "sha256": "e7a0023fe32179b7601526555f7c8ee43643f41e7c077beee59f9b8040358b0e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000006",
+      "name": "Cobalt-Cat",
+      "image": "CAI-000006.png",
+      "sha256": "b14d3604a94a062300a631530429f5f1e467b4562416099c28ab013483adb6f3",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000007",
+      "name": "Amber-Horse",
+      "image": "CAI-000007.png",
+      "sha256": "d2f194f4699d6a68ce3a0c2b760680d23563a40533313924b719ed44c46c2381",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000008",
+      "name": "Solar-Panda",
+      "image": "CAI-000008.png",
+      "sha256": "21fbc977d754a9ba47c2eb644c0d3df7e59d2ad3043539ca9f015afbe8445239",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000009",
+      "name": "Lunar-Giraffe",
+      "image": "CAI-000009.png",
+      "sha256": "6aa1279fe35411babcbeb749c9d53699c60571c9cdd18e39101a9bbbafeaecd9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000010",
+      "name": "Mist-Cheetah",
+      "image": "CAI-000010.png",
+      "sha256": "331140a373b4e1c4c709d55ade513f5592cfced27a6a3f0d0820ad70ad07e47f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000011",
+      "name": "Onyx-Leopard",
+      "image": "CAI-000011.png",
+      "sha256": "8592ae12a8bfedd840c42f9eadcfafccd06d848bf3afef058bac028d20813d1b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000012",
+      "name": "Frost-Whale",
+      "image": "CAI-000012.png",
+      "sha256": "058340af62851ad2e43c64eab4bddeae7d578564019b1d37fcdae557af45e047",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000013",
+      "name": "Ember-Polar Bear",
+      "image": "CAI-000013.png",
+      "sha256": "499b2ed1a4a55e17f0d67122490d7d0b91128d8f5c2d12836aea4979cffc5073",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000014",
+      "name": "Quartz-Wolf",
+      "image": "CAI-000014.png",
+      "sha256": "4320602d17f2470f0fde990bb3da9f643800ff8f35ce41b63d680782614a6442",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000015",
+      "name": "Verdant-Gorilla",
+      "image": "CAI-000015.png",
+      "sha256": "037e67ad82c64baf0209aed74250c8ddc43083fe9a897fbd3af4a27f9ec5932e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000016",
+      "name": "Cobalt-Zebra",
+      "image": "CAI-000016.png",
+      "sha256": "8d4382a923f08c9c94e287bf70ab5596acff488c49520c2f92e2ebebf5e8d135",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000017",
+      "name": "Amber-Penguin",
+      "image": "CAI-000017.png",
+      "sha256": "5f02a587dc8bddb04066428ba3a0bacf91d1042519870e24e61db42c62d2cb57",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000018",
+      "name": "Solar-Koala",
+      "image": "CAI-000018.png",
+      "sha256": "a2e3061a03e88ecf79bfa2a84bbc18ad09ccbcc5fd059f6d6b06473d05e7d81d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000019",
+      "name": "Lunar-Kangaroo",
+      "image": "CAI-000019.png",
+      "sha256": "fc19e94528972433649ce58c614c0ffdcfdd97d6391a8e06a7b742c47e3f7bd4",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000020",
+      "name": "Mist-Red Panda",
+      "image": "CAI-000020.png",
+      "sha256": "fc66fc0d8a7941baef7a21bde1f6319c02b77aba505a09fd69f811891599cbd1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000021",
+      "name": "Onyx-Snow Leopard",
+      "image": "CAI-000021.png",
+      "sha256": "5a7f42f05efa4f6f3507aac98e0da47e2eaf1e00936f927492f8d7f44b6bc2f5",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000022",
+      "name": "Frost-Okapi",
+      "image": "CAI-000022.png",
+      "sha256": "6709b2d258c5b338b729419ac804b24d97867114dac2af9e7e83ebd9ca6507d2",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000023",
+      "name": "Ember-Robin",
+      "image": "CAI-000023.png",
+      "sha256": "b220ef9b3ddfd8ee75ee09422b5bb086498deb5a14a26fc4dc90c5de4bd53617",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000024",
+      "name": "Quartz-Butterfly",
+      "image": "CAI-000024.png",
+      "sha256": "576d681b3e666dd4a31cb8dfa49f29ce1c400b9ab92e6badfcfec70c1b231cb9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000025",
+      "name": "Verdant-Hippopotamus",
+      "image": "CAI-000025.png",
+      "sha256": "8064c2f5c1dd56adab0695d61aa80fd15ea252313fe4698bf0abea33bdf977f6",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000026",
+      "name": "Cobalt-Rhinoceros",
+      "image": "CAI-000026.png",
+      "sha256": "b8006697d4cb6c880e09a3c815503e1854f55c497b0afe4e4fb66e472d8e6b76",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000027",
+      "name": "Amber-Shark",
+      "image": "CAI-000027.png",
+      "sha256": "1b38cf5ee4c80262f41cc3858d44518c00cf63117566119a20a8c9a35a16690d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000028",
+      "name": "Solar-Crocodile",
+      "image": "CAI-000028.png",
+      "sha256": "10452057a0ae82810abd90bb5e591e169d32f0385ce40954a1e99eb1c29271b7",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000029",
+      "name": "Lunar-Snake",
+      "image": "CAI-000029.png",
+      "sha256": "af9e3babe8074c6bdf31e4ac0235a95f0a145a0b4cd9c93f90a7bf926476d582",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000030",
+      "name": "Mist-Bat",
+      "image": "CAI-000030.png",
+      "sha256": "041fe9885f75b1d18a78d655032ecd3d2ea5b29004e2c9e6fa5a1836e3a896c7",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000031",
+      "name": "Onyx-Skunk",
+      "image": "CAI-000031.png",
+      "sha256": "a13d0c6866449af245ddfe0074f4aeaf7e8d8a3b4e2ed8d7873f440c306c164b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000032",
+      "name": "Frost-Opossum",
+      "image": "CAI-000032.png",
+      "sha256": "d3e81e4f901ebd573baa2057ea02a9c9e9de53fb91528be86d8bb5221f14423f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000033",
+      "name": "Ember-Raccoon",
+      "image": "CAI-000033.png",
+      "sha256": "1d1976afe2548d2c76bf9225403bfd973432e3f074ee084fea01bfa6141dde8e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000034",
+      "name": "Quartz-Rat",
+      "image": "CAI-000034.png",
+      "sha256": "c2d0a0e8b80813e64e6c07ea7bc4fcf072ba92e161a4a527e3045ac83e94636e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000035",
+      "name": "Verdant-Cockroach",
+      "image": "CAI-000035.png",
+      "sha256": "aed2fbd44f5fed4dfdde7398a6f00dae54e1f9415be2eca669754dd899fea7e4",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000036",
+      "name": "Cobalt-Mosquito",
+      "image": "CAI-000036.png",
+      "sha256": "f788e687ef7f1ae26e69668ce47f3f140c0ef8a48737797281613a8cb0b59b58",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000037",
+      "name": "Onyx-Heron",
+      "image": "CAI-000037.png",
+      "sha256": "995818f626e8effc91868556c7fa5bf5efc7fedc4ad6bdf4baa52df28bbca40c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000038",
+      "name": "Frost-Heron",
+      "image": "CAI-000038.png",
+      "sha256": "b8c7e7ed077e59fb9f920f2bcc0b05d83986c4fa335ef7cba7fd6fa00341382c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000039",
+      "name": "Ember-Heron",
+      "image": "CAI-000039.png",
+      "sha256": "208ff7928af375f5fa4717d89b4871c38df6554c799f1a2563b7a580a493cd10",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000040",
+      "name": "Coral-Wolf",
+      "image": "CAI-000040.png",
+      "sha256": "864b8de72e7aa2ff73fbd95c4c57d6b8ef16beb968a26d1d9a3225e2b86d9f20",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000041",
+      "name": "Onyx-Crane",
+      "image": "CAI-000041.png",
+      "sha256": "7080a8d5c8d2a2cceb9dce5b8347657608dbc3e5ec4ab0397faac84866e46509",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000042",
+      "name": "Frost-Crane",
+      "image": "CAI-000042.png",
+      "sha256": "854acd1696196d885470361b958b2229d7eee03c1dfe81417e547a2fb7424889",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000043",
+      "name": "Ember-Crane",
+      "image": "CAI-000043.png",
+      "sha256": "42369d5ce90e450735c3e18ba9c4ff4cb69ca2fda8cba4354d5e95b6cc861a05",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000044",
+      "name": "Quartz-Crane",
+      "image": "CAI-000044.png",
+      "sha256": "0626f6f483d49a8b3b754fed0004faf33619a3f681ae28e7cf9063fed6c353ea",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000045",
+      "name": "Cobalt-Crane",
+      "image": "CAI-000045.png",
+      "sha256": "8f90365f40bb71afb604a1e2b8fa8ad68ed286fc3dfb7ae2ef5deae97b82cec8",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000046",
+      "name": "Velvet-Crane",
+      "image": "CAI-000046.png",
+      "sha256": "9be3284c411c70989d32162f49fffd630fa5803d32d8bd409e7ba3c1816b1435",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000047",
+      "name": "Solar-Crane",
+      "image": "CAI-000047.png",
+      "sha256": "9c0bb7aa4b5c879a924f4a2a6cb9526ee3ab2b921c728dd3a9e13f3ca919ae1c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000048",
+      "name": "Lunar-Crane",
+      "image": "CAI-000048.png",
+      "sha256": "a566b89a87e024876fefb75e2de74d5a80e48f1600c9f0ec3dbee8e7bd7bda51",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000049",
+      "name": "Iron-Crane",
+      "image": "CAI-000049.png",
+      "sha256": "5776846b3c9af32cff303dc0a46d4a0b89947c83c1a286952c0be6469a429b8f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000050",
+      "name": "Coral-Crane",
+      "image": "CAI-000050.png",
+      "sha256": "7afda3e9dba864884c3481e2b1567530a6d19b13aaca24c00f77318242738df6",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000051",
+      "name": "Onyx-Lynx",
+      "image": "CAI-000051.png",
+      "sha256": "e0f7c73dc33a437424c4adaeba763c7efe35d46fe180313f7024de35408254b9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000052",
+      "name": "Frost-Lynx",
+      "image": "CAI-000052.png",
+      "sha256": "6736a04ee2bf46824c26f092d235c58803de39d4dfcb692310a4a4ea3da7e169",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000053",
+      "name": "Ember-Lynx",
+      "image": "CAI-000053.png",
+      "sha256": "4e216915bf8507c5da443527adcf1e4ebf29eba299ac1d8ab31766ce2c5719e7",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000054",
+      "name": "Quartz-Lynx",
+      "image": "CAI-000054.png",
+      "sha256": "0c58d72b017f6cc712a076825b562c0db4c4c4ecdb49f3a10d3651030809db61",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000055",
+      "name": "Cobalt-Lynx",
+      "image": "CAI-000055.png",
+      "sha256": "3925c5e5188371743052519e7028f344204918f94bb7cdc01fc17f28b1600ee2",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000056",
+      "name": "Velvet-Lynx",
+      "image": "CAI-000056.png",
+      "sha256": "5ce61b64791d649e59aa7d8d28c6e7358e515d69e63c8743b8c1e48d43b04737",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000057",
+      "name": "Solar-Lynx",
+      "image": "CAI-000057.png",
+      "sha256": "acfc52a1c4e1ea23fe42c0622af1389c40ec39cc6794d5b6b936758d60bae7a1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000058",
+      "name": "Lunar-Lynx",
+      "image": "CAI-000058.png",
+      "sha256": "36fb2070fdd3a2b673842fac52e9dd16714c8604908053b75478f8293687ed03",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000059",
+      "name": "Iron-Lynx",
+      "image": "CAI-000059.png",
+      "sha256": "6f06946998f03923fdef27da879cb72ead60b709647d4188e87068fda0cc723b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000060",
+      "name": "Coral-Lynx",
+      "image": "CAI-000060.png",
+      "sha256": "19faf7103643027eec2f0ead05ebe34730ae155d58565a098eede0625fcd08fa",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000061",
+      "name": "Onyx-Falcon",
+      "image": "CAI-000061.png",
+      "sha256": "dcf80ae1f2a3af9c508f21e30639c96e96a2a042626e86a1114cb5d14748704d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000062",
+      "name": "Frost-Falcon",
+      "image": "CAI-000062.png",
+      "sha256": "9b552318e795e5dc3b99b25602f0a5a3c22cefa823aaf29faf7187964c114f52",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000063",
+      "name": "Ember-Falcon",
+      "image": "CAI-000063.png",
+      "sha256": "27509ad3507bce64405a1211871e52cc4dd92b87f4e3dbae700ffdbd35a4fb36",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000064",
+      "name": "Quartz-Falcon",
+      "image": "CAI-000064.png",
+      "sha256": "e5a3916be5de8bb8529b431d7821bfbf621250fce8c42d6375146ffc78c99ca6",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000065",
+      "name": "Cobalt-Falcon",
+      "image": "CAI-000065.png",
+      "sha256": "06aafe77977c6986d658614aba42945ed0eb97220c70dd2b2a6d37c99487e155",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000066",
+      "name": "Velvet-Falcon",
+      "image": "CAI-000066.png",
+      "sha256": "8025b29ea7d0ea9318953b76dcf25f81a873c70bf6316566648806fe5f014749",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000067",
+      "name": "Solar-Falcon",
+      "image": "CAI-000067.png",
+      "sha256": "7d333db6e8331198b98827ea09e2a4297bedb36c3c3775e5c1cdaf57c4254509",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000068",
+      "name": "Lunar-Falcon",
+      "image": "CAI-000068.png",
+      "sha256": "74b7fd849b28563624429ddd6c6e7991599ec0bd9e08849bf336061bc7580519",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000069",
+      "name": "Iron-Falcon",
+      "image": "CAI-000069.png",
+      "sha256": "bfa0d40a83d767fdd2b65adde9775016641f5ce78cf7b982257bb6932b3f5ddf",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000070",
+      "name": "Coral-Falcon",
+      "image": "CAI-000070.png",
+      "sha256": "f83f2c587fc52ec5d1a106efba433c2769acda3b9e488fa762b330e0b05a056b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000071",
+      "name": "Onyx-Otter",
+      "image": "CAI-000071.png",
+      "sha256": "ccddbfb4c1f06d9d6a5b1cda5f5f858b105aebbbb90bfe548f927eb3f3651861",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000072",
+      "name": "Frost-Otter",
+      "image": "CAI-000072.png",
+      "sha256": "69a9c38e5a775d4bc1795f5d35a7583154f458d5bec81ecc0bad4aa24e3ec9d1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000073",
+      "name": "Ember-Otter",
+      "image": "CAI-000073.png",
+      "sha256": "e73a2822920399d400f1d3934e23b4e121995b9b3b3f3c18a5a5fdc3c9edd5b1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000074",
+      "name": "Quartz-Otter",
+      "image": "CAI-000074.png",
+      "sha256": "96d9e10775631f36754122cf2402bb53a3f61e74cc11ff4d9c39da76fbd26129",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000075",
+      "name": "Cobalt-Otter",
+      "image": "CAI-000075.png",
+      "sha256": "c7669e67274fe5200639246c935e45b0d08a9b8edb6dc08513e7c48fccc9ab49",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000076",
+      "name": "Velvet-Otter",
+      "image": "CAI-000076.png",
+      "sha256": "b59706c449a07aa8a9bece868aea29cae920bbdbdb177ac3c780fd608a8a8b1e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000077",
+      "name": "Solar-Otter",
+      "image": "CAI-000077.png",
+      "sha256": "50dc4af264e92399d1c96a2ea741949b108bea24041961f8e7cbcdd00ee5068c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000078",
+      "name": "Lunar-Otter",
+      "image": "CAI-000078.png",
+      "sha256": "96233acb0c63585d31b4a2e0a84926fd8ff60e7b1d1c7b164cf0e22bf1eb34f3",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000079",
+      "name": "Iron-Otter",
+      "image": "CAI-000079.png",
+      "sha256": "3db20882d875eba7cbfc586e87aef029b7e72bb18b19ce8742c15fdc26c9b2f3",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000080",
+      "name": "Coral-Otter",
+      "image": "CAI-000080.png",
+      "sha256": "ef17517f896a2c5f6acba697fc71908f09a0514ac05489c4a3d31bc0a1b2891a",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000081",
+      "name": "Onyx-Bison",
+      "image": "CAI-000081.png",
+      "sha256": "8f6915f4c64f4444a9cf9ec2f2e4abbefb39d4beb47e256018c2dddd07d9bcf3",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000082",
+      "name": "Frost-Bison",
+      "image": "CAI-000082.png",
+      "sha256": "47719008c0d8b093bd44666b54d3bb345eae7d38b7a7b9457cdf15eaaf28ba8c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000083",
+      "name": "Ember-Bison",
+      "image": "CAI-000083.png",
+      "sha256": "61a62b56e5053cb4a76723cd16e6afaa9a8c858c238dcf258cd1af9fbb10f3cd",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000084",
+      "name": "Quartz-Bison",
+      "image": "CAI-000084.png",
+      "sha256": "f7da90d098154c8f8f76d245cd5665c90cabf394042724c528e8c18b060cd1bc",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000085",
+      "name": "Cobalt-Bison",
+      "image": "CAI-000085.png",
+      "sha256": "c104822375999a703b352bb71c61facdc3aa5e875b85f148329fb904583a1718",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000086",
+      "name": "Velvet-Bison",
+      "image": "CAI-000086.png",
+      "sha256": "e8b3b5344bd686ddf550e7795085116d6c6cc06f75670201c1c4ebf4b9167554",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000087",
+      "name": "Solar-Bison",
+      "image": "CAI-000087.png",
+      "sha256": "e9a183a436a3c28798ec0a0e15b5bec527874accfb6582307bbd72ea9a1b3657",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000088",
+      "name": "Lunar-Bison",
+      "image": "CAI-000088.png",
+      "sha256": "39f55f407b06b8e7da3e0c45c1775ae24c8f1fee3768beac9229c4678613cb9d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000089",
+      "name": "Iron-Bison",
+      "image": "CAI-000089.png",
+      "sha256": "b20585b525ca100950dbfca96eb03ce0f863dfe06fb2caa32341d600ea0b5dad",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000090",
+      "name": "Coral-Bison",
+      "image": "CAI-000090.png",
+      "sha256": "d2780c1be9a5ed8fa74978dcf2d9c041c085c2ce9e1fee5d6b0a47da862a5f99",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000091",
+      "name": "Onyx-Moth",
+      "image": "CAI-000091.png",
+      "sha256": "929a630312925c5c325b9037489298b494439da14a2d900fc491e0b362c15b11",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000092",
+      "name": "Frost-Moth",
+      "image": "CAI-000092.png",
+      "sha256": "a0b13f3fa76822236b114d5c37f075a7497681a6cfe7b9564caeba174f7281b1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000093",
+      "name": "Ember-Moth",
+      "image": "CAI-000093.png",
+      "sha256": "76b3bf047cafe93cdb26fce3be1d7ce2a02772b71bd7058e0b4643b76b7640a6",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000094",
+      "name": "Quartz-Moth",
+      "image": "CAI-000094.png",
+      "sha256": "57ba79be3cac233527784e0bb02f398cdf7142902bdcaf21b82e39b8bd42ebad",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000095",
+      "name": "Cobalt-Moth",
+      "image": "CAI-000095.png",
+      "sha256": "5a77c4350ce88e6b749b9ec5a50ba414bea7c587d9f9ad1efa60927efeb99a86",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000096",
+      "name": "Velvet-Moth",
+      "image": "CAI-000096.png",
+      "sha256": "f70ec2ab359584671fff94bb69d73b9535b126f307bee3c318c455c67ede46df",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000097",
+      "name": "Solar-Moth",
+      "image": "CAI-000097.png",
+      "sha256": "2762215c99b9ee795e3cd743423a4a42f0fc697dffbd8bfeed247dfdaae46e5d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000098",
+      "name": "Lunar-Moth",
+      "image": "CAI-000098.png",
+      "sha256": "caa80f958500ac7eaec2174fb7c29cdb3bd3c22babaf93a0fb56ee7f1f0bc260",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000099",
+      "name": "Iron-Moth",
+      "image": "CAI-000099.png",
+      "sha256": "59ee0d059814a4a6fd3dfca555b815eec76a611f3a6c34bd4038a5655aa990cc",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000100",
+      "name": "Coral-Moth",
+      "image": "CAI-000100.png",
+      "sha256": "c1aa4b5ccfb690f568e8421eb37bed29413a66457dd943727785fd1bbeea1d1b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000101",
+      "name": "Onyx-Heron",
+      "image": "CAI-000101.png",
+      "sha256": "e9f709982423bae3037394ce5cde6704d845cab04ebb1c8d637b11b28c995324",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000102",
+      "name": "Frost-Heron",
+      "image": "CAI-000102.png",
+      "sha256": "7a1561113ead5fd9d007d092341b2dd3d2938aa20c30eacdce6a64623272099f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000103",
+      "name": "Ember-Heron",
+      "image": "CAI-000103.png",
+      "sha256": "d9bcd94cbe9ff1957791606cb0b1838ec44d220cdec62b473e22bd406690e704",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000104",
+      "name": "Quartz-Heron",
+      "image": "CAI-000104.png",
+      "sha256": "2f1730607be31756714d25c4d7dba2caab92dbb1de68e51449ff7d947ef26c53",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000105",
+      "name": "Cobalt-Heron",
+      "image": "CAI-000105.png",
+      "sha256": "0b91cc39180731d7f5124e0351af8f66335683cccd6485fd45eed425e4430163",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000106",
+      "name": "Velvet-Heron",
+      "image": "CAI-000106.png",
+      "sha256": "11dda8f0a97bbf211f5e8af63d5dbc0bc4e90481b9149aa5abad4cafd167a996",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000107",
+      "name": "Solar-Heron",
+      "image": "CAI-000107.png",
+      "sha256": "acfcf5dbcffa374e6c103bdd50c2059c22dc60197313e90b521c2e8f62f9d388",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000108",
+      "name": "Lunar-Heron",
+      "image": "CAI-000108.png",
+      "sha256": "2b92ad8eedd9d71b2d0c1845ce0a69402d224842d723646a167b11f006f57f15",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000109",
+      "name": "Iron-Heron",
+      "image": "CAI-000109.png",
+      "sha256": "c55f89e8bd796896810becbbc63aabc9f57effad846ecd5be516059ceffe9c94",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000110",
+      "name": "Coral-Heron",
+      "image": "CAI-000110.png",
+      "sha256": "1e4939ef19b83ad1c098f49ccb71d8f00227d0b08e8478b80207bf681906b71a",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000111",
+      "name": "Onyx-Bear",
+      "image": "CAI-000111.png",
+      "sha256": "62056368a9c5e7ed78ed5eaabee169953cfce54c589f9c70e2090eaea471f220",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000112",
+      "name": "Frost-Bear",
+      "image": "CAI-000112.png",
+      "sha256": "59a859391b5838818486a4b0427de9928f711bcf544694bd28d821532d6cb76e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000113",
+      "name": "Ember-Bear",
+      "image": "CAI-000113.png",
+      "sha256": "d3611b57fa5ff145c8e7ea8119e0df8d008e37d653f2aebb184dbaa9420fc9cd",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000114",
+      "name": "Quartz-Bear",
+      "image": "CAI-000114.png",
+      "sha256": "31270d7d3197733c8f5861b046ee9a30c37a350a6ad86c59f087fee754cf64a2",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000115",
+      "name": "Cobalt-Bear",
+      "image": "CAI-000115.png",
+      "sha256": "460197376cb69ea2fa0b22d8b447c6e7e7324c2e12932187e6f77b53bf8c4a9c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000116",
+      "name": "Velvet-Bear",
+      "image": "CAI-000116.png",
+      "sha256": "ab9838e483158bd023948179d491dcead9421c382bdaae9fce78a665180fadbe",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000117",
+      "name": "Solar-Bear",
+      "image": "CAI-000117.png",
+      "sha256": "db3a2cce42082893dd1d1c699b18b9c3cdd93f9b961806303ad2067de545b8df",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000118",
+      "name": "Lunar-Bear",
+      "image": "CAI-000118.png",
+      "sha256": "d0f4db92ed2cc2423eb1703d72b7c5a5d830157f8f5060817239727b5940006f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000119",
+      "name": "Iron-Bear",
+      "image": "CAI-000119.png",
+      "sha256": "053b8321cb7a7dce125cd61c06f7343c60bfd87dde551338c7a1c2953e52b18e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000120",
+      "name": "Coral-Bear",
+      "image": "CAI-000120.png",
+      "sha256": "79ca425d607ea5202221bf4985a649c2c3e79a7459bffd411ff3dba1c69eeda2",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000121",
+      "name": "Onyx-Humanoid",
+      "image": "CAI-000121.png",
+      "sha256": "8df94e2945a135668248eb465334e8f52a79b4a9a106944f07aa869bbeaa89cb",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000122",
+      "name": "Frost-Humanoid",
+      "image": "CAI-000122.png",
+      "sha256": "78337de5cdbe78bd755178c0edaec91e11ff053e01f9458273f61c3419eb49b8",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000123",
+      "name": "Ember-Humanoid",
+      "image": "CAI-000123.png",
+      "sha256": "ed74c49947b67c176812ee7063cc7205c6fff4762679b598bfdbf8ce4b86f0d0",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000124",
+      "name": "Quartz-Humanoid",
+      "image": "CAI-000124.png",
+      "sha256": "96df21867c244ed431e7ad151d59544e8f0300c137d691e62a214dd55e506e2b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000125",
+      "name": "Cobalt-Humanoid",
+      "image": "CAI-000125.png",
+      "sha256": "ec827a9e3bbb0da22d293fb38b0f221f7d382ad3f80c0c8805e03b8520f3ae29",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000126",
+      "name": "Velvet-Humanoid",
+      "image": "CAI-000126.png",
+      "sha256": "07613e566d7090242f8afe474c84c3da77ca055ecb3378dfa0f433b108668aca",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000127",
+      "name": "Solar-Humanoid",
+      "image": "CAI-000127.png",
+      "sha256": "754308eae31da1b3eec46ad2e1ff9518440e00dd80b6ada44673411da876236f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000128",
+      "name": "Lunar-Humanoid",
+      "image": "CAI-000128.png",
+      "sha256": "94d330eaecdcf9abbda2116626dbbf3ff966a1c16f6a964d6cd6502cfc2773ce",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000129",
+      "name": "Iron-Humanoid",
+      "image": "CAI-000129.png",
+      "sha256": "b5a8bdf976286ed97dd0e891ebf950f07cc3b66527f4f3fee39913b994d5037b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000130",
+      "name": "Coral-Humanoid",
+      "image": "CAI-000130.png",
+      "sha256": "f074c059cea5aeeae1276348388e265f7ddae70be9d3a7c54009ebb11658517d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000131",
+      "name": "Onyx-Humanoid",
+      "image": "CAI-000131.png",
+      "sha256": "c8b48999b5b3885d244a9067dd906519d6d44f46f58510832afede1aafc56d4a",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000132",
+      "name": "Frost-Humanoid",
+      "image": "CAI-000132.png",
+      "sha256": "4f160c0bba292e8300db6293999a1b1a0c4f0106d7b0fd991d14a8eb839d8c6e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000133",
+      "name": "Ember-Humanoid",
+      "image": "CAI-000133.png",
+      "sha256": "a8ca35e358e37092dfde3e6f03d14fa8d1fbc1c92419289dae00f7a4ddba3449",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000134",
+      "name": "Quartz-Humanoid",
+      "image": "CAI-000134.png",
+      "sha256": "2c9ce1c422e96e5a0f3cacacc9e3eae4b6c79ec0351df833e1dd45cd7bf491a9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000135",
+      "name": "Cobalt-Humanoid",
+      "image": "CAI-000135.png",
+      "sha256": "c5b1c47855c8751a51f413168130032e972423d09690885c11ec9eba6499eeb0",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000136",
+      "name": "Velvet-Humanoid",
+      "image": "CAI-000136.png",
+      "sha256": "ca808188678cf74cb50af14bffc0342e0772d4cfa495325fc1e0b57945dd3453",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000137",
+      "name": "Solar-Humanoid",
+      "image": "CAI-000137.png",
+      "sha256": "cdde4ef0430fd1d896b754793e4c4ee85349ea8eb12a8776e6d65b5c4606855b",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000138",
+      "name": "Lunar-Humanoid",
+      "image": "CAI-000138.png",
+      "sha256": "eeb18d20575b22b318adde6b9df3ad11078c49efc743f154d23c722473189aa4",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000139",
+      "name": "Iron-Humanoid",
+      "image": "CAI-000139.png",
+      "sha256": "0e2c4ce2acbf922aa1d6a1eb2395016e996108961b6e082dc58fddb239511834",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000140",
+      "name": "Coral-Humanoid",
+      "image": "CAI-000140.png",
+      "sha256": "fa4c5389b9b418b96e04a4f4bd19d413446d774e5b804e9e61e5c57ea76d1728",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000141",
+      "name": "Artkey",
+      "image": "CAI-000141.png",
+      "sha256": "d9934525ac736b3bcab0448512ae55fb6e87416b9e99419f0b132c4003e347b1",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000142",
+      "name": "Onyx-Humanoid",
+      "image": "CAI-000142.png",
+      "sha256": "e66ddbfc88d06dd04d7f396cc40af5d1a7adcc385b9de333556b07c64d0374fb",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000143",
+      "name": "Frost-Humanoid",
+      "image": "CAI-000143.png",
+      "sha256": "201e9083bbef71c264402ef78d76c886f513e49e65825164fac956728a3d5514",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000144",
+      "name": "Ember-Humanoid",
+      "image": "CAI-000144.png",
+      "sha256": "583da55cc67a6eaa126f367dccb6051e07f10507ee3cd21131d91bff98b964a2",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000145",
+      "name": "Quartz-Humanoid",
+      "image": "CAI-000145.png",
+      "sha256": "be711374c5580244cf1bb198a5ba0e4dd43cf0a6aaf5524de217e9dc2a70167e",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000146",
+      "name": "Cobalt-Humanoid",
+      "image": "CAI-000146.png",
+      "sha256": "be4c63399f671a279ba3566d9889229bb7daece0d15b1615625a5902966adfed",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000147",
+      "name": "Velvet-Humanoid",
+      "image": "CAI-000147.png",
+      "sha256": "96e1079cc0fefcad1a9f8ee16a82271c244c5ff33d05dab5ed616befb4180ccb",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000148",
+      "name": "Solar-Humanoid",
+      "image": "CAI-000148.png",
+      "sha256": "892c226e40aaf9750d56ec23c4fee6db575f812e7a399d5ad0ab431b39cb403d",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000149",
+      "name": "Lunar-Humanoid",
+      "image": "CAI-000149.png",
+      "sha256": "556c34a86b0ad6e9efe7cd0b279088966f62259e241fc2133b1815545b1aedb7",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000150",
+      "name": "Iron-Humanoid",
+      "image": "CAI-000150.png",
+      "sha256": "3ccc92d88e93989d33f0c5cfd1c005284aaa5f026e4fac334689339974decf0f",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000151",
+      "name": "Coral-Humanoid",
+      "image": "CAI-000151.png",
+      "sha256": "2d6535a5ae5493eed60d5cf1145d34186a510d86b6291063f8bac6474d408303",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000152",
+      "name": "Onyx-Dragon",
+      "image": "CAI-000152.png",
+      "sha256": "f712383ae39917deee507c9b9c1b1b0ab88213413b29067c7806af965eebe75c",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000153",
+      "name": "Frost-Dragon",
+      "image": "CAI-000153.png",
+      "sha256": "46c13d3311c69de94846e329060510f6770689a450018a667e7dc7961a4b9150",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000154",
+      "name": "Ember-Dragon",
+      "image": "CAI-000154.png",
+      "sha256": "3f1bf6050985fd8dc7c55039d351dfd93cecdb06850496930b5e9463f62e3cb9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000155",
+      "name": "Quartz-Dragon",
+      "image": "CAI-000155.png",
+      "sha256": "3df6126e3fa1b2f3d3a52f4c1082e81ae7a7cd5c79387b51ced8474a40200657",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000156",
+      "name": "Cobalt-Dragon",
+      "image": "CAI-000156.png",
+      "sha256": "3062919748809eec060287d340853a95582ce623389ac7daf8689be7ba1c2b63",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000157",
+      "name": "Velvet-Dragon",
+      "image": "CAI-000157.png",
+      "sha256": "83e146afafbcbef395e9c999e42b8376e4303ecb51a94e04a748b88f1bd66c48",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000158",
+      "name": "Solar-Dragon",
+      "image": "CAI-000158.png",
+      "sha256": "d83465933b8f3e07b4e9be25e6bf7a09ed2cb77e62f6c536922b3f7a5172a536",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000159",
+      "name": "Lunar-Dragon",
+      "image": "CAI-000159.png",
+      "sha256": "680426c3995ed6766dc1bb06c90541294efe1ec8dfc42a33f013f01db9980851",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000160",
+      "name": "Iron-Dragon",
+      "image": "CAI-000160.png",
+      "sha256": "39b299da94a4788ef395e1b250dfffd6d53e294cff4513a9e54a27ff8e6b98c9",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000161",
+      "name": "Coral-Dragon",
+      "image": "CAI-000161.png",
+      "sha256": "e7a5dca05a4da71bb80a2374277ce63b9e7aec0e9bcba3f8438a443a68f845ce",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000162",
+      "name": "Unicorn",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000163",
+      "name": "Linglong",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000164",
+      "name": "Berylfire",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000165",
+      "name": "Helmscale",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000166",
+      "name": "Obscureglow",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000167",
+      "name": "Phantomfang",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000168",
+      "name": "Thundercloud",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000169",
+      "name": "Blazeflame",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000170",
+      "name": "Shadowwhisper",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000171",
+      "name": "Swiftstorm",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000172",
+      "name": "Seraphim",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000173",
+      "name": "Tempestfang",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000174",
+      "name": "Firewhisper",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000175",
+      "name": "Stormfist",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000176",
+      "name": "Phoenixheart",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000177",
+      "name": "Moonfire",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000178",
+      "name": "Windscar",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000179",
+      "name": "Flamewhisperer",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000180",
+      "name": "Crystalember",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000181",
+      "name": "Thunderbolt",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000182",
+      "name": "Thunderclap",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000183",
+      "name": "Flamebreath",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000184",
+      "name": "Abyssal",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000185",
+      "name": "Serpent",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000186",
+      "name": "Blaze",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000187",
+      "name": "Tempest",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000188",
+      "name": "Eclipse",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000189",
+      "name": "Dragonfire",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000190",
+      "name": "Searing",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000191",
+      "name": "Opal-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000192",
+      "name": "Jade-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000193",
+      "name": "Amber-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000194",
+      "name": "Pearl-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000195",
+      "name": "Ruby-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000196",
+      "name": "Sapphire-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000197",
+      "name": "Emerald-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000198",
+      "name": "Topaz-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000199",
+      "name": "Garnet-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000200",
+      "name": "Diamond-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000201",
+      "name": "Onyx-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": false
+    },
+    {
+      "id": "CAI-000202",
+      "name": "Frost-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000203",
+      "name": "Ember-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000204",
+      "name": "Quartz-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000205",
+      "name": "Cobalt-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000206",
+      "name": "Velvet-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000207",
+      "name": "Solar-Dragon",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    },
+    {
+      "id": "CAI-000208",
+      "name": "Emberlyn",
+      "image": "",
+      "sha256": "",
+      "sheet": true
+    }
+  ]
+};
 // ---- src/species.js ----
 // 13 generator types: 12 animals plus Robot. One type per sheet, no mixes.
 var SPECIES=[
@@ -1148,7 +2622,9 @@ function loadRegistrySnapshot() {
     });
   }
   function fromSnapshot() {
-    return fetchJson("registry-snapshot.json").then(function (data) {
+    var embedded = typeof EMBEDDED_SNAPSHOT !== "undefined" ? EMBEDDED_SNAPSHOT : null;
+    var load = embedded ? Promise.resolve(embedded) : fetchJson("registry-snapshot.json");
+    return load.then(function (data) {
       var checked = validateSnapshot(data);
       if (!checked.ok) throw new Error(checked.error);
       var sm = checked.summary;
@@ -1378,7 +2854,9 @@ function loadNeonGenerator() {
     if (!checked.ok) throw new Error(checked.error);
     neonPopulate(data.avatars, "live from Neon via read-only API");
   }).catch(function () {
-    return fetchJson("registry-snapshot.json").then(function (data) {
+    var embedded = typeof EMBEDDED_SNAPSHOT !== "undefined" ? EMBEDDED_SNAPSHOT : null;
+    var load = embedded ? Promise.resolve(embedded) : fetchJson("registry-snapshot.json");
+    return load.then(function (data) {
       var checked = validateSnapshot(data);
       if (!checked.ok) throw new Error(checked.error);
       neonPopulate(data.avatars, "snapshot fallback (Neon API unreachable)");
