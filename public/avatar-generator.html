@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="public" data-build-id="2d8e5e174f62ace0">
+<html lang="en" data-build="public" data-build-id="6b730991e8357d06">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -158,6 +158,27 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
         <p class="seedline" id="sheetSeed"></p>
       </div>
       <div class="sheet-preview" id="sheetPreview" aria-live="polite" aria-label="Generated avatar sheet preview"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="neonH">
+    <h2 id="neonH">Photoreal sheets from Neon</h2>
+    <p class="sub">Pick a registered avatar — records load live from <strong>Neon</strong> through the read-only API (snapshot fallback only), and its photoreal sheet art loads from hosted assets keyed by its Neon record. Download adds a fresh red QR (2D = KEY) + Code128 (1D = ID) band. <span class="live-pill">Live — not minted</span> AI-generated artwork.</p>
+    <p id="neonSource" aria-live="polite">Loading avatars from Neon…</p>
+    <div class="field">
+      <label for="neonSearch">Search Neon avatars</label>
+      <input id="neonSearch" type="text" autocomplete="off" placeholder="Tiger, CAI-000002…">
+    </div>
+    <div class="field">
+      <label for="neonPick">Neon avatar</label>
+      <select id="neonPick"></select>
+    </div>
+    <p id="neonStatus" aria-live="polite"></p>
+    <img id="neonArt" alt="" style="max-width:100%;display:block;border-radius:12px">
+    <div id="neonBand" aria-label="Fresh LIVE barcode band"></div>
+    <p class="seedline" id="neonSeed"></p>
+    <div class="actions">
+      <button class="btn teal" id="neonPngBtn" type="button">Download Neon sheet PNG</button>
     </div>
   </section>
 
@@ -1197,6 +1218,177 @@ function copySheetPayload(sheet, toast) {
   }
 }
 
+// ---- src/neon.js ----
+// Neon-backed photoreal sheets: avatar records come from Neon through
+// the read-only Worker API (snapshot fallback only). Neon stores the
+// records; it does not generate images. Sheet art is fetched from
+// hosted assets keyed by the Neon record id (image field is a filename
+// in Neon, not a URL), never embedded in this page. Fresh LIVE red
+// QR (2D = KEY) + Code128 (1D = ID) band is composited client-side.
+var NEON_ART_BASE = "https://cloud-oasis.github.io/story-glow/public/cai-sheets/";
+var neonRows = [], neonCurrent = null, neonArtUrl = null;
+
+function neonArtFile(row) {
+  // Hosted asset keyed by verified Neon id; image filename in Neon
+  // (e.g. CAI-000002.png) is not a usable URL, so id is the key.
+  if (!row || !/^CAI-[0-9]{6}$/.test(row.id) || !row.sheet) return null;
+  return row.id + ".webp.b64.txt";
+}
+
+function neonPayload(row) {
+  var name = document.getElementById("sheetName").value.trim() || row.name;
+  var id = document.getElementById("sheetId").value.trim();
+  var autonomy = document.getElementById("sheetAutonomy").value;
+  return "AVATAR-SHEET|" + id + "|" + name + "|" + row.name +
+    "|Photoreal sheet|" + autonomy + "|LIVE-NOT-MINTED";
+}
+
+function neonBandSvg(row, w) {
+  var payload = neonPayload(row);
+  var liveId = document.getElementById("sheetId").value.trim();
+  var h = 220;
+  var s = '<svg viewBox="0 0 ' + w + " " + h + '" xmlns="http://www.w3.org/2000/svg">';
+  s += '<rect width="' + w + '" height="' + h + '" fill="#f4f1ea"/>';
+  s += qrMark(payload, 24, 24, 172);
+  s += '<text x="216" y="52" font-family="ui-monospace,monospace" font-size="22" font-weight="700" fill="#1c2430">2D = KEY</text>';
+  s += '<text x="216" y="86" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">' + esc(payload) + "</text>";
+  s += '<text x="216" y="118" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">Source: ' + esc(row.id) + " " + esc(row.name) + " · Neon registry · AI-generated artwork</text>";
+  s += code128Mark(liveId, Math.max(216, w - 520), 132, 460, 56);
+  s += '<text x="' + Math.max(216, w - 520) + '" y="212" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">1D = ID · ' + esc(liveId) + "</text>";
+  s += '<rect x="' + (w - 244) + '" y="24" width="220" height="44" rx="22" fill="#B00020"/>';
+  s += '<text x="' + (w - 134) + '" y="53" text-anchor="middle" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#ffffff">LIVE · NOT MINTED</text>';
+  s += "</svg>";
+  return { svg: s, payload: payload, height: h };
+}
+
+function neonRenderBand() {
+  if (!neonCurrent) return;
+  var band = neonBandSvg(neonCurrent, 1200);
+  document.getElementById("neonBand").innerHTML = band.svg;
+  document.getElementById("neonSeed").textContent =
+    "Neon record " + neonCurrent.id + " " + neonCurrent.name + " · " + band.payload +
+    " · QR (2D = KEY) + Code128 (1D = ID) are real, scannable codes · LIVE · NOT MINTED";
+}
+
+function neonPick(row) {
+  neonCurrent = row;
+  var status = document.getElementById("neonStatus");
+  var img = document.getElementById("neonArt");
+  document.getElementById("sheetName").value = row.name;
+  neonRenderBand();
+  var file = neonArtFile(row);
+  if (!file) {
+    img.removeAttribute("src");
+    status.textContent = row.id + " " + row.name + " is record-only in Neon — no sheet art.";
+    return;
+  }
+  status.textContent = "Loading sheet art for " + row.id + " " + row.name + "…";
+  fetch(NEON_ART_BASE + file).then(function (r) {
+    if (!r.ok) throw new Error("art " + r.status);
+    return r.text();
+  }).then(function (b64) {
+    var bin = atob(b64.trim()), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (neonArtUrl) URL.revokeObjectURL(neonArtUrl);
+    neonArtUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+    img.src = neonArtUrl;
+    img.alt = row.id + " " + row.name + " photoreal character model sheet, AI-generated artwork";
+    status.textContent = row.id + " " + row.name + " — photoreal sheet art from Neon record. AI-generated artwork. LIVE · NOT MINTED.";
+  }).catch(function () {
+    img.removeAttribute("src");
+    status.textContent = "Sheet art for " + row.id + " could not be loaded from hosted assets.";
+  });
+}
+
+function neonPopulate(rows, sourceText) {
+  neonRows = rows;
+  var sel = document.getElementById("neonPick");
+  sel.innerHTML = "";
+  rows.forEach(function (row) {
+    var o = document.createElement("option");
+    o.value = row.id;
+    o.textContent = row.id + " — " + row.name + (row.sheet ? "" : " (record-only)");
+    sel.appendChild(o);
+  });
+  document.getElementById("neonSource").textContent =
+    rows.length + " avatars · " + sourceText;
+  var first = rows.filter(function (r) { return r.id === "CAI-000002"; })[0] || rows[0];
+  sel.value = first.id;
+  neonPick(first);
+}
+
+function neonFilter() {
+  var q = document.getElementById("neonSearch").value.trim().toLowerCase();
+  var sel = document.getElementById("neonPick");
+  var keep = sel.value;
+  sel.innerHTML = "";
+  neonRows.filter(function (r) {
+    return !q || (r.id + " " + r.name).toLowerCase().indexOf(q) >= 0;
+  }).forEach(function (row) {
+    var o = document.createElement("option");
+    o.value = row.id;
+    o.textContent = row.id + " — " + row.name + (row.sheet ? "" : " (record-only)");
+    sel.appendChild(o);
+  });
+  if (keep) sel.value = keep;
+}
+
+function neonDownloadPng() {
+  if (!neonCurrent || !neonArtUrl) { toast("Pick a Neon avatar with sheet art first"); return; }
+  var img = new Image();
+  img.onload = function () {
+    var w = 1200, artH = Math.round(w * img.naturalHeight / img.naturalWidth);
+    var band = neonBandSvg(neonCurrent, w);
+    var bandImg = new Image();
+    bandImg.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = artH + band.height;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, artH);
+      ctx.drawImage(bandImg, 0, artH, w, band.height);
+      canvas.toBlob(function (png) {
+        if (!png) { toast("PNG export failed"); return; }
+        var u = URL.createObjectURL(png);
+        downloadUrl(u, sheetFileBase(neonCurrent.name) + ".png");
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+        toast("Neon sheet PNG saved — LIVE, not minted");
+      }, "image/png");
+    };
+    bandImg.src = URL.createObjectURL(new Blob([band.svg], { type: "image/svg+xml;charset=utf-8" }));
+  };
+  img.src = neonArtUrl;
+}
+
+function loadNeonGenerator() {
+  var sel = document.getElementById("neonPick");
+  if (!sel) return;
+  sel.addEventListener("change", function () {
+    var row = neonRows.filter(function (r) { return r.id === sel.value; })[0];
+    if (row) neonPick(row);
+  });
+  document.getElementById("neonSearch").addEventListener("input", neonFilter);
+  document.getElementById("neonPngBtn").addEventListener("click", neonDownloadPng);
+  ["sheetName", "sheetId", "sheetAutonomy"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", neonRenderBand);
+    document.getElementById(id).addEventListener("change", neonRenderBand);
+  });
+  if (!window.fetch) return;
+  fetchJson(REGISTRY_API_URL).then(function (data) {
+    var checked = validateLiveRegistry(data);
+    if (!checked.ok) throw new Error(checked.error);
+    neonPopulate(data.avatars, "live from Neon via read-only API");
+  }).catch(function () {
+    return fetchJson("registry-snapshot.json").then(function (data) {
+      var checked = validateSnapshot(data);
+      if (!checked.ok) throw new Error(checked.error);
+      neonPopulate(data.avatars, "snapshot fallback (Neon API unreachable)");
+    });
+  }).catch(function () {
+    document.getElementById("neonSource").textContent =
+      "Neon registry unavailable (live API and snapshot both unreachable).";
+  });
+}
+
 // ---- src/app.js ----
 // State and event wiring only. Sheet composition lives in sheet.js,
 // validation in payload.js, snapshot loading in registry.js.
@@ -1281,6 +1473,7 @@ $("sheetPngBtn").addEventListener("click", function () { if (currentSheet) downl
 $("copyPayloadBtn").addEventListener("click", function () { if (currentSheet) copySheetPayload(currentSheet, toast); });
 renderSheet();
 loadRegistrySnapshot();
+loadNeonGenerator();
 
 // Perchance-style random story (textContent only).
 (function () {
