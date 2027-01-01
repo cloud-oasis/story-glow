@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="public" data-build-id="0be86e1866105905">
+<html lang="en" data-build="public" data-build-id="2d8e5e174f62ace0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -162,14 +162,14 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
   </section>
 
   <section class="panel" aria-labelledby="registryH">
-    <h2 id="registryH">Registry snapshot</h2>
-    <p class="sub">Public snapshot exported from Neon — names, counts and checksums only, no private registry or key material. Sheets made here stay <strong>LIVE · NOT MINTED</strong>.</p>
-    <p id="registryStats" aria-live="polite">Loading registry snapshot…</p>
+    <h2 id="registryH">Registry</h2>
+    <p class="sub">Live registry from Neon through a read-only API, with a public snapshot fallback — names, counts and checksums only, no private registry or key material. Sheets made here stay <strong>LIVE · NOT MINTED</strong>.</p>
+    <p id="registryStats" aria-live="polite">Loading registry…</p>
     <details>
       <summary>Registered avatars</summary>
       <ol id="registryList"></ol>
     </details>
-    <p id="registryFallback" hidden>Registry snapshot unavailable (offline or opened as a local file) — the generator above still works, and its sheets stay LIVE · NOT MINTED.</p>
+    <p id="registryFallback" hidden>Registry unavailable (live API and snapshot both unreachable, offline, or opened as a local file) — the generator above still works, and its sheets stay LIVE · NOT MINTED.</p>
   </section>
 
   <section class="panel" aria-labelledby="readingH">
@@ -1017,17 +1017,18 @@ function buildSheetSVG(input) {
 }
 
 // ---- src/registry.js ----
-// Route C registry snapshot: public fields only, fetched beside the page.
-// Bad, stale, missing, or offline data shows a plain fallback; the
-// generator still makes LIVE sheets. Snapshot text uses textContent only.
+// Registry panel: live read-only API first, Route C snapshot fallback.
+// Public fields only either way. Bad, stale, missing, or offline data
+// falls through to the snapshot; if that fails too, a plain fallback
+// shows and the generator still makes LIVE sheets. Registry text uses
+// textContent only. The API is read-only and never mints.
+var REGISTRY_API_URL = "https://core-ai-registry-api.oasis-cloud.workers.dev/api/avatars";
 var SNAPSHOT_ROW_FIELDS = ["id", "name", "image", "sha256", "sheet"];
 
-// Returns {ok:true, summary} or {ok:false, error}. Stats that disagree
-// with the rows are stale, not silently trusted.
-function validateSnapshot(data) {
-  if (!data || typeof data !== "object") return { ok: false, error: "snapshot not an object" };
-  var rows = data.avatars, stats = data.stats || {};
-  if (!Array.isArray(rows) || !rows.length) return { ok: false, error: "snapshot empty" };
+// Shared row check: exact public fields, types, distinct ids.
+// Returns {ok:true, sheetsPresent, shaNonempty} or {ok:false, error}.
+function validateRegistryRows(rows) {
+  if (!Array.isArray(rows) || !rows.length) return { ok: false, error: "registry empty" };
   var seen = {}, sheetsPresent = 0, shaNonempty = 0;
   for (var i = 0; i < rows.length; i++) {
     var a = rows[i];
@@ -1044,22 +1045,67 @@ function validateSnapshot(data) {
     if (a.sheet) sheetsPresent++;
     if (a.sha256) shaNonempty++;
   }
+  return { ok: true, sheetsPresent: sheetsPresent, shaNonempty: shaNonempty };
+}
+
+function registrySummary(rows, checked, extra) {
+  var summary = {
+    count: rows.length, firstId: rows[0].id, firstName: rows[0].name,
+    lastId: rows[rows.length - 1].id, lastName: rows[rows.length - 1].name,
+    sheetsPresent: checked.sheetsPresent
+  };
+  for (var k in extra) summary[k] = extra[k];
+  return summary;
+}
+
+// Snapshot: stats that disagree with the rows are stale, not trusted.
+function validateSnapshot(data) {
+  if (!data || typeof data !== "object") return { ok: false, error: "snapshot not an object" };
+  var rows = data.avatars, stats = data.stats || {};
+  var checked = validateRegistryRows(rows);
+  if (!checked.ok) return checked;
   if (stats.count !== rows.length || stats.distinct !== rows.length)
     return { ok: false, error: "stats count/distinct disagree with rows" };
   if (stats.first_id !== rows[0].id || stats.last_id !== rows[rows.length - 1].id)
     return { ok: false, error: "stats first/last disagree with rows" };
-  if (stats.sha256_nonempty !== shaNonempty)
+  if (stats.sha256_nonempty !== checked.shaNonempty)
     return { ok: false, error: "stats sha256_nonempty disagrees with rows" };
   return {
     ok: true,
-    summary: {
-      count: rows.length, firstId: rows[0].id, firstName: rows[0].name,
-      lastId: rows[rows.length - 1].id, lastName: rows[rows.length - 1].name,
-      sheetsPresent: sheetsPresent,
+    summary: registrySummary(rows, checked, {
       nextSheet: typeof stats.next_sheet === "string" ? stats.next_sheet : "—",
       exported: typeof data.exported === "string" ? data.exported : "—"
-    }
+    })
   };
+}
+
+// Live API: {count, avatars:[public rows]}. Count must match rows.
+function validateLiveRegistry(data) {
+  if (!data || typeof data !== "object") return { ok: false, error: "live registry not an object" };
+  var rows = data.avatars;
+  var checked = validateRegistryRows(rows);
+  if (!checked.ok) return checked;
+  if (data.count !== rows.length)
+    return { ok: false, error: "live count disagrees with rows" };
+  return { ok: true, summary: registrySummary(rows, checked, {}) };
+}
+
+function fetchJson(url) {
+  var opts = {};
+  var timer = null;
+  if (typeof AbortController !== "undefined") {
+    var controller = new AbortController();
+    opts.signal = controller.signal;
+    timer = setTimeout(function () { controller.abort(); }, 6000);
+  }
+  return fetch(url, opts).then(function (r) {
+    if (timer) clearTimeout(timer);
+    if (!r.ok) throw new Error(url + " " + r.status);
+    return r.json();
+  }, function (err) {
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
 }
 
 function loadRegistrySnapshot() {
@@ -1067,26 +1113,35 @@ function loadRegistrySnapshot() {
   var list = document.getElementById("registryList");
   var fallback = document.getElementById("registryFallback");
   function unavailable() {
-    stats.textContent = "Registry snapshot not loaded.";
+    stats.textContent = "Registry not loaded.";
     fallback.hidden = false;
   }
-  if (!window.fetch) { unavailable(); return; }
-  fetch("registry-snapshot.json").then(function (r) {
-    if (!r.ok) throw new Error("snapshot " + r.status);
-    return r.json();
-  }).then(function (data) {
-    var checked = validateSnapshot(data);
-    if (!checked.ok) throw new Error(checked.error);
-    var sm = checked.summary;
+  function render(rows, sm, sourceText) {
     stats.textContent = sm.count + " registered avatars · " +
       sm.firstId + " " + sm.firstName + " → " + sm.lastId + " " + sm.lastName +
-      " · sheets present " + sm.sheetsPresent +
-      " · next " + sm.nextSheet + " · exported " + sm.exported;
-    data.avatars.forEach(function (a) {
+      " · sheets present " + sm.sheetsPresent + " · " + sourceText;
+    rows.forEach(function (a) {
       var li = document.createElement("li");
       li.textContent = a.id + " — " + a.name + (a.sheet ? " · sheet" : "");
       list.appendChild(li);
     });
+  }
+  function fromSnapshot() {
+    return fetchJson("registry-snapshot.json").then(function (data) {
+      var checked = validateSnapshot(data);
+      if (!checked.ok) throw new Error(checked.error);
+      var sm = checked.summary;
+      render(data.avatars, sm,
+        "next " + sm.nextSheet + " · exported " + sm.exported + " · snapshot fallback");
+    });
+  }
+  if (!window.fetch) { unavailable(); return; }
+  fetchJson(REGISTRY_API_URL).then(function (data) {
+    var checked = validateLiveRegistry(data);
+    if (!checked.ok) throw new Error(checked.error);
+    render(data.avatars, checked.summary, "live registry via read-only API");
+  }).catch(function () {
+    return fromSnapshot();
   }).catch(unavailable);
 }
 
