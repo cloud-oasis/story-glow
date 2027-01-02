@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="public" data-build-id="4040b244c957972a">
+<html lang="en" data-build="public" data-build-id="d238a03fbe9f693b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -103,7 +103,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
   <section class="panel" id="generate" aria-labelledby="generateH">
     <h2 id="generateH">Generate true avatar art</h2>
     <ol class="workflow" aria-label="Sheet workflow order">
-      <li><strong>1 · Make the QR first</strong> — QR 2D = KEY + Code128 1D = ID from the name and live ID.</li>
+      <li><strong>1 · Make the QR first</strong> — QR 2D = KEY + Code128 1D = ID from the name and live ID; QR center picture is the original avatar art, never a separately invented center image.</li>
       <li><strong>2 · Public blue sheet</strong> — create the public gallery sheet first, blue QR + blue Code128.</li>
       <li><strong>3 · Private red sheet</strong> — derived from the public sheet after it, red QR + red Code128 for private lock-key use.</li>
     </ol>
@@ -2998,7 +2998,8 @@ function loadNeonGenerator() {
 // chosen palette strip, and downloads the composite PNG. The model
 // never draws the codes. LIVE - NOT MINTED. AI-generated artwork.
 // NEW generated avatars only: the QR is EC level H and carries a
-// center crop of the generated art on a white pad (like the AV-001
+// center crop of the avatar original art itself on a white pad; no
+// separate center picture is invented (like the AV-001
 // reference pieces; that lock key itself is never touched). The crop
 // is a small data-URL thumbnail so the on-screen band and the PNG
 // download composite are identical and self-contained.
@@ -3054,7 +3055,7 @@ function artBandSvg(record, payload, palette, w, centerUrl) {
   s += '<text x="284" y="122" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">' +
     esc(record.speciesLabel) + " · " + esc(record.colorLabel) + " · " + esc(record.style) +
     " · " + esc(record.autonomy) + " · AI-generated artwork</text>";
-  s += '<text x="284" y="152" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">Center art in QR · EC level H</text>';
+  s += '<text x="284" y="152" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">QR center: original avatar art crop · EC level H</text>';
   s += code128Mark(record.id, 284, 176, 760, 56);
   s += '<text x="284" y="256" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">1D = ID · ' + esc(record.id) + "</text>";
   s += '<rect x="' + (w - 244) + '" y="28" width="220" height="44" rx="22" fill="' + BARCODE_COLOR + '"/>';
