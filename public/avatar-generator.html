@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="public" data-build-id="b08f58d2996ffedc">
+<html lang="en" data-build="public" data-build-id="b9bf13cb5ad76baf">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
 :root{
   color-scheme:dark;
   --bg:#0d1119; --surface:#171e2c; --surface2:#202a3d; --ink:#eef2f9; --muted:#a5b1c4;
-  --line:#2b3850; --accent:#ff5a4a; --teal:#2fc4c0; --gold:#e8b44a; --red:#B00020;
+  --line:#2b3850; --accent:#ff5a4a; --teal:#2fc4c0; --gold:#e8b44a; --red:#486680;
   --shadow:0 18px 45px rgba(0,0,0,.45); --radius:20px;
 }
 *{box-sizing:border-box}
@@ -211,7 +211,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
     <div class="cols">
       <div class="mini">
         <h3><span class="red-dot" aria-hidden="true"></span>The barcode band</h3>
-        <p>Both marks are real codes in sheet red <code>#B00020</code>, set side by side in a light bottom band clear of the art — never stamped over it. Scan them with any barcode reader:</p>
+        <p>Both marks are real codes in gallery blue <code>#486680</code> (public sheets), set side by side in a light bottom band clear of the art — never stamped over it. Scan them with any barcode reader:</p>
         <ul>
           <li><strong>2D = KEY</strong> — the QR code carries the sheet payload: ID, name, species, style, autonomy, and its live status.</li>
           <li><strong>1D = ID</strong> — the Code128 barcode carries the live avatar ID.</li>
@@ -265,6 +265,8 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
+var BUILD_BARCODE_COLOR = '#486680';
+var BUILD_BARCODE_SCOPE = 'public';
 var EMBEDDED_SNAPSHOT = {
   "snapshot": "Neon route C static public snapshot",
   "source": "Neon core-ai-db public.cai_avatars (SELECT only, public fields)",
@@ -1869,13 +1871,47 @@ function sheetFileBase(name) {
 }
 
 // ---- src/barcodes.js ----
-// Real in-page QR (2D = KEY) and Code128 (1D = ID) encoders, sheet red #B00020.
+// Real in-page QR (2D = KEY) and Code128 (1D = ID) encoders.
+// Barcode color semantics: red #486680 = private lock-key sheets only;
+// public generator/gallery sheets use gallery blue (sampled
+// from the uploaded Avatar_Gallery tiled-QR sheet). Build flag sets
+// BUILD_BARCODE_COLOR; source default is private red.
+var BARCODE_COLOR=(typeof BUILD_BARCODE_COLOR!=="undefined")?BUILD_BARCODE_COLOR:"#486680";
+var BARCODE_SCOPE=(typeof BUILD_BARCODE_SCOPE!=="undefined")?BUILD_BARCODE_SCOPE:"private";
+// EC level M is the default (template preview + Neon library bands,
+// unchanged). EC level H is used for NEW generated avatars only, whose
+// QR carries center avatar art on a white pad (see qrMark opts) — the
+// extra correction is what keeps that QR decodable. The AV-001 lock
+// key is never regenerated/recolored/re-encoded by this code.
+// Versions 1-20 (H needs the higher versions: an 80-char name payload
+// exceeds version-10 H capacity, and must not regress vs level M).
 var QR_M_TABLE=[null,
   [10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],
   [16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],
-  [26,[[4,43],[1,44]]]];
-var QR_ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
-var QR_REMAINDER=[0,0,7,7,7,7,7,0,0,0,0];
+  [26,[[4,43],[1,44]]],[30,[[1,50],[4,51]]],[22,[[6,36],[2,37]]],
+  [22,[[8,37],[1,38]]],[24,[[4,40],[5,41]]],[24,[[5,41],[5,42]]],
+  [28,[[7,45],[3,46]]],[28,[[10,46],[1,47]]],[26,[[9,43],[4,44]]],
+  [26,[[3,44],[11,45]]],[26,[[3,41],[13,42]]]];
+var QR_H_TABLE=[null,
+  [17,[[1,9]]],[28,[[1,16]]],[22,[[2,13]]],[16,[[4,9]]],[22,[[2,11],[2,12]]],
+  [28,[[4,15]]],[26,[[4,13],[1,14]]],[26,[[4,14],[2,15]]],[24,[[4,12],[4,13]]],
+  [28,[[6,15],[2,16]]],[24,[[3,12],[8,13]]],[28,[[7,14],[4,15]]],
+  [22,[[12,11],[4,12]]],[24,[[11,12],[5,13]]],[24,[[11,12],[7,13]]],
+  [30,[[3,15],[13,16]]],[28,[[2,14],[17,15]]],[28,[[2,14],[19,15]]],
+  [26,[[9,13],[16,14]]],[28,[[15,15],[10,16]]]];
+// Format-information EC indicator bits: M = 00, H = 10.
+var QR_EC_BITS={M:0,H:2};
+// Center-art size for generated-avatar QRs, as a fraction of the QR
+// width INCLUDING quiet zone (the qrMark size). White pad = this
+// fraction; the art inside it is QR_CENTER_ART_FRAC. Chosen by the
+// decode matrix in tests/test_center_qr.py (largest size passing at
+// full + half composite size with margin) — keep in sync with it.
+var QR_CENTER_PAD_FRAC=0.24;
+var QR_CENTER_ART_FRAC=0.21;
+var QR_ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],
+  [6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],
+  [6,30,56,82],[6,30,58,86],[6,34,62,90]];
+var QR_REMAINDER=[0,0,7,7,7,7,7,0,0,0,0,0,0,0,3,3,3,3,3,3,3];
 var GF_EXP=[],GF_LOG=[];
 (function(){var x=1;for(var i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}for(var j=255;j<512;j++)GF_EXP[j]=GF_EXP[j-255];})();
 function gfMul(a,b){return (a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;}
@@ -1922,10 +1958,12 @@ function qrDataCodewords(bytes,version,dataCw){
   }
   return out;
 }
-function qrMatrix(text){
+function qrMatrix(text,level){
+  level=level||"M";
+  var table=level==="H"?QR_H_TABLE:QR_M_TABLE;
   var bytes=utf8Bytes(text),version=0,dataCw=0,ecLen=0,groups=null;
-  for(var v=1;v<=10;v++){
-    var t=QR_M_TABLE[v],dc=0;
+  for(var v=1;v<=20;v++){
+    var t=table[v],dc=0;
     t[1].forEach(function(g){dc+=g[0]*g[1];});
     var need=4+(v<10?8:16)+bytes.length*8;
     if(need<=dc*8){version=v;dataCw=dc;ecLen=t[0];groups=t[1];break;}
@@ -1993,7 +2031,7 @@ function qrMatrix(text){
   }
   function drawFormat(grid,mask){
     var m=grid.m;
-    var dataBits=mask; // EC level M indicator = 00, so 5 data bits = 00 + mask
+    var dataBits=(QR_EC_BITS[level]<<3)|mask; // 5 data bits = EC indicator + mask
     var rem=dataBits;
     for(var i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
     var bits=((dataBits<<10)|(rem&0x3ff))^0x5412;
@@ -2079,8 +2117,15 @@ function qrMatrix(text){
   }
   return best;
 }
-function qrMark(payload,x,y,size){
-  var m=qrMatrix(payload),n=m.length,quiet=4,cell=size/(n+quiet*2);
+// opts (generated avatars only): {level:"H", centerHref:dataUrl,
+// padFrac, artFrac}. centerHref must be a data URL so the band SVG
+// stays self-contained when rasterized for the PNG download; the
+// white pad + center art are drawn over the modules, quiet zone and
+// finder patterns untouched. Without opts this is the plain level-M
+// QR exactly as before.
+function qrMark(payload,x,y,size,opts){
+  opts=opts||{};
+  var m=qrMatrix(payload,opts.level),n=m.length,quiet=4,cell=size/(n+quiet*2);
   var s='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" rx="8" fill="#f4f1ea"/>';
   for(var j=0;j<n;j++){
     var i=0;
@@ -2088,9 +2133,21 @@ function qrMark(payload,x,y,size){
       if(m[j][i]){
         var start=i;while(i<n&&m[j][i])i++;
         s+='<rect x="'+(x+(start+quiet)*cell).toFixed(2)+'" y="'+(y+(j+quiet)*cell).toFixed(2)+
-           '" width="'+((i-start)*cell).toFixed(2)+'" height="'+cell.toFixed(2)+'" fill="#B00020"/>';
+           '" width="'+((i-start)*cell).toFixed(2)+'" height="'+cell.toFixed(2)+'" fill="'+BARCODE_COLOR+'"/>';
       }else i++;
     }
+  }
+  if(opts.centerHref){
+    var pad=size*(opts.padFrac||QR_CENTER_PAD_FRAC);
+    var art=size*(opts.artFrac||QR_CENTER_ART_FRAC);
+    var px=x+(size-pad)/2,py=y+(size-pad)/2;
+    var ax=x+(size-art)/2,ay=y+(size-art)/2;
+    var href=String(opts.centerHref).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+    s+='<rect class="qr-center-pad" x="'+px.toFixed(2)+'" y="'+py.toFixed(2)+
+       '" width="'+pad.toFixed(2)+'" height="'+pad.toFixed(2)+'" fill="#ffffff"/>';
+    s+='<image class="qr-center-art" href="'+href+'" x="'+ax.toFixed(2)+'" y="'+ay.toFixed(2)+
+       '" width="'+art.toFixed(2)+'" height="'+art.toFixed(2)+
+       '" preserveAspectRatio="xMidYMid slice"/>';
   }
   return s;
 }
@@ -2115,7 +2172,7 @@ function code128Mark(payload,x,y,w,h){
     if(bits[i]==="1"){
       var start=i;while(i<bits.length&&bits[i]==="1")i++;
       s+='<rect x="'+(x+(start+quiet)*cell).toFixed(2)+'" y="'+(y+6)+
-         '" width="'+((i-start)*cell).toFixed(2)+'" height="'+(h-12)+'" fill="#B00020"/>';
+         '" width="'+((i-start)*cell).toFixed(2)+'" height="'+(h-12)+'" fill="'+BARCODE_COLOR+'"/>';
     }else i++;
   }
   return s;
@@ -2492,10 +2549,10 @@ function buildSheetSVG(input) {
     + '<radialGradient id="' + gid + 'fur" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="' + shade(sp.base, 42) + '"/><stop offset=".62" stop-color="' + sp.base + '"/><stop offset="1" stop-color="' + sp.dark + '"/></radialGradient></defs>';
   s += '<rect width="1200" height="1400" fill="#f4f1ea"/>';
   // Avatar-Spirt template header: name, sheet tag, no footer
-  s += '<rect x="0" y="0" width="1200" height="112" fill="#ffffff"/><rect x="0" y="112" width="1200" height="3" fill="#B00020"/>';
+  s += '<rect x="0" y="0" width="1200" height="112" fill="#ffffff"/><rect x="0" y="112" width="1200" height="3" fill="' + BARCODE_COLOR + '"/>';
   s += '<text x="44" y="56" font-family="system-ui,sans-serif" font-size="' + nameSize + '" font-weight="800" fill="#1c2430">' + esc(name) + '</text>';
   s += '<text x="44" y="90" font-family="ui-monospace,monospace" font-size="20" fill="#5a6577">' + esc(sp.label) + ' · ' + esc(record.colorLabel) + ' · ' + esc(style) + ' · Autonomy ' + esc(autonomy) + ' · ' + esc(id) + '</text>';
-  s += '<rect x="952" y="24" width="204" height="44" rx="22" fill="#B00020"/><text x="1054" y="53" text-anchor="middle" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#ffffff">LIVE · NOT MINTED</text>';
+  s += '<rect x="952" y="24" width="204" height="44" rx="22" fill="' + BARCODE_COLOR + '"/><text x="1054" y="53" text-anchor="middle" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#ffffff">LIVE · NOT MINTED</text>';
   s += '<text x="1156" y="96" text-anchor="end" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">Template: Avatar-Spirt</text>';
   // turnaround: front view
   s += '<rect x="40" y="140" width="700" height="500" rx="18" fill="url(#' + gid + 'bg)" stroke="#d8d0bf"/>';
@@ -2564,7 +2621,7 @@ function buildSheetSVG(input) {
   });
   s += code128Mark(id, 420, 1232, 580, 84);
   s += '<text x="420" y="1348" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">1D = ID · ' + esc(id) + '</text>';
-  s += '<text x="1024" y="1270" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#B00020">LIVE</text>';
+  s += '<text x="1024" y="1270" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="' + BARCODE_COLOR + '">LIVE</text>';
   s += '<text x="1024" y="1302" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">not minted</text>';
   s += '</svg>';
   return { svg: s, payload: payload, record: record };
@@ -2790,7 +2847,7 @@ function neonBandSvg(row, w) {
   s += '<text x="216" y="118" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">Source: ' + esc(row.id) + " " + esc(row.name) + " · Neon registry · AI-generated artwork</text>";
   s += code128Mark(liveId, Math.max(216, w - 520), 132, 460, 56);
   s += '<text x="' + Math.max(216, w - 520) + '" y="212" font-family="ui-monospace,monospace" font-size="16" fill="#5a6577">1D = ID · ' + esc(liveId) + "</text>";
-  s += '<rect x="' + (w - 244) + '" y="24" width="220" height="44" rx="22" fill="#B00020"/>';
+  s += '<rect x="' + (w - 244) + '" y="24" width="220" height="44" rx="22" fill="' + BARCODE_COLOR + '"/>';
   s += '<text x="' + (w - 134) + '" y="53" text-anchor="middle" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#ffffff">LIVE · NOT MINTED</text>';
   s += "</svg>";
   return { svg: s, payload: payload, height: h };
@@ -2929,28 +2986,70 @@ function loadNeonGenerator() {
 // ---- src/art.js ----
 // True art generation: POSTs the form to the Worker (Workers AI,
 // server-locked prompt), displays the generated sheet art, appends a
-// fresh red #B00020 QR (2D = KEY) + Code128 (1D = ID) band with the
+// fresh QR (2D = KEY) + Code128 (1D = ID) band with the
 // chosen palette strip, and downloads the composite PNG. The model
 // never draws the codes. LIVE - NOT MINTED. AI-generated artwork.
+// NEW generated avatars only: the QR is EC level H and carries a
+// center crop of the generated art on a white pad (like the AV-001
+// reference pieces; that lock key itself is never touched). The crop
+// is a small data-URL thumbnail so the on-screen band and the PNG
+// download composite are identical and self-contained.
 var ART_API_URL = "https://core-ai-registry-api.oasis-cloud.workers.dev/api/generate-art";
-var artCurrent = null; // {record, payload, palette, imgUrl}
+var artCurrent = null; // {record, payload, palette, imgUrl, centerUrl}
 
-function artBandSvg(record, payload, palette, w) {
-  var h = 220;
+// Front-view head crop of the generated sheet (locked layout: large
+// front view at left). Fractions of the art's width/height; side is
+// a fraction of the smaller dimension. Mirrored by the decode tests.
+var ART_CENTER_CROP = { cx: 0.17, cy: 0.21, side: 0.30 };
+function centerArtCrop(w, h) {
+  var side = Math.round(Math.min(w, h) * ART_CENTER_CROP.side);
+  var sx = Math.max(0, Math.min(w - side, Math.round(w * ART_CENTER_CROP.cx - side / 2)));
+  var sy = Math.max(0, Math.min(h - side, Math.round(h * ART_CENTER_CROP.cy - side / 2)));
+  return { sx: sx, sy: sy, side: side };
+}
+// Crop the generated art to a 320px square data URL for the QR center.
+// Falls back to the full-art data URL (SVG slice-crops it) if canvas
+// cropping is unavailable, so the center art is never silently dropped.
+function makeCenterArtUrl(imgUrl, fullDataUrl) {
+  return new Promise(function (resolve) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = centerArtCrop(img.naturalWidth, img.naturalHeight);
+        var canvas = document.createElement("canvas");
+        canvas.width = 320; canvas.height = 320;
+        canvas.getContext("2d").drawImage(img, c.sx, c.sy, c.side, c.side, 0, 0, 320, 320);
+        resolve(canvas.toDataURL("image/jpeg", 0.9));
+      } catch (e) { resolve(fullDataUrl); }
+    };
+    img.onerror = function () { resolve(fullDataUrl); };
+    img.src = imgUrl;
+  });
+}
+
+// Band geometry (designed at w=1200, the only width callers pass):
+// QR 240 at (20,20) — enlarged from 168 so the denser level-H matrix
+// plus center art still decodes at half composite size; Code128
+// 760x56 likewise (460 wide failed half-size decode). One group:
+// QR 2D=KEY + Code128 1D=ID in build barcode color, quiet zones inside both marks.
+function artBandSvg(record, payload, palette, w, centerUrl) {
+  var h = 280;
   var s = '<svg viewBox="0 0 ' + w + " " + h + '" xmlns="http://www.w3.org/2000/svg">';
   s += '<rect width="' + w + '" height="' + h + '" fill="#f4f1ea"/>';
   [palette.base, palette.dark, palette.light, palette.accent].forEach(function (hex, i) {
     s += '<rect x="' + (i * (w / 4)) + '" y="0" width="' + (w / 4) + '" height="10" fill="' + hex + '"/>';
   });
-  s += qrMark(payload, 24, 28, 168);
-  s += '<text x="212" y="56" font-family="ui-monospace,monospace" font-size="22" font-weight="700" fill="#1c2430">2D = KEY</text>';
-  s += '<text x="212" y="88" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">' + esc(payload) + "</text>";
-  s += '<text x="212" y="118" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">' +
+  s += qrMark(payload, 20, 20, 240, { level: "H", centerHref: centerUrl || null });
+  s += '<text x="284" y="60" font-family="ui-monospace,monospace" font-size="22" font-weight="700" fill="#1c2430">2D = KEY</text>';
+  s += '<text x="284" y="92" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577" textLength="' +
+    Math.min(892, payload.length * 9) + '" lengthAdjust="spacingAndGlyphs">' + esc(payload) + "</text>";
+  s += '<text x="284" y="122" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">' +
     esc(record.speciesLabel) + " · " + esc(record.colorLabel) + " · " + esc(record.style) +
     " · " + esc(record.autonomy) + " · AI-generated artwork</text>";
-  s += code128Mark(record.id, Math.max(212, w - 520), 136, 460, 52);
-  s += '<text x="' + Math.max(212, w - 520) + '" y="212" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">1D = ID · ' + esc(record.id) + "</text>";
-  s += '<rect x="' + (w - 244) + '" y="28" width="220" height="44" rx="22" fill="#B00020"/>';
+  s += '<text x="284" y="152" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">Center art in QR · EC level H</text>';
+  s += code128Mark(record.id, 284, 176, 760, 56);
+  s += '<text x="284" y="256" font-family="ui-monospace,monospace" font-size="15" fill="#5a6577">1D = ID · ' + esc(record.id) + "</text>";
+  s += '<rect x="' + (w - 244) + '" y="28" width="220" height="44" rx="22" fill="' + BARCODE_COLOR + '"/>';
   s += '<text x="' + (w - 134) + '" y="57" text-anchor="middle" font-family="ui-monospace,monospace" font-size="19" font-weight="700" fill="#ffffff">LIVE · NOT MINTED</text>';
   s += "</svg>";
   return { svg: s, height: h };
@@ -2983,14 +3082,20 @@ function generateTrueArt(input, ui) {
     var bin = atob(data.image), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     if (artCurrent && artCurrent.imgUrl) URL.revokeObjectURL(artCurrent.imgUrl);
+    var mime = data.mime || "image/jpeg";
     artCurrent = {
       record: record, payload: payload, palette: data.palette,
-      imgUrl: URL.createObjectURL(new Blob([bytes], { type: data.mime || "image/jpeg" })),
+      imgUrl: URL.createObjectURL(new Blob([bytes], { type: mime })),
+      centerUrl: null,
       prompt: data.prompt, model: data.model
     };
-    ui.show(artCurrent);
-    ui.loading(false);
-    return true;
+    return makeCenterArtUrl(artCurrent.imgUrl,
+      "data:" + mime + ";base64," + data.image).then(function (centerUrl) {
+      artCurrent.centerUrl = centerUrl;
+      ui.show(artCurrent);
+      ui.loading(false);
+      return true;
+    });
   }).catch(function (err) {
     if (timer) clearTimeout(timer);
     ui.loading(false);
@@ -3005,7 +3110,8 @@ function downloadArtPng(toast) {
   var img = new Image();
   img.onload = function () {
     var w = 1200, artH = Math.round(w * img.naturalHeight / img.naturalWidth);
-    var band = artBandSvg(artCurrent.record, artCurrent.payload, artCurrent.palette, w);
+    var band = artBandSvg(artCurrent.record, artCurrent.payload, artCurrent.palette, w,
+      artCurrent.centerUrl);
     var bandImg = new Image();
     bandImg.onload = function () {
       var canvas = document.createElement("canvas");
@@ -3118,7 +3224,7 @@ $("genSheetBtn").addEventListener("click", function () {
       $("artImg").src = art.imgUrl;
       $("artImg").alt = art.record.name + " " + art.record.speciesLabel +
         " character model sheet, AI-generated artwork";
-      $("artBand").innerHTML = artBandSvg(art.record, art.payload, art.palette, 1200).svg;
+      $("artBand").innerHTML = artBandSvg(art.record, art.payload, art.palette, 1200, art.centerUrl).svg;
       $("artStatus").textContent = "Generated art ready · " + art.record.speciesLabel +
         " · " + art.record.colorLabel + " · " + art.record.style +
         " · autonomy " + art.record.autonomy +
